@@ -1,0 +1,61 @@
+:host {
+  display: block;
+  max-width: 24rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--text-2) 55%, var(--surface-1));
+  border-radius: 4px;
+  background: var(--surface-1);
+  color: var(--text-1);
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+[ngListbox] {
+  display: flex;
+  max-height: 12rem;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.25rem;
+  border: 1px solid color-mix(in srgb, var(--text-2) 55%, var(--surface-1));
+  border-radius: 4px;
+  background: var(--surface-1);
+  color: var(--text-1);
+  list-style: none;
+}
+
+[ngOption] {
+  min-height: 2.5rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+[ngOption]:hover {
+  background: var(--surface-2);
+}
+
+[ngOption][data-active='true'] {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+
+[ngOption]:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: -3px;
+}
+
+[ngOption][aria-selected='true'] {
+  background: color-mix(in srgb, var(--link) 18%, var(--surface-1));
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.selection {
+  margin: 0.65rem 0 0;
+  font-size: 0.9rem;
+}
