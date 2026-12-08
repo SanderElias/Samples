@@ -1,13 +1,10 @@
 :host {
   display: block;
-}
-
-main {
   max-width: 100%;
   margin-inline: auto;
 }
 
-main > ul {
+ul {
   list-style: none;
   margin: 0;
   padding: 0;

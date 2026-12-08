@@ -45,17 +45,15 @@ class DemoPipe {
   selector: 'se-signals-n-pipes',
   imports: [DemoPipe],
   template: `
-    <main>
-      <h1>Signals and Pipes</h1>
-      <ul>
-        @for (id of ids; track id) {
-          <li>
-            <code>{{ $index }}</code>
-            <span>{{ id | demo }}</span>
-          </li>
-        }
-      </ul>
-    </main>
+  <h1>Signals and Pipes</h1>
+  <ul>
+    @for (id of ids; track id) {
+      <li>
+        <code>{{ $index }}</code>
+        <span>{{ id | demo }}</span>
+      </li>
+    }
+  </ul>
   `,
   styleUrl: './signals-n-pipes.component.css',
 })
