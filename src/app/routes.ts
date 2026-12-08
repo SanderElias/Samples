@@ -293,6 +293,14 @@ export const routes: Routes = [
         path: 'signalPlay',
         loadComponent: () => import('./signal-play/signal-play.component')
       },
+      {
+        path: 'signalsNpipes',
+        loadComponent: () =>
+          import('./signals-n-pipes/signals-n-pipes.component').then(
+            m => m.SignalsAndPipesComponent
+          ),
+        title: 'Signals and Pipes'
+      },
       // {
       //   path: 'signalError',
       //   loadComponent: () => import('./signal-error/signal-error.component'),
