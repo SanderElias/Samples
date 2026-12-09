@@ -275,6 +275,11 @@ export const routes: Routes = [
           )
       },
       {
+        path: 'ngAria',
+        loadChildren: () =>
+          import('./ngAria/aria.routes').then(m => m.ariaRoutes)
+      },
+      {
         path: 'formErrors',
         loadComponent: () => import('./form-error/form-error.component')
       },
