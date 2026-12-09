@@ -712,6 +712,13 @@
     "description": ""
   },
   {
+    "path": "/signalsNpipes",
+    "modulePath": "/src/app/signals-n-pipes",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/signals-n-pipes",
+    "title": "Signals and Pipes",
+    "description": "A small example of signals, computed values, and built-in pipes."
+  },
+  {
     "path": "/snow",
     "modulePath": "/src/app/snow",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/snow",
