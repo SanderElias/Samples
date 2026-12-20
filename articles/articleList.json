@@ -178,5 +178,14 @@
     "title": "Aria oh aria..",
     "published": false,
     "dateAdded": "2026-09-29T06:11:14.092Z"
+  },
+  {
+    "id": "lRbieN5vsLvExImY",
+    "description": "The reasoning, trade-offs, and common traps behind each rule in Code/Style guidelines, for both humans and LLMs.",
+    "tags": [],
+    "name": "code-guidish-why",
+    "title": "Code/Style guidelines: the why",
+    "published": false,
+    "dateAdded": "2026-12-20T11:46:00.000Z"
   }
 ]
