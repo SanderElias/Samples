@@ -13,7 +13,7 @@ So here is the longer version: the reasoning behind each rule, where it actually
 
 I originally wrote the guide before LLMs were a real thing in day-to-day coding. I wrote it for humans, trusting that when you read "keep functions around 15-25 lines", you understand it as _"if this thing is getting long, maybe pause and see if it is doing too much."_
 
-LLMs don't read it like that. Give an LLM a number without context and it will gladly chop a clean 35-line sequence into five tiny functions that are each called once, or smuggle component inputs into a global service just to get a component down to 4 inputs.
+LLMs don't read it like that. Give an LLM a number without context and it will gladly chop a clean 35-line sequence into five tiny functions that are each called once, or shove six unrelated parameters into a grab-bag `config` object just to claim it only takes one.
 
 Most of the numbers in the guide are there to make you stop and look, _not_ to be gamed. If you checked, and the code is genuinely clearer as-is, leave it alone. (And if you are breaking a guideline on purpose, drop a quick comment explaining why.)
 
@@ -21,10 +21,9 @@ The one exception is Rule 6's ban on `ALL_CAPS`. That one _is_ a hard rule. We'l
 
 ## 1. Document the _why_, not the _what_
 
-Your code already tells me _what_ it does. If it doesn't, the fix is almost never a comment explaining the syntax; it's better naming or simpler code. 
+Your code already tells me _what_ it does. If it doesn't, the fix is almost never a comment explaining the syntax; it's better naming or simpler code.
 
-> [NOTE!] **simpler code**, Hah! that's an enigma by itself. with simple code, I mean code that is easy to read, understand and reason about. It turns out that its darn hard to write simple code. Even experienced developers struggle with it. Also, its even harder to maintain simplicity as the codebase grows and evolves. 
- 
+> [!NOTE] **simpler code**, Hah! That's an enigma by itself. With simple code, I mean code that is easy to read, understand and reason about. It turns out that it's darn hard to write simple code. Even experienced developers struggle with it. Also, it's even harder to maintain simplicity as the codebase grows and evolves.
 
 What your code can _never_ tell me is _why_:
 
@@ -126,7 +125,7 @@ TypeScript doesn't have named parameters, so objects are often great, _when they
 
 When a UI component grows past 5 inputs/outputs, stop and check if you are missing one of these:
 
-1. **A shared feature or scoped service (DI):** Most components in an app aren't mythical "dumb presentational components." Apps are built around features, and a feature has models (and sub-models) tied to it. Passing those models down via inputs and bubbling actions back up via outputs is just noisy plumbing. Injecting a feature service, or adding a small scoped store for a handful of closely-knit components with the business logic abstracted into it, keeps your templates simple and drops input/output counts dramatically.
+1. **A shared feature or scoped service (DI):** Most components in an app aren't mythical "dumb presentational components." Apps are built around features, and a feature has models (and sub-models) tied to it. Passing those models down via inputs and bubbling actions back up via outputs is just noisy plumbing. Injecting a feature service, or adding a small scoped store for a handful of closely-knit components with the business logic abstracted into it (see [Stating the state of state](/blog/state-of-state)), keeps things as simple as possible and drops input/output counts dramatically. Even in a list, passing just an `id` and letting the child pull what it needs from the feature service beats drilling a whole hydrated data tree down from a bloated parent.
 2. **Composition (`ng-content`):** Instead of `<app-card [showEdit] [showDelete] [deleteLabel] (edit) (delete) (share)>`, project an actions slot and let the parent wire its own buttons.
 3. **A domain model:** Pass `[bookmark]` instead of `[url]`, `[title]`, `[description]`, and `[tags]`.
 4. **Two-way `model()`:** One `model()` instead of a separate `[open]` input and `(openChange)` output.
