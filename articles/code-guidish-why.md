@@ -1,4 +1,4 @@
-# Code/Style guidelines: the why
+# Code/Style guidelines: the Why-Files
 
 So, you read [Code/Style guidelines](/blog/code-guidish) and thought: _"Okay, nice list, Sander. But why?"_
 
@@ -11,7 +11,7 @@ So here is the longer version: the reasoning behind each rule, where it actually
 
 ## Wait: why "smell triggers" instead of strict rules?
 
-I originally wrote the guide before LLMs were a real thing in day-to-day coding. I wrote it for meatbags, trusting that when you read "keep functions around 15-25 lines", you understand it as _"if this thing is getting long, maybe pause and see if it is doing too much."_
+I originally wrote the guide before LLMs were a real thing in day-to-day coding. I wrote it for humans, trusting that when you read "keep functions around 15-25 lines", you understand it as _"if this thing is getting long, maybe pause and see if it is doing too much."_
 
 LLMs don't read it like that. Give an LLM a number without context and it will gladly chop a clean 35-line sequence into five tiny functions that are each called once, or smuggle component inputs into a global service just to get a component down to 4 inputs.
 
@@ -21,7 +21,10 @@ The one exception is Rule 6's ban on `ALL_CAPS`. That one _is_ a hard rule. We'l
 
 ## 1. Document the _why_, not the _what_
 
-Your code already tells me _what_ it does. If it doesn't, the fix is almost never a comment explaining the syntax; it's better naming or simpler code.
+Your code already tells me _what_ it does. If it doesn't, the fix is almost never a comment explaining the syntax; it's better naming or simpler code. 
+
+> [NOTE!] **simpler code**, Hah! that's an enigma by itself. with simple code, I mean code that is easy to read, understand and reason about. It turns out that its darn hard to write simple code. Even experienced developers struggle with it. Also, its even harder to maintain simplicity as the codebase grows and evolves. 
+ 
 
 What your code can _never_ tell me is _why_:
 
@@ -79,6 +82,7 @@ Tests and specs are exempt here too. **Schemas** are a bit of a special case: th
 ## 5. Limit indentation levels (max 4)
 
 Every level of nesting adds another condition you have to hold in your head: _"Okay, I'm in this loop, when `item` exists, unless it's archived, and only if..."_ Past 4 levels, most of us lose track of what is true in the `else` branch, and bugs love hiding right there.
+Remember: this is a guideline, not a hard rule. Sometimes a fifth, or even sixth level of indentation is unavoidable, but it should always trigger a careful review of the surrounding code. Be mindful of readability and consider refactoring if the nesting becomes too deep.
 
 Early returns and guard clauses clear the edge cases out at the top and keep the main flow flat on the left.
 
@@ -173,4 +177,7 @@ Even better: when your team settles on a convention, turn it into a lint rule if
 
 All twelve rules in [Code/Style guidelines](/blog/code-guidish) are really pointing at the same thing: **keep cognitive load low, and be nice to the next person who has to read and change your code** (whether that person is a colleague, future you, or an LLM).
 
-Keep the main guide handy as the short version, keep [DRY, KISS, YAGNI, ASAP](/blog/dry-kiss) in the back of your head for balance, and use your judgment. Rules are there to help you think, not to think _for_ you. (Except `ALL_CAPS`. Seriously, just don't do it.)
+Keep the main guide handy as the short version, keep [DRY, KISS, YAGNI, ASAP](/blog/dry-kiss) in the back of your head for balance, and use your judgment. Rules are there to help you think, not to think _for_ you.
+
+I want to believe the truth is out there, and I'm sure it isn't written in `ALL_CAPS`.
+
