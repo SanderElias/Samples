@@ -6,7 +6,7 @@ My regular readers know, but if you're new: I use Angular as my reference point,
 
 ## What is state?
 
-State is [data](./blog/what-is-data). Also, data is state. However, while both are true, there is a difference. What would that be? Ohh, the suspense... What is the difference between data and state? Well, it's context. In most cases, we call data state when it is used to represent the current condition. In frontend development, we often refer to state as the data that represents the current condition of the UI. It is what allows us to create dynamic and interactive user interfaces. State can be used to store user input, track the status of a component, or manage the flow of an application.
+State is [data](/blog/what-is-data). Also, data is state. However, while both are true, there is a difference. What would that be? Ohh, the suspense... What is the difference between data and state? Well, it's context. In most cases, we call data state when it is used to represent the current condition. In frontend development, we often refer to state as the data that represents the current condition of the UI. It is what allows us to create dynamic and interactive user interfaces. State can be used to store user input, track the status of a component, or manage the flow of an application.
 
 That's a whole lot of words, let's give some concrete examples:
 
@@ -56,7 +56,7 @@ State must be synchronously accessible. However, when the state changes, the UI 
 
 This tension is where most of the problems with state come from. This is why we pull in all kinds of third parties, and create all kinds of complex state management solutions. To try to deal with this tension. If only we had a primitive to solve that!
 
-Oh wait, we do! We have **_signals_**.
+Oh wait, we do! We have [**_signals_**](/blog/angular-signals-www).
 
 Going into the details of signals is out of scope for this article. Just be aware that there is a primitive that allows us to deal with this tension. It allows us to have a synchronously accessible state, while also allowing the UI to react to changes in the state.
 
@@ -76,7 +76,7 @@ Also, when your state is sync, it forces you to think about things like loading 
 
 ## Mapping the state
 
-Let's talk locations. Most apps have different pieces of state. Some are global. Like the state of the user. Logged-in? Name? Role? That's all global. The theme to use, also global. And of course the URI. While we are on the URI, that one selects the feature and tells that feature which item(s) to show. A component extracts this piece of global state, and then creates its own local state. It extracts the ID from the router. Then it sets up a local state, like isLoading, errors, and all the things it needs to inform the user. Then when the async has finished it adds that data to its local state. BTW, local state can also mean there is a service that is only used for this feature or even component.
+Let's talk locations. Most apps have different pieces of state. Some are global. Like the state of the user. Logged-in? Name? Role? That's all global. The theme to use, also global. And of course the URI. While we are on the URI, that one selects the feature and tells that feature which item(s) to show. A component extracts this piece of global state, and then creates its own local state. It extracts the ID from the router. Then it sets up a local state, like isLoading, errors, and all the things it needs to inform the user. Then when the async has finished it adds that data to its local state. BTW, local state can also mean there is [a service that is only used for this feature or even component](/blog/dumb-and-dumber).
 
 Also, when we map the state to its locations, there is an additional dimension to consider. There are things that have transient state. For example, when I do a fetch, there are the obvious things I mentioned before. But there are also things like caching, cache invalidation, and cleanup of stale (cached) data. We cannot ignore those things, but they are not really part of the state in the context of this article. They are implementation details of the machinery that feeds the state. Those are not an active part of the state. Still, they need your attention!
 

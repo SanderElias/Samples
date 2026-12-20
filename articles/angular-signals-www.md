@@ -93,7 +93,7 @@ counter.value += 1; // this will now log 1 to the console! (in our viewpoint for
 A `signal` is a _synchronous_ value. It is a value that can be updated.
 When updated it will trigger all `effects` that are using it. This is the core of it.
 
-Let that sync in.
+[Let that sync in](/blog/state-of-state).
 
 - A `signal` is a **_synchronous_** value.
 

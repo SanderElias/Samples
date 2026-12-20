@@ -418,7 +418,7 @@ are done already! You can even help out there.
 The web platform is evolving rapidly, and more and more features are landing.
 Do yourself a favor, and use them. It gives you less code to maintain, less bugs
 to fix, and more time to focus on the unique parts of your application.
-I didn't even mention performance improvements, because native browser features
+I didn't even mention [performance improvements](/blog/performance), because native browser features
 are often more optimized than custom implementations.
 Oh, and don't think that this article mentions everything. It is not. There are
 things like [popovers(HTML)](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/popover)

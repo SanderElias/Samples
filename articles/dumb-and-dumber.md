@@ -81,7 +81,7 @@ When you put the feature's models and business logic into a service instead, you
 
 ## What to do instead (keep it simple)
 
-Angular gives us hierarchical Dependency Injection and Signals for a reason. Use them! Keeping things as simple as possible is always the goal (see [Dry kiss Yagni ASAP.](/blog/dry-kiss)).
+Angular gives us hierarchical Dependency Injection and [Signals](/blog/angular-signals-www) for a reason. Use them! Keeping things as simple as possible is always the goal (see [Dry kiss Yagni ASAP.](/blog/dry-kiss)).
 
 ### 1. Inject a feature or scoped service for feature components
 

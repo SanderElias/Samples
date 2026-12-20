@@ -102,7 +102,7 @@ This means it becomes much easier to onboard new team members, but also to move 
 
 ### Supporting web standards
 
-Work with the web, not against it. This principle is deeply ingrained in the Angular team. For me, this is obvious, but sadly it's not that common.
+[Work with the web, not against it](/blog/use-the-platform). This principle is deeply ingrained in the Angular team. For me, this is obvious, but sadly it's not that common.
 
 > side rant: Sadly, I see projects that try to reinvent the wheel and come up with increasingly worse solutions. Building a custom DOM engine in JS because they think a small team can do a better job than browser vendors with huge teams and budgets. Or re‑implementing CSS in JS for the sake of type‑checking. Sure, re‑implementing CSS in JS is going to be much better! Shipping way more JS is the solution to everything, right?
 
@@ -153,12 +153,12 @@ Read the learning curve section. It's not that the framework is complex; the API
 
 ### Must learn Observables
 
-This was never fully true; now that Angular has landed signals, it is completely false.
+This was never fully true; now that Angular has landed [signals](/blog/angular-signals-www), it is completely false.
 You can build a fully reactive, complex app and never need to touch Observables.
 
 In fact, I would say that removing all Observable code from an Angular app would often make the app easier to understand and maintain. It would also make it easier to onboard new team members and move team members between projects.
 
-> [!NOTE] I have nothing against Observables — I love them. But they are not for everyone. They are not ideal for managing state, though they shine when handling event streams, which are not common in a typical B2B or B2C app.
+> [!NOTE] I have nothing against Observables — I love them. But they are not for everyone. They are not ideal for [managing state](/blog/state-of-state), though they shine when handling event streams, which are not common in a typical B2B or B2C app.
 
 ### TypeScript
 
@@ -173,7 +173,7 @@ But I'm not talking only about the amount of code I need to write — I'm talkin
 
 Let that sink in for a moment.
 
-When I build with Angular, I can focus on the unique problem my apps solve, rather than the plumbing. Because the way Angular is set up, I can write very efficient code, and the tooling that comes with it makes sure that only the code needed is shipped. And it works very well. Compared to other solutions, I end up shipping _much less_ code, and I do have to write less too. Lazy loading, tree shaking, deferring part of the views, and the fact that I don't need to write glue code to integrate third‑party libraries all contribute to this.
+When I build with Angular, I can focus on the unique problem my apps solve, rather than the plumbing. Because the way Angular is set up, I can write very efficient code, and the tooling that comes with it makes sure that only the code needed is shipped. And it works very well. Compared to other solutions, I end up [shipping _much less_ code](/blog/performance), and I do have to write less too. Lazy loading, tree shaking, deferring part of the views, and the fact that I don't need to write glue code to integrate third‑party libraries all contribute to this.
 
 ## Conclusion
 

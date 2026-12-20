@@ -118,7 +118,7 @@ Once production hits 100K rows, the wheels fall off. Client memory fills up,
 parsing all that JSON takes its toll, and all those megabytes still have to
 travel over the wire first.
 
-> [!NOTE] Requesting all data upfront is a very common antipattern. It often sneaks in through a naive take on the smart/dumb component pattern: the smart component fetches everything at the top and passes it all down to dumb components. Easy to build with test data, painful once your data grows.
+> [!NOTE] Requesting all data upfront is a very common antipattern. It often sneaks in through a naive take on the [smart/dumb component pattern](/blog/dumb-and-dumber): the smart component fetches everything at the top and passes it all down to dumb components. Easy to build with test data, painful once your data grows.
 
 > [!TIP] ProTip: First, paginate or virtualize long lists so you only render what the user can actually see. Then, only load the data needed for the component at hand. For a list, let the backend handle sorting and filtering, and just fetch the IDs (or lightweight summaries) for the current page or viewport. Hand those IDs to the child components so each one can load the details it actually needs.
 
