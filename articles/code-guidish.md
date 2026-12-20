@@ -4,6 +4,7 @@ In this document I will jot down my guiding principles for writing and architect
 Some of the things might be controversial, but I believe they will help to keep the codebase maintainable, readable and easy to understand.
 
 This guide is a forever in progress document that I update from time to time.
+Want the reasoning, trade-offs, and common traps behind these rules? Read the companion article: [Code/Style guidelines: the Why-Files](/blog/code-guidish-why).
 
 > [!IMPORTANT] A note for both humans and LLMs: most items below are **code-smell triggers and heuristics**, not rigid numerical targets to game. Don't shatter cohesive code or invent awkward abstractions just to satisfy a line count or parameter cap. The one hard rule with zero wiggle room is Rule 6's ban on `ALL_CAPS` identifiers.
 
@@ -81,9 +82,9 @@ This guide is a forever in progress document that I update from time to time.
      - Optional options bags are valid when the grouped fields are related, optional, and the group itself is optional.
      - Don't cheat the limit by shoving unrelated parameters into a grab-bag `config`/`params` object.
    - For UI components:
-     - 3-5 combined is the default target.
-     - 6-7 on a **genuine, stable leaf widget** is fine; prefer explicit inputs/outputs over hiding state in an injected service or collapsing distinct outputs into a vague `(action)` event just to game the count.
-     - When there is a high probability that 6-7 still won't cut it (extra modes, custom actions, layout variants), move to **compound components** (`ng-content` / composable directives) instead of bolting on more inputs and outputs.
+     - 3-5 combined is the default target. For feature or closely-knit components, prefer injecting a feature or scoped service for shared models and business logic over passing them down and up through inputs and outputs.
+     - 6-7 on a **genuine, stable reusable leaf widget** is fine; prefer explicit inputs/outputs over coupling a generic widget to an unrelated app store or collapsing distinct outputs into a vague `(action)` event just to game the count.
+     - When there is a high probability that 6-7 still won't cut it (extra modes, custom actions, layout variants), move to **compound components** (`ng-content`, composable directives, and a small component-scoped store) instead of bolting on more inputs and outputs.
 
 9. Keep the number of injected dependencies (DI) low.
    - Same rationale and smell trigger as Rule 8: too many dependencies usually means too many responsibilities and higher cognitive load.
@@ -112,8 +113,8 @@ This guide is a forever in progress document that I update from time to time.
 ## Conclusion
 
 Following these guidelines will help you write clean, maintainable, and readable code. Remember that (aside from the no-`ALL_CAPS` rule) these are guidelines and smell triggers, not strict rules. Use your judgment, optimize for clarity and cohesion rather than mechanical compliance (see [DRY, KISS, YAGNI, ASAP](/blog/dry-kiss)), and adapt them to fit the specific needs of your project.
-I will add more guidelines over time, so check back every now and then. Also I will add some explanations and examples (or links to relevant articles) later.
+I will add more guidelines over time, so check back every now and then. For the full rationale behind each rule, head over to [Code/Style guidelines: the Why-Files](/blog/code-guidish-why).
 
 ## Updates
 
-- **2026-12-20**: Framed guidelines as smell triggers (for humans and LLMs), tightened existing rules, added Rules 9-12 (DI, 3rd-party deps, plain CSS, tooling), linked related articles, and removed the old draft notes.
+- **2026-12-20**: Framed guidelines as smell triggers (for humans and LLMs), tightened existing rules (including feature/scoped services in Rule 8), added Rules 9-12 (DI, 3rd-party deps, plain CSS, tooling), linked [the Why-Files](/blog/code-guidish-why) and related articles, and removed the old draft notes.
