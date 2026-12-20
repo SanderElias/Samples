@@ -1,7 +1,7 @@
 {
   "workbench.colorCustomizations": {
     "activityBar.background": "#4e8315",
-    "activityBar.activeBorder": "#76b1e9",
+    "activityBar.activeBorder": "#e7e7e7",
     "activityBar.foreground": "#e7e7e7",
     "activityBar.inactiveForeground": "#e7e7e799",
     "activityBarBadge.background": "#76b1e9",
@@ -18,7 +18,9 @@
     "activityBarTop.foreground": "#e7e7e7",
     "activityBarTop.inactiveForeground": "#e7e7e799",
     "statusBar.debuggingBackground": "#34570e",
-    "statusBar.debuggingForeground": "#e7e7e7"
+    "statusBar.debuggingForeground": "#e7e7e7",
+    "activityBarTop.activeBorder": "#e7e7e7",
+    "statusBar.inactiveBackground": "#34570e"
   },
   "peacock.color": "#34570e",
   "cSpell.words": [
