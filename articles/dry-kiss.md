@@ -93,7 +93,7 @@ Look at your unit. Check for KISS, Check for DRY, Check for YAGNI. If you are OK
 
 ## Conclusion
 
-Those four principles will help you to fight the complexity of your day-to-day job. Keeping them in mind will help code quality. But remember, just as with anything else (eyeballing "best practices" especially here!), that those are guidelines. It's ok to violate them. Make sure there is a just cause for it though. And if you do, strongly consider documenting in a code-comment why you did it. This way, the person that has to maintain your code in the future, will at least have a fighting chance to understand why you did it.
+Those four principles will help you to fight the complexity of your day-to-day job. Keeping them in mind will help code quality. But remember, just as with anything else (eyeballing "best practices" especially here!), that those are guidelines. It's ok to violate them. Make sure there is a just cause for it though. And if you do, strongly consider [documenting in a code-comment why you did it](/blog/code-guidish). This way, the person that has to maintain your code in the future, will at least have a fighting chance to understand why you did it.
 
 ```javascript
 // not DRY: performance reasons.
@@ -111,7 +111,7 @@ Let me quote Antoine de Saint-Exupéry
 
 > Perfection is achieved, not when there is nothing more to add, but when there is nothing left to take away.
 
-This _is_ the essence of the four principles. He was talking about design. But it is even more true (yes, there are gradations in truth!) for code. It actually means you are doing the job with the most optimal amount of code. And in most cases that will also mean the best possible performance. (There is a whole slew of other things that can influence performance, but that is a whole other article)
+This _is_ the essence of the four principles. He was talking about design. But it is even more true (yes, there are gradations in truth!) for code. It actually means you are doing the job with the most optimal amount of code. And in most cases that will also mean the best possible performance. (There is a whole slew of other things that can influence performance, but that is [a whole other article](/blog/performance))
 
 So, when you are going back to code, make sure you are going to:
 

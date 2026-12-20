@@ -359,7 +359,7 @@ that are build using HTML and CSS only, using OpenProps.
 There is a lot more to say about this topic. But this article is already
 getting long. A few things I have not covered, but are worth mentioning:
 
-- [CSS layers](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@layer) will help with specificity issues.
+- [CSS layers](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@layer) will help with [specificity issues](/blog/css-specificity).
 - [CSS nested](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Nesting) will help keep your CSS organized. Did use it, but didn't mention it.
 - [Introduction to the CSS cascade](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Introduction) is a good read to understand the cascade better.
 
