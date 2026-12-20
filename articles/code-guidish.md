@@ -4,6 +4,7 @@ In this document I will jot down my guiding principles for writing and architect
 Some of the things might be controversial, but I believe they will help to keep the codebase maintainable, readable and easy to understand.
 
 This guide is a forever in progress document that I update from time to time.
+Want the reasoning, trade-offs, and common traps behind these rules? Read the companion article: [Code/Style guidelines: the Why-Files](/blog/code-guidish-why).
 
 > [!IMPORTANT] A note for both humans and LLMs: most items below are **code-smell triggers and heuristics**, not rigid numerical targets to game. Don't shatter cohesive code or invent awkward abstractions just to satisfy a line count or parameter cap. The one hard rule with zero wiggle room is Rule 6's ban on `ALL_CAPS` identifiers.
 
@@ -29,11 +30,8 @@ This guide is a forever in progress document that I update from time to time.
    - If a function/method in production code exceeds 15-25 lines, treat it as a **code-smell trigger** to check whether it has multiple responsibilities, not a strict line-count target.
    - Don't fragment cohesive linear logic into single-use micro-helpers just to get under a number.
    - This applies to production code, not test/spec files.
-   - Always use named functions.
-     - When an unnamed (arrow) function is used, it should be a one-liner.
-     - Avoid multi-line arrow functions unless they are exceptionally clear and concise.
-     - Prefer named functions over anonymous arrow functions for better readability and stack traces.
-     - Named arrow functions (`const myFunction = () => { ... }`) work just as well.
+   - Prefer named functions for readability and stack traces (`const myFunction = () => { ... }` works too).
+   - Keep anonymous arrow functions to concise one-liners.
 
 4. Keep the size of your files small.
    - When possible, make sure it fits your screen without scrolling.
@@ -43,8 +41,6 @@ This guide is a forever in progress document that I update from time to time.
 
 5. Limit the number of indentation levels.
    - Aim for a maximum of 4 levels of indentation; prefer early returns and guard clauses over deep nesting.
-   - If you find yourself exceeding this, consider refactoring.
-   - Deeply nested code is hard to read and understand.
    - Nested functions or classes declared inside other functions, methods, or classes **still count** toward your nesting depth. Don't reset the counter by nesting definitions; extract them instead.
 
 6. Use meaningful and descriptive names.
@@ -69,12 +65,7 @@ This guide is a forever in progress document that I update from time to time.
    - This promotes code reuse and easier testing.
 
 8. Keep the number of inputs/outputs/parameters low.
-   - This is an early warning sign that your code-unit has too many responsibilities.
-   - This reduces cognitive load.
-     - Those things define the API of your code-unit.
-     - The more there are, the harder it is to understand and use it.
-     - There is a high probability that each of them will cause conditionals inside of your code-unit.
-     - This increases complexity and reduces readability.
+   - More inputs/outputs mean more responsibilities, conditionals, and cognitive load.
    - Aim for a maximum of 3-5 inputs/outputs/parameters (combined!) per code-unit.
    - Grouping parameters into objects:
      - Passing a cohesive **domain/value object** (representing a real domain concept) is completely fine.
@@ -82,11 +73,10 @@ This guide is a forever in progress document that I update from time to time.
      - Don't cheat the limit by shoving unrelated parameters into a grab-bag `config`/`params` object.
    - For UI components:
      - 3-5 combined is the default target.
-     - 6-7 on a **genuine, stable leaf widget** is fine; prefer explicit inputs/outputs over hiding state in an injected service or collapsing distinct outputs into a vague `(action)` event just to game the count.
-     - When there is a high probability that 6-7 still won't cut it (extra modes, custom actions, layout variants), move to **compound components** (`ng-content` / composable directives) instead of bolting on more inputs and outputs.
+     - 6-7 on a **genuine, stable reusable leaf widget** is fine; don't game the count with vague `(action)` events or unrelated store coupling.
+     - When 6-7 still won't cut it (extra modes, custom actions, layout variants), move to **compound components** (`ng-content` / composable directives).
 
 9. Keep the number of injected dependencies (DI) low.
-   - Same rationale and smell trigger as Rule 8: too many dependencies usually means too many responsibilities and higher cognitive load.
    - Aim for a maximum of 3-5 injected dependencies per code-unit.
    - If you need more, split the code-unit or introduce a cohesive facade/aggregating service (not a grab-bag service).
 
@@ -97,23 +87,21 @@ This guide is a forever in progress document that I update from time to time.
     - When you do add one, document the **why** (in the readme or a comment).
 
 11. Stick to plain CSS.
-    - Think of this as an extension of Rule 10: CSS frameworks, preprocessors like SCSS, and tools like PostCSS are 3rd-party dependencies too, and easily avoided nowadays.
-    - Modern CSS already gives you custom properties, nesting, [cascade layers](/blog/css-specificity), and more out of the box, and Angular already provides strong component-level style isolation on top (see [Component Styling](/blog/component-styling)).
+    - Avoid CSS frameworks, preprocessors (SCSS), and PostCSS; they are 3rd-party dependencies too.
+    - Modern CSS (custom properties, nesting, [cascade layers](/blog/css-specificity)) plus Angular's [Component Styling](/blog/component-styling) isolation cover what you need.
 
 12. Automate formatting and linting.
-    - Use a formatter (like Prettier or Biome) and a linter (like ESLint or Oxlint) with sensible, strict defaults across the whole codebase.
-    - Let tooling enforce style and catch mechanical issues automatically, so code reviews stay focused on design and intent rather than formatting debates.
-    - Enforce codebase conventions with (custom) linting rules tailored to your project's needs.
-    - Integrate these tools into your CI/CD pipeline to ensure consistent enforcement across all contributions.
-    - Periodically review and update the linting and formatting rules to keep up with evolving best practices and project requirements.
+    - Use a formatter (Prettier, Biome) and linter (ESLint, Oxlint) with strict defaults so reviews focus on design, not formatting.
+    - Enforce project conventions with (custom) lint rules and run them in CI.
+    - Revisit and update the rules periodically as the platform evolves.
 
 > [!NOTE] code-unit: this means a variable, a function, a Class, a Macro, a Decorator, a Template, a Partial, a Component, a Module, a Package, a Library, a Framework, a Service, a Microservice, a Plugin, a Middleware, a Hook, a Mixin, a Trait, an Aspect, a ... you get the idea. There are many ways to abstract code away. Choose the one that fits your language and your problem best.
 
 ## Conclusion
 
 Following these guidelines will help you write clean, maintainable, and readable code. Remember that (aside from the no-`ALL_CAPS` rule) these are guidelines and smell triggers, not strict rules. Use your judgment, optimize for clarity and cohesion rather than mechanical compliance (see [DRY, KISS, YAGNI, ASAP](/blog/dry-kiss)), and adapt them to fit the specific needs of your project.
-I will add more guidelines over time, so check back every now and then. Also I will add some explanations and examples (or links to relevant articles) later.
+I will add more guidelines over time, so check back every now and then. For the full rationale behind each rule, head over to [Code/Style guidelines: the Why-Files](/blog/code-guidish-why).
 
 ## Updates
 
-- **2026-12-20**: Framed guidelines as smell triggers (for humans and LLMs), tightened existing rules, added Rules 9-12 (DI, 3rd-party deps, plain CSS, tooling), linked related articles, and removed the old draft notes.
+- **2026-12-20**: Framed guidelines as smell triggers (for humans and LLMs), tightened existing rules, added Rules 9-12 (DI, 3rd-party deps, plain CSS, tooling), linked [the Why-Files](/blog/code-guidish-why) and related articles, and removed the old draft notes.

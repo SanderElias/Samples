@@ -13,7 +13,7 @@ So here is the longer version: the reasoning behind each rule, where it actually
 
 I originally wrote the guide before LLMs were a real thing in day-to-day coding. I wrote it for humans, trusting that when you read "keep functions around 15-25 lines", you understand it as _"if this thing is getting long, maybe pause and see if it is doing too much."_
 
-LLMs don't read it like that. Give an LLM a number without context and it will gladly chop a clean 35-line sequence into five tiny functions that are each called once, or smuggle component inputs into a global service just to get a component down to 4 inputs.
+LLMs don't read it like that. Give an LLM a number without context and it will gladly chop a clean 35-line sequence into five tiny functions that are each called once, or shove six unrelated parameters into a grab-bag `config` object just to claim it only takes one.
 
 Most of the numbers in the guide are there to make you stop and look, _not_ to be gamed. If you checked, and the code is genuinely clearer as-is, leave it alone. (And if you are breaking a guideline on purpose, drop a quick comment explaining why.)
 
@@ -21,10 +21,9 @@ The one exception is Rule 6's ban on `ALL_CAPS`. That one _is_ a hard rule. We'l
 
 ## 1. Document the _why_, not the _what_
 
-Your code already tells me _what_ it does. If it doesn't, the fix is almost never a comment explaining the syntax; it's better naming or simpler code. 
+Your code already tells me _what_ it does. If it doesn't, the fix is almost never a comment explaining the syntax; it's better naming or simpler code.
 
-> [NOTE!] **simpler code**, Hah! that's an enigma by itself. with simple code, I mean code that is easy to read, understand and reason about. It turns out that its darn hard to write simple code. Even experienced developers struggle with it. Also, its even harder to maintain simplicity as the codebase grows and evolves. 
- 
+> [!NOTE] **simpler code**, Hah! That's an enigma by itself. With simple code, I mean code that is easy to read, understand and reason about. It turns out that it's darn hard to write simple code. Even experienced developers struggle with it. Also, it's even harder to maintain simplicity as the codebase grows and evolves.
 
 What your code can _never_ tell me is _why_:
 
@@ -36,6 +35,8 @@ What your code can _never_ tell me is _why_:
 If you are working around a 3rd-party bug or fixing a specific issue, put the link right in the comment. Six months from now, someone (very possibly future you) is going to stare at that hack and wonder if they can delete it. With a link, they can check in ten seconds whether the bug got fixed upstream. Without it, the hack lives in your codebase forever.
 
 Same thing for **TSDoc**: TypeScript already tells me the types. Writing `@param id The user id` above `getUser(id: string)` doesn't help anyone, and it quietly goes stale the moment someone renames a parameter. Use TSDoc for contracts, invariants, and side effects that the type system can't express.
+
+For larger code-units (a feature folder, a subsystem, or a library), a short **README** pays for itself fast. Most single files don't need one, obviously. For bigger units, though, a 10-line README gives a newcomer (or an LLM) a 30-second map of what the unit owns, how the pieces fit together, and what _not_ to put in there before they start opening individual files.
 
 And if you intentionally break a rule from the guide, say so in a comment. Otherwise the next person (or agent) who opens the file will "clean it up" right back into the problem you just solved.
 
@@ -69,7 +70,7 @@ const active = bookmarks.filter(b => !b.deletedAt && b.url.startsWith('https://'
 const active = bookmarks.filter(isActiveBookmark);
 ```
 
-Giving a function a name forces you to state _what_ it does, keeps the calling code readable, and gives you actual names in stack traces instead of a stack full of `(anonymous)`. Named arrow functions (`const isActiveBookmark = ...`) are completely fine here too.
+Giving a function a name forces you to state _what_ it does, keeps the calling code readable, and gives you actual names in stack traces instead of a stack full of `(anonymous)`. Named arrow functions (`const isActiveBookmark = ...`) are completely fine here too, and an occasional short, crystal-clear multi-line arrow (like a two-line object mapper) is nothing to lose sleep over. Just don't bury a whole block of business logic inside an unnamed callback.
 
 ## 4. Keep files small (~150 lines)
 
@@ -112,7 +113,14 @@ This is usually the rule that gets the most pushback. I hear you thinking: _"Wai
 
 Yep. And the reason it feels tight is the exact reason it works.
 
-Inputs, outputs, and parameters are the public API of your code-unit. The more of them you have, the harder the unit is to understand and use. Worse, almost every extra input adds conditionals _inside_ the unit. Five optional flags don't mean 5 states; they can mean up to `2^5 = 32` combinations to think through, style, and test. When a unit creeps past 5, it is usually a sign it quietly took on a second or third job.
+### Why so low (and why count outputs too)?
+
+Inputs, outputs, and parameters are the public API of your code-unit. Every one you add has a real cost on _both_ sides of the boundary:
+
+- **At the call site:** More parameters mean more things every caller has to look up, remember in the right order, and keep in sync. We have all seen a call like `renderCard(item, true, false, true)` and had zero clue what the third boolean does without jumping to the definition.
+- **Inside the unit:** Parameters rarely sit still; almost every extra input adds conditionals inside your code. Five optional flags don't create 5 cases; they create up to `2^5 = 32` combinations. Worse, many of those combinations are nonsensical or untested (what happens when `compact`, `showFullDescription`, and `isEditing` are all `true` at the same time?).
+- **Why outputs count too:** Outputs aren't "free." Every output pushes a decision back up onto the parent. If a component fires `(save)`, `(cancel)`, `(delete)`, `(tagAdded)`, `(tagRemoved)`, and `(share)`, it isn't a neat self-contained unit; it's leaking its entire internal workflow into its parent template.
+- **Stopping "just one more flag" creep early:** Nobody sits down on Monday morning and designs a component with 14 inputs. It starts with 3. Next sprint someone adds `[hideHeader]`. The sprint after, `[compact]`. Then `[allowDelete]`, `[deleteLabel]`, and `(beforeDelete)`. Every single PR looks tiny and harmless ("it's just one optional input!"), and six months later you own an unmaintainable Swiss Army knife nobody dares touch. The 3-5 threshold exists to sound the alarm at #6, while refactoring is still cheap, instead of at #14 when it's too late.
 
 ### What about grouping things into an object?
 
@@ -126,8 +134,28 @@ TypeScript doesn't have named parameters, so objects are often great, _when they
 
 When a UI component grows past 5 inputs/outputs, stop and check if you are missing one of these:
 
-1. **A shared feature or scoped service (DI):** Most components in an app aren't mythical "dumb presentational components." Apps are built around features, and a feature has models (and sub-models) tied to it. Passing those models down via inputs and bubbling actions back up via outputs is just noisy plumbing. Injecting a feature service, or adding a small scoped store for a handful of closely-knit components with the business logic abstracted into it, keeps your templates simple and drops input/output counts dramatically.
-2. **Composition (`ng-content`):** Instead of `<app-card [showEdit] [showDelete] [deleteLabel] (edit) (delete) (share)>`, project an actions slot and let the parent wire its own buttons.
+1. **A shared feature or scoped service (DI):** Most components in an app aren't mythical "dumb presentational components." Apps are built around features, and a feature has models (and sub-models) tied to it. Passing those models down via inputs and bubbling actions back up via outputs is just noisy plumbing. Injecting a feature service, or adding a small scoped store for a handful of closely-knit components with the business logic abstracted into it (see [Stating the state of state](/blog/state-of-state)), keeps things as simple as possible and drops input/output counts dramatically. Even in a list, passing just an `id` and letting the child pull what it needs from the feature service beats drilling a whole hydrated data tree down from a bloated parent.
+2. **Composition (`ng-content`):** Instead of configuring every button and flag from the outside, project the variable parts:
+
+   ```html
+   <!-- 7 inputs/outputs, and every new button adds two more -->
+   <app-card
+     [bookmark]="item"
+     [showEdit]="canEdit"
+     [showDelete]="canDelete"
+     [deleteLabel]="'Remove'"
+     (edit)="onEdit($event)"
+     (delete)="onDelete($event)"
+     (share)="onShare($event)"
+   />
+
+   <!-- 1 input, and the parent owns whatever actions it needs -->
+   <app-card [bookmark]="item">
+     <button (click)="onEdit(item)">Edit</button>
+     <button (click)="onDelete(item)">Remove</button>
+   </app-card>
+   ```
+
 3. **A domain model:** Pass `[bookmark]` instead of `[url]`, `[title]`, `[description]`, and `[tags]`.
 4. **Two-way `model()`:** One `model()` instead of a separate `[open]` input and `(openChange)` output.
 
@@ -170,7 +198,7 @@ Plain modern CSS already gives you custom properties, native nesting, `@layer` (
 
 ## 12. Automate formatting and linting
 
-Humans are terrible at formatting consistently, and code review time is way too valuable to spend arguing over quotes, trailing commas, or import order. Let Prettier/Biome and ESLint/Oxlint handle all the mechanical stuff automatically, both in your editor and in CI.
+Humans are terrible at formatting consistently, and code review time is way too valuable to spend arguing over quotes, trailing commas, or import order. Let Prettier/Biome and ESLint/Oxlint handle all the mechanical stuff automatically. Running them in CI matters just as much as running them in your editor: not every contributor (or coding agent) has the same editor plugins configured, so CI guarantees every contribution is held to the exact same bar before it gets merged.
 
 Even better: when your team settles on a convention, turn it into a lint rule if you can. Automated feedback at save-time beats leaving the same review comment ten times, and keeps reviews focused on design and intent. Just revisit your rules every now and then so they keep up with the platform instead of enforcing habits from five years ago.
 
