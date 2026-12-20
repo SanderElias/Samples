@@ -126,20 +126,21 @@ TypeScript doesn't have named parameters, so objects are often great, _when they
 
 When a UI component grows past 5 inputs/outputs, stop and check if you are missing one of these:
 
-1. **Composition (`ng-content`):** Instead of `<app-card [showEdit] [showDelete] [deleteLabel] (edit) (delete) (share)>`, project an actions slot and let the parent wire its own buttons.
-2. **A domain model:** Pass `[bookmark]` instead of `[url]`, `[title]`, `[description]`, and `[tags]`.
-3. **Two-way `model()`:** One `model()` instead of a separate `[open]` input and `(openChange)` output.
+1. **A shared feature or scoped service (DI):** Most components in an app aren't mythical "dumb presentational components." Apps are built around features, and a feature has models (and sub-models) tied to it. Passing those models down via inputs and bubbling actions back up via outputs is just noisy plumbing. Injecting a feature service, or adding a small scoped store for a handful of closely-knit components with the business logic abstracted into it, keeps your templates simple and drops input/output counts dramatically.
+2. **Composition (`ng-content`):** Instead of `<app-card [showEdit] [showDelete] [deleteLabel] (edit) (delete) (share)>`, project an actions slot and let the parent wire its own buttons.
+3. **A domain model:** Pass `[bookmark]` instead of `[url]`, `[title]`, `[description]`, and `[tags]`.
+4. **Two-way `model()`:** One `model()` instead of a separate `[open]` input and `(openChange)` output.
 
-Now, here is the trap if you treat 3-5 as a hard cap on UI components: the two easiest ways to "get under 5" are actually _worse_ than having 6 clean inputs/outputs.
+Now, here is the trap if you treat 3-5 as a hard cap on UI components: some shortcuts to "get under 5" are actually _worse_ than having 6 clean inputs/outputs.
 
-- Don't inject a stateful store into a presentational component just to hide inputs (now your reusable component is secretly coupled to app state).
+- Don't couple a **generic, standalone reusable widget** (like a date picker or combobox meant to work across features) to an unrelated app/feature store just to hide inputs. Now you can't reuse it elsewhere, or even put two of them on the same page with different data.
 - Don't merge clear outputs like `(edit)`, `(delete)`, and `(open)` into a single vague `(action)` event plus a giant `switch` statement just to shrink the count.
 
 So here is the practical line I use for UI components:
 
-- **3-5 combined** is the default target.
-- **6-7 on a genuine, stable leaf widget** (like a tag picker or combobox) is fine, as long as the surface is cohesive and stable.
-- **High probability that 6-7 still won't cut it** (extra modes, custom headers/actions, layout variants coming down the road): that is your cue to switch to **compound components** (`ng-content` and composable directives) instead of bolting on input #8, #9, and #10.
+- **3-5 combined** is the default target (and easy to hit for feature components when models live in an injected feature/scoped service).
+- **6-7 on a genuine, stable leaf widget** (like a reusable tag picker or combobox) is fine, as long as the surface is cohesive and stable.
+- **High probability that 6-7 still won't cut it** (extra modes, custom headers/actions, layout variants coming down the road): that is your cue to switch to **compound components** (`ng-content`, composable directives, and a small component-scoped store shared by those closely-knit parts) instead of bolting on input #8, #9, and #10.
 
 > [!TIP] Compound components are overkill for a simple leaf widget, and a lifesaver the moment a component starts turning into a Swiss Army knife.
 
