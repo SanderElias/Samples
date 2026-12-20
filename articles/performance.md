@@ -1,36 +1,65 @@
-# Performance
+# Loading... please wait.
 
-Performance is something we discuss a lot. We want to make sure that our
-applications are fast and responsive. According to the grape-vine, if our
-app doesn't load in a few seconds, users will leave.
+Performance is something we discuss a lot. We want our applications to be fast
+and responsive. According to the grapevine, if our app doesn't load in a few
+seconds, users will leave.
 
 Heck, we even created our own holy grail:
 
 > Every app must load in under 100ms, never fall below 60fps, and feel buttery
-> smooth. Also it must respond to every user interaction in under 50ms.
+> smooth. Also, it must respond to every user interaction in under 50ms.
 
-And to be honest, that is wholly possible. It requires paying attention to detail. It requires measuring and optimizing. I brought this to quite a few teams and they were able to achieve it. It is not easy, but it is possible. And it is worth it. Because if we can achieve that, we can create amazing user experiences. We can create apps that are fast and responsive. We can create apps that users love to use.
+Now, let's be honest about physics for a second: on a cold initial load over a
+real network, DNS, TLS, and a single round trip can already eat those 100ms.
+Treat that part as a north star for warm loads and route transitions. The rest
+of it (steady 60fps, sub-50ms interactions, buttery smooth UI) is wholly
+possible. It takes attention to detail, measuring, and optimizing. I have
+brought this mindset to quite a few teams, and they were able to get there. It
+is not easy, but it is worth it. That is how you build apps users actually love
+to use.
 
 ## But first things first
 
-The above is a great goal to strive for, but before we can even think about optimizing for performance, we need to make sure that our app is actually working. We need to make sure that it is functional and that it meets the requirements of our users. Honestly, a lot of apps out there forgot about that part. They are so focused on performance that they forget about the user experience. They forget about the fact that users want to be able to use their app and that they want to be able to do what they need to do.
+The above is a great goal to strive for, but before we even think about
+optimizing for performance, we need to make sure our app actually works. It
+needs to be functional and meet the needs of our users. Honestly, a lot of apps
+out there forget that part. They get so focused on performance metrics that they
+forget users are just trying to get their job done.
 
-Then there is the fact that performance can mean very different things to different people. And it can even be different for different apps.
-For most apps, the most important performance metric seems to be "developer velocity". How fast can we ship features? How fast can we fix bugs? How fast can we iterate? And that is a very valid metric. If we can't ship features, if we can't fix bugs, if we can't iterate, then our app is not going to be successful.
-Turns out, if you put the whip to your developers, they will start cutting corners. In most cases those corners are very costly, especially in the context of our "holy grail".
+Then there is the fact that performance can mean very different things to
+different people. And it can be very different from one app to the next.
+For most teams, the most important performance metric seems to be "developer
+velocity". How fast can we ship features? How fast can we fix bugs? How fast can
+we iterate? And that is a very valid metric. If we can't ship, fix, or iterate,
+our app is not going to succeed.
+Turns out, though, if you put the whip to your developers, they will start
+cutting corners. In most cases those corners are very costly, especially in the
+context of our "holy grail".
 
-Then there is the next thing. The "holy grail" is aimed at public facing apps that are trying to sell something. The app we are working on might be very different. Should we just forego performance in that case? No, of course not. But we should be realistic about our goals. We should be realistic about what we can achieve and what we should achieve. We should focus on the things that matter and not get distracted by the things that don't matter.
+Next up: the "holy grail" is aimed at public-facing apps trying to sell
+something. The internal line-of-business app you are building might have very
+different priorities. Should you just ignore performance in that case? No, of
+course not. Just be realistic about what matters for _your_ app, and don't chase
+metrics that don't move the needle for your users.
 
-You must have a performance talk with your team and include all stakeholders in this discussion. Make sure you start off by identifying what performance means for your app. Make a list of goals and non-goals. Then set up tooling that measures those goals, and make sure you don't merge anything that doesn't meet them. And when it turns out you can't meet the goals, inform all stakeholders, and adjust the goals.
+You must have a performance talk with your team and include all stakeholders in
+the discussion. Start by defining what performance means for your app. Make a
+list of goals and non-goals. Then set up tooling that measures those goals, and
+make sure you don't merge anything that violates them. When it turns out you
+can't meet a goal, inform all stakeholders and adjust it together.
 
-Also, short and long term performance goals can be different.
-However, when your short term goal is "optimize velocity", be aware that "fixing" performance is going to be a lot more expensive. And that is not just because of the technical debt you are creating, but also because of the fact that you are creating a culture of cutting corners. And that is going to be very hard to change. So be careful with that.
+Also, short-term and long-term performance goals can be very different.
+When your short-term goal is "optimize velocity", be aware that "fixing"
+performance later is going to be a lot more expensive. Not just because of the
+technical debt you pile up, but because you are building a culture of cutting
+corners. And a culture is way harder to refactor than code.
 
-As with all things in life, it is about finding balance. Easy to write, hard to do.
+As with all things in life, it is about finding balance. Easy to write, hard to
+do.
 
 ## What kinds of performance are there?
 
-The list is endless, but I'm going to list a few common ones:
+The list is endless, so here are a few common ones:
 
 - Load time: The time it takes for the app to be ready to use.
 - Responsiveness: The time it takes for the app to respond to user interactions.
@@ -38,17 +67,25 @@ The list is endless, but I'm going to list a few common ones:
 - CPU usage: The amount of CPU the app uses.
 - Network usage: The amount of network bandwidth the app uses.
 - Battery usage: The amount of battery the app uses.
-- feature to feature switching: The time it takes to switch from one feature to another.
+- Feature-to-feature switching: The time it takes to switch from one feature to another.
 
-For all of those, there is a _very_ simple rule: Less is more.
-There is a common trait here. Most of those will adhere to: 'ship less JS'.
-Moderation is key, especially when it comes to JS.
+For all of those, there is a _very_ simple rule: less is more.
+Most of them come down to one common habit: **ship less JS**.
+Moderation is key, especially when it comes to JavaScript. (And before you write
+or install more JS, check if you can just [use the platform](/blog/use-the-platform)
+instead.)
 
-### that feels arbitrary
+### That feels arbitrary
 
-Yeah, it is. Also, it is only focusing on the frontend part of your app. We tend to forget that the frontend is _not_ the whole story. The backend is even more important. When your API calls take 5 seconds, there is _nothing_ you can do in your frontend to make your app fast. You can only manage the perceived performance so far. So, make sure that your backend is included in your goals and that you are measuring it as well. Realize that scalability is also a performance metric. And that that depends so much more on your backend than on your frontend. So, make sure you are paying attention to that as well.
+Yeah, it is. Also, it is only looking at the frontend part of your app. We tend
+to forget that the frontend is _not_ the whole story. The backend is even more
+important. When your API calls take 5 seconds, there is _nothing_ you can do in
+your frontend to make your app fast. You can only fake perceived performance so
+far. Include your backend in your performance goals and measure it too. Also
+realize that scalability is a performance metric, and it depends way more on
+your backend than on your frontend.
 
-Here is a small overview of things you should monitor for your backend:
+Here is a small overview of things to monitor on your backend:
 
 - API response time: The time it takes for your API to respond to a request.
 - Database query time: The time it takes for your database to respond to a query.
@@ -57,50 +94,91 @@ Here is a small overview of things you should monitor for your backend:
 - Server network usage: The amount of network bandwidth your server uses.
 - Server disk usage: The amount of disk space your server uses.
 
-Again, less is more. Even on "serverless" architectures those numbers matter. Perhaps even more, because you are paying for them. So, make sure you are monitoring those as well and that you are optimizing for them as well.
+Again, less is more. Even on "serverless" architectures those numbers matter.
+Perhaps even more, because you are paying directly for every millisecond and
+megabyte. Don't leave them out of your monitoring.
 
 ### Do you have more data?
 
 Sure, I have heaps of data. Which brings me to the performance of data.
-Yes, there are performance metrics for data as well. I'm not even talking about the API timings.
+Yes, there are performance metrics for data too, beyond just API timings.
 List time:
 
 - The total amount of data you are sending to the client.
-- the number of rows you are requesting
-- the number of columns you are requesting.
-- the number of API calls you make.
+- The number of rows you are requesting.
+- The number of columns you are requesting.
+- The number of API calls you make.
 
-Again, less is more. This is even more of a balancing act than the other kinds of performance. Requesting all data is the easiest way to make sure your app is fast. But it is also the easiest way to make sure your app is slow. Huh? Well, while building the app, your test data-set will probably have a couple of hundred rows. Requesting all data is fast, because you only have to do 1 request. But once you hit 100K rows problems start appearing. Firstly, client memory will fill up, making your app slower. Secondly, parsing this amount of data will take its toll. Not to forget about the fact that all this data needs to be sent to the client to begin with.
+Again, less is more. This is even more of a balancing act than the other kinds
+of performance. Requesting all data upfront is the easiest way to make your app
+feel fast, and also the easiest way to make it grind to a halt. Huh? Well, while
+building the app, your test dataset probably has a couple of hundred rows.
+Fetching everything in one shot is super fast, because it is just 1 request.
+Once production hits 100K rows, the wheels fall off. Client memory fills up,
+parsing all that JSON takes its toll, and all those megabytes still have to
+travel over the wire first.
 
-> [!NOTE] Requesting all data upfront is an antipattern that is very common. It often stems from the so called smart/dumb component pattern. The smart component is responsible for fetching all data and then passing it down to the dumb components. This is a very common pattern, but it can lead to performance problems. So, be careful with that.
+> [!NOTE] Requesting all data upfront is a very common antipattern. It often sneaks in through a naive take on the smart/dumb component pattern: the smart component fetches everything at the top and passes it all down to dumb components. Easy to build with test data, painful once your data grows.
 
-> [!TIP] ProTip: Only load the data you need for the component at hand. If you need to show a list of items, just fetch the ID's for the list. The backend can take care of sorting and filtering. You can then iterate over the list, and hand the ID's to the child components, which can then fetch the data they need. This way you are only fetching the data you need, and you are not fetching data that you don't need.
+> [!TIP] ProTip: First, paginate or virtualize long lists so you only render what the user can actually see. Then, only load the data needed for the component at hand. For a list, let the backend handle sorting and filtering, and just fetch the IDs (or lightweight summaries) for the current page or viewport. Hand those IDs to the child components so each one can load the details it actually needs.
 
-> [!TIP] Bonus tip: Don't worry about the number of API calls. If this becomes a problem, you can put in a cache, or batching layer. This should not be a concern of the component itself. The component should just be able to fetch the data it needs, and not worry about how that data is fetched.
+> [!TIP] Bonus tip: Worried about the number of API calls (the classic N+1 problem)? Put a cache or batching layer in your data layer. Fetching efficiently shouldn't be the component's job; the component should just ask for the data it needs, without caring how it gets fetched.
 
-On the other hand, when you are fetching a list of IDs and then fetching each item separately, you are making way more API calls. There are ways to mitigate this, but again, it's a balancing act. For some use cases it might be worth it to fetch all data upfront (this is more unlikely than you think, but it can happen). For most use cases, it is not worth it. So, make sure you are paying attention to this as well.
-Also, most backends do have a way to do batch requests. So, you can put in a data-layer that takes care of batching and caching for you. This way, you can fetch the data you need, without worrying about the number of API calls you are making.
+There is a real trade-off here. Fetching a page of IDs and letting each child
+fetch its own item means more requests unless you batch or cache them. Most
+backends support batch endpoints (or you can add one), so a thin data layer can
+handle batching and caching behind the scenes. On the flip side, there _are_
+cases where fetching a full dataset upfront makes sense, though far fewer than
+people think.
 
-Note that I'm mostly talking about fetching rows of data. I'm not ignoring the number of columns. In most databases it is not worth it to fetch partial records. But when you have 1000 fields/columns in a table, the metric will shift. In that case, it might be worth it to fetch only the columns you need as well. So, make sure you are paying attention to that as well.
+Note that I'm mostly talking about rows here, not ignoring columns. In most
+databases, fetching partial records isn't worth the extra fuss. Once you are
+dealing with a table that has 1000 columns, that equation flips fast, and
+selecting only the columns you actually need starts paying off big time.
 
-Side note: When you need a list out of a table with only a few columns, it might be worth it to read all of it in one request. Again, all of this is a balancing act.
+Side note: When you need a short list out of a table with only a few columns,
+reading all of it in one request is completely fine. Again, it's a balancing
+act.
 
 > Finding the sweet spot for your application is key.
 
 ## Jeez, that's a lot
 
-Yup. Sorry. Also, I have not even scratched the surface. This is the tip of the iceberg. There are many more things that come into play here. I didn't even talk about how to get the metrics. Or even about how to decide what metrics matter to your app. But I hope this gives you at least some grounding on the topic. Also I hope that you start to realize that performance is not a stand-alone topic. Read some more of my articles and you will start to understand that building applications needs a way more holistic approach than just highlighting the problem of the week. You need to understand the whole picture, and how all the pieces fit together. Only then you can make informed decisions on how to optimize for performance.
+Yup. Sorry. And I have not even scratched the surface. This is just the tip of
+the iceberg. I didn't even talk about _how_ to collect these metrics, or how to
+decide which ones matter most for your app. Still, I hope this gives you a solid
+grounding on the topic.
+
+Mostly, I hope you start to see that performance is not a stand-alone topic.
+Read a few more of my articles (like [What is data](/blog/what-is-data),
+[DRY, KISS, YAGNI, ASAP](/blog/dry-kiss), or [Code/Style guidelines](/blog/code-guidish))
+and you will notice the same theme: building good applications takes a holistic
+view, not just chasing the problem of the week. You need to see the whole
+picture and how the pieces fit together. Only then can you make informed
+decisions about performance.
 
 ## Conclusion
 
-Performance is not a single number, and it is not a frontend-only concern. It is a set of trade-offs across product, people, and technology. If you want the “holy grail” (fast load, 60fps, quick interactions), you can absolutely get there — but only if you treat it as an intentional practice: define what “fast” means for _your_ app, measure it continuously, and make it part of your delivery process.
+Performance is not a single number, and it is definitely not a frontend-only
+problem. It is a set of trade-offs across your users, your team, your backend,
+and your data. You can get surprisingly close to that "holy grail", as long as
+you decide up front what "fast" actually means for _your_ app and bake measuring
+it into how you ship.
 
-If you only remember a few things:
+If you only take away a few things from this:
 
-- Align on goals with stakeholders first; pick explicit goals and non-goals.
-- Measure what you care about and enforce it (tooling + merge gates).
-- Optimize end-to-end: backend latency and scalability will dominate perceived speed.
-- For frontend, the default heuristic holds: ship less JS.
-- For data, also ship less: fewer rows, fewer columns, fewer bytes — load what you need, when you need it.
+- Talk to your stakeholders first. Agree on explicit goals and non-goals.
+- Measure what you care about, and let tooling and merge checks guard the line.
+- Look end-to-end: a slow backend will beat every frontend trick you know.
+- On the frontend, less is more: **ship less JS**.
+- With data, less is also more: fewer rows, fewer columns, fewer bytes. Load what you need, when you need it.
 
-Most importantly: watch the culture you create. A short-term focus on “velocity at any cost” tends to produce long-term performance costs — technical and organizational. Balance is hard, but it’s the difference between an app that _works_ and an app people actually enjoy using.
+Most of all, watch the culture you build. Chasing "velocity at any cost" in the
+short term tends to create performance debt (both technical and cultural) that
+is very expensive to pay back later. Finding the balance isn't easy, but it is
+the difference between an app that merely _works_ and an app people actually
+enjoy using.
+
+
+
+...Done! Dang it, I blew the 50ms budget.
