@@ -187,5 +187,14 @@
     "title": "Code/Style guidelines: the Why-Files",
     "published": true,
     "dateAdded": "2026-12-20T11:46:00.000Z"
+  },
+  {
+    "id": "08rN1GwZy1vkxhmC",
+    "description": "Smart components were a dumb idea from the get-go. Why the smart/dumb pattern hurts Angular apps, and how feature/scoped services keep things simple.",
+    "tags": [],
+    "name": "dumb-and-dumber",
+    "title": "Dumb and dumber",
+    "published": true,
+    "dateAdded": "2026-12-20T14:55:00.000Z"
   }
 ]
