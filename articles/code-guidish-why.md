@@ -1,170 +1,176 @@
 # Code/Style guidelines: the why
 
-This is the companion article to [Code/Style guidelines](/blog/code-guidish).
+So, you read [Code/Style guidelines](/blog/code-guidish) and thought: _"Okay, nice list, Sander. But why?"_
 
-The main guide is intentionally short and to the point. It works best as a quick checklist for humans and a compact set of instructions for LLMs. Keeping it terse, however, leaves very little room to explain *why* each rule exists. Without the *why*, guidelines tend to fail in one of two ways:
+Good question! The guide itself is short on purpose. I want it to be something you can scan in two minutes, or hand to an LLM without blowing half its context window. The downside of keeping it terse is that there is barely any room to explain the _why_. And without the _why_, guidelines tend to fail in two predictable ways:
 
-- People ignore them because they look like arbitrary personal preferences.
-- People (and especially LLMs) follow them so mechanically that they make the codebase worse just to satisfy a number.
+- Humans ignore them because they look like arbitrary personal taste.
+- LLMs (and overly literal humans) follow them so blindly that they make the code _worse_ just to hit a number.
 
-Below is the reasoning, the trade-offs, and the common traps behind each guideline.
+So here is the longer version: the reasoning behind each rule, where it actually bites in practice, and when it is fine to bend it.
 
-## First: why "smell triggers" instead of hard rules?
+## Wait: why "smell triggers" instead of strict rules?
 
-When I originally wrote [Code/Style guidelines](/blog/code-guidish), I wrote it for humans. Humans are reasonably good at reading "keep functions around 15-25 lines" as *"if this gets long, pause and check if it's doing too much."*
+I originally wrote the guide before LLMs were a real thing in day-to-day coding. I wrote it for meatbags, trusting that when you read "keep functions around 15-25 lines", you understand it as _"if this thing is getting long, maybe pause and see if it is doing too much."_
 
-LLMs don't naturally read it that way. Give an LLM a number without context, and it will happily slice a clean, linear 40-line workflow into five single-use 8-line helper functions, or hide component inputs inside a global service just to get an API count down to 4.
+LLMs don't read it like that. Give an LLM a number without context and it will gladly chop a clean 35-line sequence into five tiny functions that are each called once, or smuggle component inputs into a global service just to get a component down to 4 inputs.
 
-The numbers in the guide are **smoke alarms, not speed limits**:
+Most of the numbers in the guide are there to make you stop and look, _not_ to be gamed. If you checked, and the code is genuinely clearer as-is, leave it alone. (And if you are breaking a guideline on purpose, drop a quick comment explaining why.)
 
-- When an alarm goes off, stop and check whether your code-unit has accumulated too many responsibilities or hidden complexity.
-- If the code is genuinely cohesive and clear as-is, keep it. If you're intentionally bending a guideline, leave a short comment explaining why.
-- The one intentional hard rule with no wiggle room is the ban on `ALL_CAPS` identifiers (Rule 6). More on that below.
+The one exception is Rule 6's ban on `ALL_CAPS`. That one _is_ a hard rule. We'll get to that.
 
-## 1. Document the *why*, not the *what*
+## 1. Document the _why_, not the _what_
 
-Code is already a precise description of *what* happens. If a reader can't tell *what* a block of code does, the fix is almost always better naming or simpler structure, not a comment narrating the syntax.
+Your code already tells me _what_ it does. If it doesn't, the fix is almost never a comment explaining the syntax; it's better naming or simpler code.
 
-What code **cannot** tell a future reader is *why*:
+What your code can _never_ tell me is _why_:
 
-- Why is this seemingly redundant guard clause here?
-- What invariant does the caller have to uphold?
-- What subtle side effect does this call trigger?
-- Why are we doing something ugly to work around a quirk in a browser or library?
+- Why is this weird-looking guard clause here?
+- What assumption does the caller have to respect?
+- What side effect happens when I call this?
+- Why on earth are we doing this ugly hack?
 
-Linking the **issue or 3rd-party bug report** turns mystery code into a verifiable decision. Six months later, someone can click the link, see whether the upstream bug was fixed, and either safely delete the workaround or keep it with confidence.
+If you are working around a 3rd-party bug or fixing a specific issue, put the link right in the comment. Six months from now, someone (very possibly future you) is going to stare at that hack and wonder if they can delete it. With a link, they can check in ten seconds whether the bug got fixed upstream. Without it, the hack lives in your codebase forever.
 
-The same logic applies to **TSDoc**: in TypeScript, the compiler already communicates parameter and return types. Boilerplate like `@param id The user id` adds visual clutter that quietly rots out of sync with the signature. TSDoc earns its space when it documents contracts, invariants, edge cases, and intent that types cannot express.
+Same thing for **TSDoc**: TypeScript already tells me the types. Writing `@param id The user id` above `getUser(id: string)` doesn't help anyone, and it quietly goes stale the moment someone renames a parameter. Use TSDoc for contracts, invariants, and side effects that the type system can't express.
 
-And if you intentionally break a rule from the guide, a one-line comment explaining *why* tells the next reader (human or LLM) that it was a deliberate trade-off rather than an oversight, so they won't "fix" it back into a bug.
+And if you intentionally break a rule from the guide, say so in a comment. Otherwise the next person (or agent) who opens the file will "clean it up" right back into the problem you just solved.
 
-## 2. Follow the modern Angular Style Guide (with two divergences)
+## 2. Follow the modern Angular Style Guide (mostly)
 
-Even outside Angular projects, picking a solid, modern style guide eliminates hundreds of tiny, low-value decisions. Consistent code lowers the mental friction of jumping into an unfamiliar file.
+Even if you are not writing Angular, picking a solid, modern style guide saves you from hundreds of tiny, pointless decisions. When every file follows the same conventions, jumping into an unfamiliar part of the codebase takes way less energy.
 
-I intentionally diverge from the modern [Angular Style Guide](https://angular.dev/style-guide) in two places:
+I do have two deliberate differences with the modern [Angular Style Guide](https://angular.dev/style-guide):
 
-1. **Keep suffixes on file names, drop them on class names.**
-   File suffixes (`user-card.component.ts`, `auth.service.ts`, `bookmark.model.ts`) aren't redundant noise; they are a **classification**. They make folder trees scannable at a glance, make fuzzy file search in your editor fast (`bookmark.model` vs `bookmark.component`), and let linters, bundlers, and test runners target categories cleanly with globs.
-   Class names, on the other hand, live *inside* code, imports, and DI. Dropping `Component` or `Service` from the class name (`UserCard`, `Auth`, `LibraryStore`, `SyncEngine`) encourages **functional, domain-driven naming** rather than repeating framework plumbing on every symbol.
-2. **No `ALL_CAPS` identifiers.**
-   Rule 6 wins wherever the style guide disagrees.
+- **Keep suffixes on file names, drop them on class names.**
+  File suffixes like `user-card.component.ts`, `auth.service.ts`, or `bookmark.model.ts` are not boilerplate to me; they are a _classification_. They make folder trees easy to scan, make quick-open search in your editor way nicer, and let tooling match file types with simple globs.
+  Inside the code, though, dropping `Component` or `Service` from class names (`UserCard`, `Auth`, `LibraryStore`) is a big win. It pushes you toward functional names that describe what the thing _does_ instead of repeating framework plumbing everywhere.
+- **No `ALL_CAPS`.**
+  Yes, the style guide disagrees in places. They are wrong there. (See Rule 6.)
 
-## 3. Small, focused functions (15-25 lines) and named functions
+## 3. Keep functions small (15-25 lines) and give them names
 
-Nothing magically breaks on line 26. The 15-25 line range is simply where functions tend to quietly pick up a second or third responsibility, mixing orchestration with low-level details or accumulating edge-case branches that become hard to test in isolation.
+Nothing magical happens on line 26. The 15-25 line mark is just where a function usually starts doing two or three different things, mixing high-level orchestration with low-level details, and becoming annoying to test.
 
-That said, splitting *blindly* creates "ravioli code": a clean 35-line linear sequence (a handshake, a migration, a state transition) turned into five single-use helpers that force the reader to jump up and down the file just to follow a straight line. Split along real responsibilities or reusable sub-steps, never just to shrink a line count.
+That doesn't mean you should blindly slice a clean, linear 35-line workflow into five single-use helpers. Jumping up and down a file to read five 7-line functions that are only ever called in one straight line is _harder_ to read, not easier. Split when you find a real separate responsibility, not just to get under a number.
 
-Tests and specs are exempt because good tests are intentionally explicit, self-contained, and readable top-to-bottom. Over-abstracting tests hides what is actually being verified when a test fails.
+And this is about production code, _not_ test or spec files. Tests should be boring, explicit, and easy to read from top to bottom when one fails at 16:55 on a Friday.
 
-As for **preferring named functions** (and keeping anonymous arrow functions to one-liners):
+About **named functions** (and keeping anonymous arrows to one-liners):
 
-- Naming a function forces you to summarize *what* it does. `.filter(isActiveBookmark)` reads like prose; an inline 10-line arrow inside `.filter(...)` forces the reader to parse the implementation just to understand the filter condition.
-- Named functions (including `const parseHeader = (...) => { ... }`) show up clearly in stack traces and profiler flamegraphs instead of a wall of `(anonymous)`.
+```ts
+// hard to scan when this grows past one line
+const active = bookmarks.filter(b => !b.deletedAt && b.url.startsWith('https://') && ...);
 
-## 4. Small files (~150 lines)
+// reads like a sentence, and shows up by name in stack traces
+const active = bookmarks.filter(isActiveBookmark);
+```
 
-Human working memory is small. When a file fits on your screen (or close to it), you can hold the whole unit in your head without scrolling up and down to remember what was declared at the top.
+Giving a function a name forces you to state _what_ it does, keeps the calling code readable, and gives you actual names in stack traces instead of a stack full of `(anonymous)`. Named arrow functions (`const isActiveBookmark = ...`) are completely fine here too.
 
-Just like function length, ~150 lines is a signal to look for natural boundaries, not a quota that justifies dumping leftover functions into an artificial `something-helpers.ts` junk drawer. A cohesive 180-line module is better than two half-coupled 90-line files that constantly import each other.
+## 4. Keep files small (~150 lines)
 
-Tests and specs are exempt here too. **Schemas** are a separate case: procedural code-size rules don't apply to a schema definition, *but* if a single schema needs more than ~125 lines to describe, that's still a strong smell. It's just a [data/model design](/blog/what-is-data) smell (an entity trying to represent too many concepts at once) rather than a code-structure one.
+Human working memory is tiny. When a file fits on your screen (or close to it), you can understand the whole thing without scrolling back and forth trying to remember what was on line 12.
+
+Again: smell trigger, not a hard ceiling. Don't create a `misc-helpers.ts` junk drawer just because a cohesive file hit 170 lines. Two tightly coupled 85-line files that ping-pong back and forth are worse than one clean 170-line file.
+
+Tests and specs are exempt here too. **Schemas** are a bit of a special case: the code-file rule doesn't really apply to them, _but_ if you need more than ~125 lines to describe a single schema, that is still a huge smell. It is just a [data/model](/blog/what-is-data) smell rather than a code one.
 
 ## 5. Limit indentation levels (max 4)
 
-Every level of nesting pushes another condition onto your mental stack: *"I'm inside this loop, when `user` exists, unless `isArchived` is true, and only when the retry succeeded..."* By level 5, most readers have lost track of the outer branches, and bugs love to hide in the `else` paths nobody can trace anymore.
+Every level of nesting adds another condition you have to hold in your head: _"Okay, I'm in this loop, when `item` exists, unless it's archived, and only if..."_ Past 4 levels, most of us lose track of what is true in the `else` branch, and bugs love hiding right there.
 
-Early returns and guard clauses clear edge cases out of the way at the top of a function and keep the happy path flat along the left margin.
+Early returns and guard clauses clear the edge cases out at the top and keep the main flow flat on the left.
 
-One subtle trap: **nested functions or classes inside other functions, methods, or classes still count toward indentation depth.** Nesting a helper inside a method doesn't reset cognitive load; it hides extra scopes inside scopes and lets inner code implicitly close over outer variables. Extracting helpers to module scope makes their inputs explicit, keeps nesting shallow, and makes them trivial to read and test.
+One thing I see people do to "fix" this: declaring helper functions or classes _inside_ other functions, methods, or classes. That doesn't reset the counter! Nested definitions still count toward your indentation depth, and worse, they quietly close over outer variables. Pull them out to module scope so their inputs are explicit and the code stays flat.
 
 ## 6. Meaningful names (and why NO `ALL_CAPS`)
 
-Good names are the highest-leverage documentation in any codebase. A well-named code-unit tells you its role before you read a single line of its body.
+Good names do more for readability than any comment ever will. Spend the extra ten seconds picking a name that actually says what the code-unit is for.
 
-And yes, the ban on `ALL_CAPS` is serious. Here is the *why* behind the rant:
+Now, about the `ALL_CAPS` rant. Yes, I'm completely serious, and there _is_ an actual reason behind it:
 
-- `SCREAMING_SNAKE_CASE` comes from 1970s C `#define` preprocessor macros. Macros had no scope, no type checking, and performed raw text substitution that could silently break surrounding code, so shouting their names was a genuine hazard warning.
-- In modern TypeScript and JavaScript, `const` already tells both the compiler and the reader that a binding won't be reassigned, and every editor shows the literal value and type on hover.
-- Writing `MAX_RETRY_COUNT` doesn't add safety or clarity. It just hijacks visual attention away from the logic that actually matters, making mundane configuration values louder than the control flow around them.
+`SCREAMING_SNAKE_CASE` is a leftover from 1970s C `#define` macros. Those macros had no scope, no type safety, and did raw text replacement that could silently wreck your code. Shouting their names was a genuine warning sign.
 
-When an external system hands down an `ALL_CAPS` name (an environment variable like `CI`, an HTTP verb, a Web Crypto string like `'AES-GCM'`, or a framework token), you have to accept it at that boundary. You don't have to like it, and you never need to invent new ones in your own code.
+In modern TypeScript and JavaScript, we have `const`. The keyword already tells both the compiler and the reader that it won't be reassigned, and your editor tells you the type and value on hover. Writing `MAX_RETRIES` instead of `maxRetries` doesn't add safety; it just shouts a boring config number louder than the actual logic around it.
+
+> [!NOTE] When an external API, env var, or framework hands you an `ALL_CAPS` name (like `CI`, `'AES-GCM'`, or a framework token), that is just what it is at the boundary. Use it there, grumble a little if you like, and never invent new ones of your own.
 
 ## 7. Prefer composition over inheritance
 
-Inheritance forces you to design a rigid taxonomy upfront, usually at the exact moment you understand the domain the least. As requirements evolve, shared base classes accumulate flags, protected hooks, and subtle coupling where changing a parent class unexpectedly breaks a distant subclass.
+Inheritance asks you to design the "right" class hierarchy up front, right at the moment you know the _least_ about the problem. Six months later, a new requirement cuts straight across two branches of your hierarchy, and suddenly your base class is full of boolean flags and hooks nobody dares to touch.
 
-Composition flips the model: build small, focused units (components, `ng-content` slots, composable directives, `hostDirectives`, pure functions) and assemble them where needed. Each piece stays simple, reusable in combinations you didn't anticipate, and easy to test without setting up an inheritance hierarchy.
+Composition keeps things small and flexible: small components, `ng-content`, composable directives, `hostDirectives`, plain functions. You combine the pieces you need, swap them out independently, and test each piece without dragging a whole parent chain along.
 
 ## 8. Keep inputs, outputs, and parameters low (3-5 combined)
 
-This rule is often the one that takes the longest to appreciate, especially for UI components, because 3-5 *combined* feels tight at first glance. That tightness is intentional.
+This is usually the rule that gets the most pushback. I hear you thinking: _"Wait... 3 to 5 inputs **and** outputs, combined?! Even on a UI component?!"_
 
-Every input, output, or parameter expands the public surface of a code-unit. Worse, parameters rarely stay passive: each extra input usually adds branches or conditionals *inside* the unit. Five boolean or mode inputs don't create 5 cases; they can create up to `2^5 = 32` state combinations to reason about, style, and test. When a unit crosses 5, it is almost always doing more than one job.
+Yep. And the reason it feels tight is the exact reason it works.
 
-### Grouping parameters into objects: value objects vs. grab-bags
+Inputs, outputs, and parameters are the public API of your code-unit. The more of them you have, the harder the unit is to understand and use. Worse, almost every extra input adds conditionals _inside_ the unit. Five optional flags don't mean 5 states; they can mean up to `2^5 = 32` combinations to think through, style, and test. When a unit creeps past 5, it is usually a sign it quietly took on a second or third job.
 
-TypeScript doesn't have built-in named parameters, so passing an object is often the cleanest API, **when the object represents something real**:
+### What about grouping things into an object?
 
-- **Good:** A cohesive **domain/value object** (for example, `createBookmark(draft: BookmarkDraft)` instead of six positional strings). It names a real concept, prevents argument-order bugs, and scales cleanly.
-- **Good:** An **optional options bag** where every field inside is related, optional, and the options object itself is optional.
-- **Bad:** Sweeping six unrelated required parameters into a generic `config` or `params` object just to claim "look, it only takes 1 parameter!" That hides complexity behind curly braces without reducing it at all.
+TypeScript doesn't have named parameters, so objects are often great, _when they are real_:
 
-### The UI component fork: leaf widgets vs. compound components
+- Passing a cohesive **domain/value object** (like `createBookmark(draft: BookmarkDraft)` instead of six loose strings) is completely fine. Better, even: it represents a real concept and stops argument-order bugs.
+- Passing an **optional options bag** is fine when all the grouped fields are related, optional, and the object itself is optional.
+- What I'm pushing back on is cheating the rule by shoving six unrelated required arguments into a grab-bag `config` or `params` object. That doesn't lower complexity; it just sweeps it under a rug.
 
-On UI components, creeping past 5 inputs/outputs usually points to one of three missed improvements:
+### And for UI components?
 
-1. **Missing composition:** Passing `[showEdit]`, `[showDelete]`, `[deleteLabel]`, `(edit)`, `(delete)`, `(share)` into a card instead of projecting an actions slot with `ng-content`.
-2. **Unbundled domain data:** Passing `[url]`, `[title]`, `[description]`, `[tags]` individually instead of `[bookmark]`.
-3. **Unpaired two-way state:** Separate `[open]` and `(openChange)` where a single `model()` represents one concept.
+When a UI component grows past 5 inputs/outputs, stop and check if you are missing one of these:
 
-At the same time, treating 3-5 as a **rigid ceiling** on UI components backfires in two ugly ways:
+1. **Composition (`ng-content`):** Instead of `<app-card [showEdit] [showDelete] [deleteLabel] (edit) (delete) (share)>`, project an actions slot and let the parent wire its own buttons.
+2. **A domain model:** Pass `[bookmark]` instead of `[url]`, `[title]`, `[description]`, and `[tags]`.
+3. **Two-way `model()`:** One `model()` instead of a separate `[open]` input and `(openChange)` output.
 
-- Injecting a stateful store/service directly into a presentational component just to make inputs disappear (trading explicit data flow for hidden coupling).
-- Collapsing clean, self-documenting outputs like `(edit)`, `(delete)`, `(open)` into a vague `(action)` output plus a `switch` statement at the call site just to lower the count.
+Now, here is the trap if you treat 3-5 as a hard cap on UI components: the two easiest ways to "get under 5" are actually _worse_ than having 6 clean inputs/outputs.
 
-That gives us a clear, practical decision boundary for UI components:
+- Don't inject a stateful store into a presentational component just to hide inputs (now your reusable component is secretly coupled to app state).
+- Don't merge clear outputs like `(edit)`, `(delete)`, and `(open)` into a single vague `(action)` event plus a giant `switch` statement just to shrink the count.
 
-- **3-5 combined:** The healthy default target.
-- **6-7 on a genuine, stable leaf widget** (like a reusable tag picker, combobox, or date input): Totally fine if the API is cohesive and stable, and much better than gaming the count with hidden services or vague events.
-- **High probability that even 6-7 won't cut it** (more modes, custom headers/actions, layout variants on the horizon): That's the inflection point to switch to **compound components** (`ng-content` and composable directives) instead of endlessly bolting on inputs #8, #9, and #10.
+So here is the practical line I use for UI components:
+
+- **3-5 combined** is the default target.
+- **6-7 on a genuine, stable leaf widget** (like a tag picker or combobox) is fine, as long as the surface is cohesive and stable.
+- **High probability that 6-7 still won't cut it** (extra modes, custom headers/actions, layout variants coming down the road): that is your cue to switch to **compound components** (`ng-content` and composable directives) instead of bolting on input #8, #9, and #10.
+
+> [!TIP] Compound components are overkill for a simple leaf widget, and a lifesaver the moment a component starts turning into a Swiss Army knife.
 
 ## 9. Keep injected dependencies (DI) low (3-5)
 
-Injected dependencies are just another kind of input, except they're easier to overlook because they live inside the class body rather than the template or call signature.
+Injected dependencies are just inputs that happen to live inside the class instead of on the template.
 
-When a component or service injects 8 or 10 dependencies, two things are usually happening:
+If a component or service injects 8 or 10 things, it is almost always doing too much orchestration in one place, and writing a unit test for it turns into 60 lines of mock setup before you even reach the first `expect`.
 
-- The unit is orchestrating too many concerns at once.
-- Testing it turns into a wall of mock setup before you can assert a single behavior.
-
-The fix mirrors Rule 8: either split the code-unit along its responsibilities, or introduce a **cohesive domain facade** that owns one real workflow. Avoid "grab-bag" aggregating services that just re-export seven unrelated services under one roof; that's the DI equivalent of a `params` object.
+Same fix as Rule 8: split the code-unit, or introduce a cohesive facade service that owns one real workflow. Just don't build a "grab-bag" `AppServices` facade that re-exports eight unrelated services under one roof. That is the exact same rug-sweeping trick as a `params` object.
 
 ## 10. Be frugal with 3rd-party dependencies
 
-Every dependency you install is not free code; it is an ongoing maintenance contract. It adds bundle weight, transitive dependencies, upgrade churn, security advisories, and someone else's abstractions leaking into your architecture.
+Every package you install comes with a bill you keep paying: bundle size, transitive dependencies, breaking upgrades, security advisories, and someone else's mental model leaking into your app.
 
-Before reaching for a package:
+Before you `pnpm add` anything:
 
-- Check what [the platform](/blog/use-the-platform) already gives you natively (`<dialog>`, `Intl`, `Web Crypto`, `IndexedDB`, `DOMParser`, `URLPattern`, `structuredClone`, and more).
-- If a small, focused 20-line function covers your actual need, owning those 20 lines is almost always cheaper than adopting a general-purpose library built for 50 edge cases you don't have.
-- When a 3rd-party library *is* genuinely worth it (for a complex domain you shouldn't hand-roll), isolate it to the feature that needs it, lazy-load it when possible, and document **why** it's there so future maintainers know whether it's still pulling its weight.
+- Check if [the platform](/blog/use-the-platform) already has it (`<dialog>`, `Intl`, `Web Crypto`, `IndexedDB`, `DOMParser`, `structuredClone`, and plenty more).
+- If 20 lines of your own focused code solves your exact problem, owning those 20 lines is usually way cheaper than adopting a library built for 50 edge cases you don't have.
+- When a library _is_ genuinely worth pulling in, keep it scoped to the feature that needs it, lazy-load it when you can, and document **why** it is there so future you knows whether it is still earning its keep.
 
 ## 11. Stick to plain CSS
 
-CSS frameworks, preprocessors like SCSS, and heavy PostCSS pipelines exist largely because of gaps in CSS from a decade ago. They are 3rd-party dependencies too, with their own syntax, build steps, upgrade pain, and mental models.
+Think of this as Rule 10 applied to styling. Preprocessors like SCSS, CSS-in-JS, and utility frameworks solved very real problems ten years ago. Today, they are mostly extra 3rd-party dependencies, build steps, and dialects you don't actually need.
 
-Modern plain CSS already ships custom properties, native nesting, `@layer` (see [CSS specificity](/blog/css-specificity)), container queries, `:has()`, and modern color spaces right in the browser. Paired with Angular's built-in component style isolation (see [Component Styling](/blog/component-styling)), plain CSS keeps your build simpler, makes DevTools show the exact styles you wrote, and ages far better than any framework-specific styling dialect.
+Plain modern CSS already gives you custom properties, native nesting, `@layer` (see [CSS specificity](/blog/css-specificity)), container queries, `:has()`, and modern color functions right in the browser. Add Angular's built-in component style isolation on top (see [Component Styling](/blog/component-styling)), and you get simpler builds, cleaner DevTools debugging, and styles that will still work years from now without a migration.
 
 ## 12. Automate formatting and linting
 
-Humans are inconsistent at formatting and shouldn't spend code-review energy debating quotes, trailing commas, or import order. Let a formatter (Prettier, Biome) and a linter (ESLint, Oxlint) handle every mechanical rule automatically, both locally and in CI.
+Humans are terrible at formatting consistently, and code review time is way too valuable to spend arguing over quotes, trailing commas, or import order. Let Prettier/Biome and ESLint/Oxlint handle all the mechanical stuff automatically, both in your editor and in CI.
 
-Even better: once your team agrees on a convention, encode it as a lint rule when you can. Automated feedback at save-time beats repeating the same review comment ten times, and frees code reviews to focus on architecture, edge cases, and intent. Just remember to revisit your rules periodically so they evolve alongside the language and platform instead of ossifying into legacy dogma.
+Even better: when your team settles on a convention, turn it into a lint rule if you can. Automated feedback at save-time beats leaving the same review comment ten times, and keeps reviews focused on design and intent. Just revisit your rules every now and then so they keep up with the platform instead of enforcing habits from five years ago.
 
-## Wrapping up
+## Conclusion
 
-Every single rule in [Code/Style guidelines](/blog/code-guidish) aims at the same two goals: **keeping cognitive load low** and **making future change safe and cheap**, for both humans and LLMs.
+All twelve rules in [Code/Style guidelines](/blog/code-guidish) are really pointing at the same thing: **keep cognitive load low, and be nice to the next person who has to read and change your code** (whether that person is a colleague, future you, or an LLM).
 
-Keep the main guide nearby as the fast reference, and remember the balance from [DRY, KISS, YAGNI, ASAP](/blog/dry-kiss): optimize for clarity and cohesion, never for blindly pleasing a metric. And when you have a good reason to break a guideline, write down the *why* so the next person doesn't have to guess.
+Keep the main guide handy as the short version, keep [DRY, KISS, YAGNI, ASAP](/blog/dry-kiss) in the back of your head for balance, and use your judgment. Rules are there to help you think, not to think _for_ you. (Except `ALL_CAPS`. Seriously, just don't do it.)
