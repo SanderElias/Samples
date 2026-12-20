@@ -4,13 +4,13 @@ No, this isn't a movie review of the 1994 Jim Carrey classic. (Although if you h
 
 This is about one of the most stubborn patterns in frontend architecture: **smart and dumb components** (also dressed up in fancier clothes as _container_ and _presentational_ components).
 
-Let me put my cards on the table right away: **I think smart components were a dumb idea from the get-go.** And forcing the rest of your app to pretend to be "dumb" components to compensate? That's the _dumber_ part.
+Let me put my cards on the table right away: **I think smart components were a dumb idea from the get-go.** And forcing the rest of your app to pretend to be "dumb" components to compensate? That's the _dumber_ part. I know this sounds harsh. Remember, I'm talking about patterns, not people. It was a workaround for limitations in the originating framework(/library?), not a universal truth.
 
 ## Where did this even come from?
 
-The pattern got popularized back in 2015 by a famous React/Redux blog post ("Presentational and Container Components"). At the time, in React, it solved a very specific problem: React had no built-in dependency injection, no scoped services, and no signals. If you didn't want every leaf component reaching straight into a global Redux store or doing ad-hoc fetches, your best workaround was to put all the data plumbing in a "container" component at the top and drill props down (and callbacks back up) to "presentational" children.
+The pattern got popularized back in 2015 by a famous React blog post ([Presentational and Container Components](https://medium.com/@dan_abramov/smart-and-dumb-components-7ca2f9a7c7d0)). At the time, in React, it solved a very specific problem: React had no built-in dependency injection, no scoped services, and Hooks didn't exist yet. If you didn't want every leaf component reaching straight into a global Redux store or doing ad-hoc fetches, your best workaround was to put all the data plumbing in a "container" component at the top and drill props down (and callbacks back up) to "presentational" children.
 
-Here is the funny part: even the author of that post (Dan Abramov) added a big disclaimer at the top in 2019 saying he didn't recommend splitting components like that anymore.
+Here is the funny part: even the author of that post (Dan Abramov) added a big disclaimer at the top in 2019 (right after Hooks landed) saying he didn't recommend splitting components like that anymore.
 
 Yet somehow, years later, Angular codebases are _still_ religiously enforcing smart/dumb like it was carved into stone tablets. We imported a workaround for a limitation Angular never even had!
 
@@ -18,7 +18,7 @@ Yet somehow, years later, Angular codebases are _still_ religiously enforcing sm
 
 Take a look at your current app. Really look at the components in it. How many of them are genuinely generic, reusable UI widgets that know nothing about your domain?
 
-Maybe a button, a date picker, a combobox, a modal wrapper. Ten percent of your app, tops. (And half of those are probably native HTML elements in disguise anyway.)
+Maybe a button, a date picker, a combobox, a modal wrapper. Ten percent of your app, tops. (And half of those are probably [native HTML elements](/blog/use-the-platform) in disguise anyway.)
 
 The other 90%? They are **feature components**. An `OrderSummary`, a `BookmarkCard`, a `CheckoutShippingStep`, a `UserProfileHeader`. Most apps are built around _features_, and a feature has one or more models (with sub-models) tied directly to it.
 
@@ -48,7 +48,7 @@ When a "smart" parent owns all the data and all the actions, every layer below i
 
 Now imagine `<order-layout>` doesn't even _use_ `discounts` or `applyCoupon`; it just forwards them down to `<order-totals>` and bubbles the event right back up. Add one new button three levels deep, and you are editing four files just to pass a new input down and a new output back up.
 
-This is one of the fastest ways to blow straight past the 3-5 inputs/outputs guideline in [Code/Style guidelines](/blog/code-guidish) (and why we unpacked it in [the Why-Files](/blog/code-guidish-why)).
+This is one of the fastest ways to blow straight past the 3-5 inputs/outputs guideline in [Code/Style guidelines](/blog/code-guidish) (and why I unpacked it in [the Why-Files](/blog/code-guidish-why)).
 
 ### 2. Upfront over-fetching (and performance cliffs)
 
@@ -88,16 +88,42 @@ Angular gives us hierarchical Dependency Injection and Signals for a reason. Use
 Instead of passing feature models down and bubbling actions back up, put the models, derived state, and business logic into a feature service, or a small shared store provided for a handful of closely-knit components (see [Stating the state of state](/blog/state-of-state)):
 
 ```ts
-// Scoped to the feature route (or the parent component's `providers`)
+// Not a global singleton (use `@Injectable()` without `providedIn` before Angular 22)
+@Service({ autoProvided: false })
 export class OrderStore {
-  readonly order = signal<Order | undefined>(undefined);
-  readonly total = computed(() => calculateTotal(this.order()));
+  #order = signal<Order | undefined>(undefined);
+  order = this.#order.asReadonly();
+  itemIds = computed(() => this.#order()?.lines.map(line => line.id) ?? []);
+  total = computed(() => calculateTotal(this.#order()));
+
+  lineById(id: string) {
+    return this.#order()?.lines.find(line => line.id === id);
+  }
 
   applyCoupon(code: string) {
     // business logic lives here, not in a "smart" component
   }
+
+  removeItem(id: string) {
+    // state mutations stay inside the store
+  }
 }
 ```
+
+Then provide it in the `providers` array of the feature's entry component or route so it is available to the feature and all its subcomponents:
+
+```ts
+@Component({
+  selector: 'order-admin-panel',
+  template: `<ng-content />`,
+  providers: [OrderStore]
+})
+export class OrderAdminPanel {
+  // ...
+}
+```
+
+Notice that `autoProvided: false` is doing real work here. `OrderStore` is _not_ a global root singleton. Angular creates a fresh instance for each `OrderAdminPanel` (or feature route) and destroys it automatically when the user leaves. No stale state leaking across navigations, and you can even render two independent panels side by side without them stepping on each other.
 
 Now any component inside that feature just injects `OrderStore` directly:
 
@@ -106,18 +132,18 @@ Now any component inside that feature just injects `OrderStore` directly:
   selector: 'order-coupon',
   template: `
     <input #code />
-    <button (click)="store.applyCoupon(code.value)">Apply</button>
+    <button type="button" (click)="store.applyCoupon(code.value)">Apply</button>
     <p>Total: {{ store.total() }}</p>
   `
 })
 export class OrderCoupon {
-  protected readonly store = inject(OrderStore);
+  store = inject(OrderStore);
 }
 ```
 
 Look at that component: **0 inputs, 0 outputs, 0 prop-drilling, and 0 business logic in the component.** The parent template doesn't even need to know coupons exist; it just renders `<order-coupon />`.
 
-And in a `@for` list? Pass the one piece of context that makes each instance unique (usually an `id`, or a lightweight item):
+And in a `@for` list? Pass the one piece of context that makes each instance unique (usually an `id`, or a lightweight summary):
 
 ```html
 @for (id of store.itemIds(); track id) {
@@ -125,21 +151,57 @@ And in a `@for` list? Pass the one piece of context that makes each instance uni
 }
 ```
 
-`<order-line>` takes 1 input (`itemId`) and talks to `OrderStore` for the item data and actions. Clean, flat, and no middle-layer components playing telephone.
+Then `<order-line>` takes that single `itemId` input and gets what it needs from `OrderStore`:
+
+```ts
+@Component({
+  selector: 'order-line',
+  template: `
+    @if (line(); as item) {
+      <span>{{ item.name }}</span>
+      <button type="button" (click)="remove()">Remove</button>
+    }
+  `
+})
+export class OrderLine {
+  itemId = input.required<string>();
+  #store = inject(OrderStore);
+
+  line = computed(() => this.#store.lineById(this.itemId()));
+
+  remove() {
+    this.#store.removeItem(this.itemId());
+  }
+}
+```
+
+Clean, flat, and no middle-layer components playing telephone. Even better: whether `OrderStore` pulls that line from an in-memory map, a cache, or a batched backend lookup is completely invisible to `<order-line>`.
+
+#### Wait, doesn't injecting a store hide data flow?
+
+I hear this objection a lot: _"With explicit inputs and outputs, I can look at the template and see everything flowing in and out!"_
+
+That fear makes sense when your store is one massive global bucket that half the app mutates at will. With a feature-scoped store, it is the opposite:
+
+- The dependency is explicit right at the top of the class (`inject(OrderStore)`).
+- State is exposed as **readonly signals**, so a child component can't silently mutate state behind everyone's back.
+- Every state change goes through an explicit method on the store (`applyCoupon`, `removeItem`).
+
+You end up with _clearer_ data flow than chasing an output event up through four layers of templates just to find which parent finally wired up the handler.
 
 ### 2. Keep genuine UI primitives decoupled
 
 Now, does this mean _every_ component should inject your app's stores? Of course not!
 
-If you are building a **genuine, standalone reusable widget**, something like a date picker, a combobox, a QR code renderer, or a design-system dialog that has zero allegiance to any feature, keep it decoupled from feature and app stores. Give it clean, explicit inputs and outputs (3-5 by default, 6-7 if it's a genuinely configurable leaf widget).
+If you are building a **genuine, standalone reusable widget**, something like a date picker, a combobox, a QR code renderer, or a design-system dialog that has zero allegiance to any feature, keep it decoupled from feature and app stores. Give it clean, explicit inputs and outputs (3-5 by default, 6-7 if it's a configurable leaf widget).
 
 And if that reusable widget keeps growing (more modes, custom headers, custom actions), switch to **compound components**: compose it with `ng-content` and directives, and give _that_ small group of closely-knit parts their own tiny component-scoped service so they can coordinate without prop-drilling either.
 
-> [!TIP] Notice the pattern? Even reusable compound widgets benefit from a tiny component-scoped store. The only real anti-pattern is coupling a _generic_ widget to an _unrelated_ feature or global store.
+> [!TIP] Notice the pattern? Even reusable compound widgets benefit from a tiny component-scoped store. The only real antipattern is coupling a _generic_ widget to an _unrelated_ feature or global store.
 
 ## Conclusion
 
-Stop sorting your components into "smart" and "dumb." Neither label helps you write simpler code.
+Stop sorting your components into "smart" and "dumb". Neither label helps you write simpler code.
 
 Ask one much simpler question instead: **does this component belong to a feature, or is it a genuinely reusable UI primitive?**
 
