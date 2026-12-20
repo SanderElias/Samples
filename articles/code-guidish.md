@@ -5,65 +5,85 @@ Some of the things might be controversial, but I believe they will help to keep 
 
 This guide is a forever in progress document that I update from time to time.
 
+> [!IMPORTANT] A note for both humans and LLMs: most items below are **code-smell triggers and heuristics**, not rigid numerical targets to game. Don't shatter cohesive code or invent awkward abstractions just to satisfy a line count or parameter cap. The one hard rule with zero wiggle room is Rule 6's ban on `ALL_CAPS` identifiers.
+
 1. Document your code. Add comments where necessary to explain the why, not the what.
-   - Use TSDoc style comments for public APIs.
-   - Add readme files to explain the purpose the [^code-unit].
+   - Use TSDoc style comments for public APIs, focusing on contracts, invariants, side effects, and intent that aren't already obvious from the TypeScript types.
+     - Skip boilerplate `@param`/`@returns` descriptions that just restate the type signature.
+   - Add readme files to explain the purpose of the [^code-unit].
      - Most files don't need a separate readme, but for larger code-units it helps.
    - Keep comments up to date with code changes.
+   - Working on an issue? Put a link to the issue in the comment.
+   - Working around a 3rd-party bug? Put a link to the bug report in the comment.
+   - I'll add a separate article about documenting code later.
 
-- working on an issue? put a link to the issue in the comment.
-- working around a 3rth-party bug? put a link to the bug report in the comment.
-- I'll add a separate article about documenting code later.
-
-2. Follow the [Angular Style Guide](https://angular.dev/style-guide) as much as possible.
+2. Follow the modern [Angular Style Guide](https://angular.dev/style-guide) as much as possible.
    - Read it, it even applies to non-Angular code.
-   - When in doubt, follow it.
+   - When in doubt, follow it — with two intentional divergences:
+     - **File suffixes vs. class names:** Keep the suffixes on **file names** (e.g. `user-card.component.ts`, `auth.service.ts`) — those extensions are just a useful classification. Drop them from **class names** (`UserCard`, `Auth`) where cleaner, more functional naming is a big win.
+     - **No `ALL_CAPS`:** Rule 6 overrides the Angular Style Guide wherever they disagree.
+
 3. Keep functions and methods small and focused.
    - Aim for single responsibility principle.
-   - If a function/method exceeds 15-25 lines, consider breaking it down.
+   - If a function/method in production code exceeds 15-25 lines, treat it as a **code-smell trigger** to check whether it has multiple responsibilities — not a strict line-count target.
+   - Don't fragment cohesive linear logic into single-use micro-helpers just to get under a number.
+   - This applies to production code, not test/spec files.
+
 4. Keep the size of your files small.
-   - when possible, make sure it fits your screen without scrolling.
-   - when a file exceeds ~150 lines, consider splitting it into smaller modules.
+   - When possible, make sure it fits your screen without scrolling.
+   - When a production file exceeds ~150 lines, treat it as a **code-smell trigger** to consider splitting it along clear responsibilities — not a hard ceiling that forces artificial `*-helpers` junk drawers.
+   - Applies to production code, not test/spec files.
+   - Doesn't strictly apply to schemas either — though if a schema needs more than ~125 lines, that's still a huge smell, just a data/DB smell rather than a code one.
+
 5. Limit the number of indentation levels.
-   - Aim for a maximum of 4 levels of indentation.
+   - Aim for a maximum of 4 levels of indentation; prefer early returns and guard clauses over deep nesting.
    - If you find yourself exceeding this, consider refactoring.
    - Deeply nested code is hard to read and understand.
+   - Nested functions or classes declared inside other functions, methods, or classes **still count** toward your nesting depth — don't reset the counter by nesting definitions; extract them instead.
+
 6. Use meaningful and descriptive names.
    - Choose names that clearly convey the purpose of your code-unit.
-   - be consistent, use a naming convention that fits your project
-   - don't SHOUT your variable names. (NO ALL CAPS!!!!)
-     - not even for constants. the `const` keyword already tells you it is a constant.
-     - not ever.
-     - there is **no exception** to this rule.
-     - never.
-     - ever.
-     - some "conventions" say otherwise? ignore them.
-     - just don't do it.
-     - when in doubt, don't do it.
+   - Be consistent, use a naming convention that fits your project.
+   - Don't SHOUT your variable names. (NO ALL CAPS!!!!)
+     - Not even for constants. The `const` keyword already tells you it is a constant.
+     - Not ever.
+     - There is **no exception** to this rule.
+     - Never.
+     - Ever.
+     - Some "conventions" (including the Angular Style Guide) say otherwise? Ignore them — they are wrong there.
+     - When an external API, env var, or framework hands down an `ALL_CAPS` name, that is what it is at the boundary (you still don't have to like it) — just never mint new ones of your own.
+     - Just don't do it.
+     - When in doubt, don't do it.
      - If you think you have a proper reason, come talk to me about it. I'll give you some free counselling. I will probably have to refer you to a real therapist though.
-     - none of the above is a joke!. just don't do it.
-     - (no, I don't have pet peeves. why do you ask?)
-7. Prefer composition over inheritance.
-   - Favor using smaller, reusable components over large, monolithic ones.
-   - This promotes code reuse and easier testing.
-8. keep the number of inputs/outputs/parameters low.
-   - this is an early warning sign that your code-unit has too many responsibilities.
-   - this reduces cognitive load.
-     - those things define the API of your code-unit.
-     - the more there are, the harder it is to understand and use it.
-     - there is a high probability that each of them will cause conditionals inside of your code-unit.
-     - this increases complexity and reduces readability.
-   - aim for a maximum of 3-5 inputs/outputs/parameters (combined!) per code-unit.
-   - grouping things into objects can be a valid option, when (all of the following apply):
-     - the grouped things are related.
-     - the grouped things are optional.
-     - the group itself is optional.
+     - None of the above is a joke! Just don't do it.
+     - (No, I don't have pet peeves. Why do you ask?)
 
-> [!NOTE] code-unit: this means a variable, a function, a Class, a Macro, a Decorator, a Template, a Partial, a Component, a Module, a Package, a Library, a Framework, a Service, a Microservice, a Plugin, a Middleware, a Hook, a Mixin, a Trait, a Aspect, a ... you get the idea. There are many ways to abstract code away. Choose the one that fits your language and your problem best.
+7. Prefer composition over inheritance.
+   - Favor using smaller, reusable components and composable directives over large, monolithic ones.
+   - This promotes code reuse and easier testing.
+
+8. Keep the number of inputs/outputs/parameters low.
+   - This is an early warning sign that your code-unit has too many responsibilities.
+   - This reduces cognitive load.
+     - Those things define the API of your code-unit.
+     - The more there are, the harder it is to understand and use it.
+     - There is a high probability that each of them will cause conditionals inside of your code-unit.
+     - This increases complexity and reduces readability.
+   - Aim for a maximum of 3-5 inputs/outputs/parameters (combined!) per code-unit.
+   - Grouping parameters into objects:
+     - Passing a cohesive **domain/value object** (representing a real domain concept) is completely fine.
+     - Optional options bags are valid when the grouped fields are related, optional, and the group itself is optional.
+     - Don't cheat the limit by shoving unrelated parameters into a grab-bag `config`/`params` object.
+   - For UI components:
+     - 3-5 combined is the default target.
+     - 6-7 on a **genuine, stable leaf widget** is fine — prefer explicit inputs/outputs over hiding state in an injected service or collapsing distinct outputs into a vague `(action)` event just to game the count.
+     - When there is a high probability that 6-7 still won't cut it (extra modes, custom actions, layout variants), move to **compound components** (`ng-content` / composable directives) instead of bolting on more inputs and outputs.
+
+> [!NOTE] code-unit: this means a variable, a function, a Class, a Macro, a Decorator, a Template, a Partial, a Component, a Module, a Package, a Library, a Framework, a Service, a Microservice, a Plugin, a Middleware, a Hook, a Mixin, a Trait, an Aspect, a ... you get the idea. There are many ways to abstract code away. Choose the one that fits your language and your problem best.
 
 ## Conclusion
 
-Following these guidelines will help you write clean, maintainable, and readable code. Remember that these are guidelines, not strict rules. Use your judgment and adapt them to fit the specific needs of your project.
+Following these guidelines will help you write clean, maintainable, and readable code. Remember that (aside from the no-`ALL_CAPS` rule) these are guidelines and smell triggers, not strict rules. Use your judgment, optimize for clarity and cohesion rather than mechanical compliance, and adapt them to fit the specific needs of your project.
 I will add more guidelines over time, so check back every now and then. Also I will add some explanations and examples (or links to relevant articles) later.
 
 <span style="display:none;">
