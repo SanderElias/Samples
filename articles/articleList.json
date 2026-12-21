@@ -196,5 +196,14 @@
     "title": "Dumb and dumber",
     "published": true,
     "dateAdded": "2026-12-20T14:55:00.000Z"
+  },
+  {
+    "id": "1v4FaYmecCxcxfm1",
+    "description": "When a reusable Angular widget outgrows its input budget, stop bolting on flags. Build compound components with ng-content, composable directives, and a tiny component-scoped service.",
+    "tags": [],
+    "name": "compound-components",
+    "title": "Compound interest",
+    "published": false,
+    "dateAdded": "2026-12-21T14:06:45.937Z"
   }
 ]
