@@ -1,136 +1,374 @@
-import { constants, readFileSync, writeFileSync } from 'fs';
-import { access } from 'fs/promises';
-import { readFile, stat } from 'node:fs/promises';
-import { join } from 'path';
-import { cwd } from 'process';
+import { constants, existsSync } from 'node:fs';
+import { access, copyFile, readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+
 import { traverseRoutes } from './routeTraverse.mjs';
-import { closeBrowser, createSnapshotFor } from './snapshots.mjs';
+import {
+  captureSnapshots,
+  hasPlaywrightChromium,
+  snapshotFileSlug
+} from './snapshots.mjs';
 
-/** this is all for internal use, so the hardcoded paths and urls are not a problem */
-const folder = process.cwd();
-const routesFile = join(folder, 'src/assets/routes.json');
-const tsconfig = join(folder, './src/tsconfig.app.json');
 const gitBase = 'https://github.com/SanderElias/Samples/tree/main';
-const articleListPath = join(folder, 'articles/articleList.json');
-const srcFolder = join(folder, 'src');
 
-/** load and parse the old routes file */
-let oldRoutes;
-try {
-  oldRoutes = JSON.parse(readFileSync(routesFile, 'utf8').toString('utf8') || '') || [];
-} catch {
-  console.log('No existing routes.json found, or error during JSON parsing. exiting');
-  process.exit(1);
-}
+/**
+ * Merges traversed Angular routes and blog articles with existing `routes.json`
+ * entries, sharing one canonical snapshot image between a published article's
+ * ID and slug routes.
+ */
+export function mergeRouteCatalog({
+  traversedRoutes,
+  articles,
+  existingRoutes,
+  baseRepoUrl = gitBase
+}) {
+  const existingByPath = new Map(
+    existingRoutes.map(route => [route.path, route])
+  );
+  const discoveredByPath = new Map();
+  const staleImages = new Set();
 
-const manualTraverse = [];
-
-// traverse the routes in the app
-try {
-  await traverseRoutes(join(cwd(), './src/app/routes.ts'), '', manualTraverse);
-  manualTraverse.forEach(r => {
-    r.gitFolder = `${gitBase}${r.modulePath}`;
-  });
-} finally {
-  // console.dir(manualTraverse.sort((a, b) => a.path.localeCompare(b.path)))
-  //.map(r => r.path));
-  console.log(`Finished traversing routes.ts, found ${manualTraverse.length} routes.`);
-}
-
-// merge in the articles from the articleList.json
-if (await stat(articleListPath).catch(() => false)) {
-  try {
-    const existingData = JSON.parse(await readFile(articleListPath, 'utf-8'));
-    existingData.forEach(art => {
-      manualTraverse.push({
-        path: `/blog/${art.id}`,
-        modulePath: `/articles/${art.id}.md`,
-        gitFolder: `${gitBase}/articles/`,
-        title: art.title
-      });
-      if (art.published) {
-        manualTraverse.push({
-          path: `/blog/${art.name}`,
-          modulePath: `/articles/${art.name}.md`,
-          gitFolder: `${gitBase}/articles/`,
-          title: art.title
-        });
-        // console.log(`Added article route for /blog/${art.name}`);
-      }
+  for (const route of traversedRoutes) {
+    discoveredByPath.set(route.path, {
+      ...route,
+      gitFolder: `${baseRepoUrl}${route.modulePath}`
     });
-  } catch {
-    console.log('Error reading existing articleList.json. exiting.');
-    process.exit(1);
   }
-} else {
-  console.log('No existing articleList.json found!');
-  process.exit(1);
+
+  for (const article of articles) {
+    for (const blogRoute of buildBlogRouteEntries(article, baseRepoUrl)) {
+      discoveredByPath.set(blogRoute.path, blogRoute);
+    }
+  }
+
+  const merged = [];
+  for (const route of discoveredByPath.values()) {
+    const existing = existingByPath.get(route.path);
+    const { entry, isStale } = mergeSingleRoute(route, existing);
+    if (isStale && entry.largeImage) {
+      staleImages.add(entry.largeImage);
+    }
+    merged.push(entry);
+  }
+
+  // Keep historical entries from routes.json that weren't re-discovered so
+  // external links or manual overrides aren't silently dropped.
+  for (const oldRoute of existingRoutes) {
+    if (!discoveredByPath.has(oldRoute.path)) {
+      merged.push(oldRoute);
+    }
+  }
+
+  merged.sort((a, b) => a.path.localeCompare(b.path));
+  return { routes: merged, staleImages };
 }
 
-// process.exit(0);
+function buildBlogRouteEntries(article, baseRepoUrl) {
+  const canonicalSlug = article.published ? article.name : article.id;
+  const canonicalImage = `/assets/snapshots/blog-${canonicalSlug}.png`;
+  const sharedFields = {
+    modulePath: `/articles/${article.name}.md`,
+    gitFolder: `${baseRepoUrl}/articles/`,
+    title: article.title,
+    description: article.description ?? '',
+    canonicalImage,
+    capturePath: `/blog/${canonicalSlug}`
+  };
 
-const newRoutes = [];
-// loop over the manually traversed routes and add them to the new routes list
-for (const route of manualTraverse) {
-  const old = oldRoutes.find(r => r.path === route.path);
-  if (old) {
-    // merge the old route with the new route
-    const newRoute ={
-      ...old,
-      modulePath: route.modulePath,
-      gitFolder: `${gitBase}${route.modulePath}`
-    }
-    if (route.path.startsWith('/blog/') ) {
-      // if its an article route, update the title
-      if (route.title !== old.title) {
-        newRoute.title = route.title;
-        newRoute.largeImage = undefined; // force new snapshot
+  const entries = [{ path: `/blog/${article.id}`, ...sharedFields }];
+  if (article.published && article.name) {
+    entries.push({ path: `/blog/${article.name}`, ...sharedFields });
+  }
+  return entries;
+}
+
+function mergeSingleRoute(discovered, existing) {
+  const isBlogArticle = discovered.path.startsWith('/blog/');
+  const titleChanged = Boolean(
+    isBlogArticle && existing && existing.title !== discovered.title
+  );
+
+  const entry = existing
+    ? {
+        ...existing,
+        modulePath: discovered.modulePath,
+        gitFolder: discovered.gitFolder
       }
-      newRoute.gitFolder = `${gitBase}/articles/`;
-    }
-    newRoutes.push(newRoute);
+    : {
+        path: discovered.path,
+        modulePath: discovered.modulePath,
+        gitFolder: discovered.gitFolder,
+        title: discovered.title ?? '',
+        description: discovered.description ?? ''
+      };
+
+  if (isBlogArticle) {
+    entry.title = discovered.title;
+    entry.description = discovered.description || entry.description || '';
+    entry.largeImage = discovered.canonicalImage;
   } else {
-    // shiny new thing
-    newRoutes.push(route);
+    entry.description ??= '';
   }
+
+  return { entry, isStale: titleChanged };
 }
 
-// loop over the old routes to find any that are missing in the new routes
-for (const oldRoute of oldRoutes) {
-  const found = newRoutes.find(r => r.path === oldRoute.path);
-  if (!found) {
-    newRoutes.push(oldRoute);
+/**
+ * Resolves the deduplicated list of snapshot targets that need to be captured
+ * (missing files, title-invalidated images, or all routes when `force` is set).
+ */
+export async function collectCaptureTargets(routes, options) {
+  const {
+    srcDir,
+    force = false,
+    onlyPrefix = '',
+    staleImages = new Set()
+  } = options;
+  const targetsByFile = new Map();
+
+  for (const route of routes) {
+    if (onlyPrefix && !route.path.startsWith(onlyPrefix)) {
+      continue;
+    }
+
+    const expectedImage = expectedImagePath(route);
+    const fileName = expectedImage.split('/').pop();
+    const diskPath = join(srcDir, expectedImage);
+    const needsCapture =
+      force ||
+      staleImages.has(expectedImage) ||
+      !route.largeImage ||
+      !(await fileExists(diskPath));
+
+    if (!needsCapture) {
+      continue;
+    }
+
+    const existingTarget = targetsByFile.get(fileName);
+    if (existingTarget) {
+      existingTarget.routes.push(route);
+      // Prefer capturing the human-readable slug URL when an article has both.
+      if (
+        route.path.startsWith('/blog/') &&
+        route.path === `/blog/${fileName.replace(/^blog-|\.png$/g, '')}`
+      ) {
+        existingTarget.capturePath = route.path;
+      }
+      continue;
+    }
+
+    targetsByFile.set(fileName, {
+      fileName,
+      capturePath: route.path,
+      largeImage: expectedImage,
+      routes: [route]
+    });
   }
+
+  return [...targetsByFile.values()];
 }
 
-// console.table(newRoutes.map(row => ({ path: row.path, title: row.title, largeImage: row.largeImage ? 'yes' : 'no' })));
-// process.exit(0);
-
-
-// We now have all routes, new and old, merged into newRoutes
-const sortedResult = newRoutes.sort((a, b) => a.path.localeCompare(b.path));
-for (const route of sortedResult) {
-  route.description ??= '';
-  if (!route.largeImage || !(await fileExists(join(srcFolder, route.largeImage)))) {
-    console.log(`No large image for ${route.path}, creating snapshot...`);
-    const newRouteInfo = await createSnapshotFor(route);
-    route.largeImage = newRouteInfo.largeImage;
-    /** give the CLI a bit of time */
-    await new Promise(r => setTimeout(r, 200));
+function expectedImagePath(route) {
+  if (route.largeImage) {
+    return route.largeImage;
   }
+  return `/assets/snapshots/${snapshotFileSlug(route.path)}.png`;
 }
-
-// console.table(sortedRoutes.map(row => ({ path: row.path, title: row.title, largeImage: row.largeImage ? 'yes' : 'no' })));
-
-/** write the result back into the assets folder */
-writeFileSync(routesFile, JSON.stringify(newRoutes, null, 2));
-closeBrowser();
 
 async function fileExists(filePath) {
   try {
     await access(filePath, constants.F_OK);
     return true;
-  } catch (error) {
+  } catch {
     return false;
   }
+}
+
+function parseCliOptions(argv) {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      auto: { type: 'boolean', default: false },
+      check: { type: 'boolean', default: false },
+      force: { type: 'boolean', default: false },
+      'sync-only': { type: 'boolean', default: false },
+      only: { type: 'string', default: '' },
+      url: { type: 'string', default: '' }
+    },
+    strict: false
+  });
+
+  return {
+    auto: Boolean(values.auto),
+    check: Boolean(values.check),
+    force: Boolean(values.force),
+    syncOnly: Boolean(values['sync-only']),
+    onlyPrefix: typeof values.only === 'string' ? values.only : '',
+    baseUrl:
+      typeof values.url === 'string' && values.url ? values.url : undefined
+  };
+}
+
+async function runCli() {
+  const cli = parseCliOptions(process.argv.slice(2));
+  const rootDir = process.cwd();
+  const srcDir = join(rootDir, 'src');
+  const distDir = join(rootDir, 'dist/samples/browser');
+  const routesFile = join(srcDir, 'assets/routes.json');
+  const articlesFile = join(rootDir, 'articles/articleList.json');
+
+  const existingRaw = await readFile(routesFile, 'utf8');
+  const existingRoutes = JSON.parse(existingRaw);
+  const articles = JSON.parse(await readFile(articlesFile, 'utf8'));
+  const traversedRoutes = await traverseRoutes(
+    join(rootDir, 'src/app/routes.ts'),
+    '',
+    [],
+    { rootDir }
+  );
+
+  const { routes: mergedRoutes, staleImages } = mergeRouteCatalog({
+    traversedRoutes,
+    articles,
+    existingRoutes
+  });
+
+  const targets = await collectCaptureTargets(mergedRoutes, {
+    srcDir,
+    force: cli.force,
+    onlyPrefix: cli.onlyPrefix,
+    staleImages
+  });
+
+  if (cli.check) {
+    await verifyNoMissingSnapshots(mergedRoutes, existingRaw, targets);
+    return;
+  }
+
+  if (targets.length === 0 || cli.syncOnly) {
+    await persistRoutesIfChanged(
+      routesFile,
+      existingRaw,
+      mergedRoutes,
+      distDir
+    );
+    console.log(
+      targets.length === 0
+        ? `Snapshots OK — all ${mergedRoutes.length} routes have thumbnails.`
+        : `Synced ${mergedRoutes.length} routes (skipped ${targets.length} missing snapshots).`
+    );
+    return;
+  }
+
+  if (!hasPlaywrightChromium()) {
+    reportMissingChromium(targets, cli.auto);
+    process.exit(1);
+  }
+
+  console.log(`Capturing ${targets.length} snapshot(s)...`);
+  const mirrorDir = existsSync(join(distDir, 'assets/snapshots'))
+    ? join(distDir, 'assets/snapshots')
+    : undefined;
+
+  const { captured, failed } = await captureSnapshots(targets, {
+    rootDir,
+    distDir,
+    mirrorDir,
+    baseUrl: cli.baseUrl
+  });
+
+  applyCaptureResults(targets, captured);
+  await persistRoutesIfChanged(routesFile, existingRaw, mergedRoutes, distDir);
+
+  if (failed.length > 0) {
+    console.error(`Snapshot capture failed for ${failed.length} route(s):`);
+    for (const item of failed) {
+      console.error(`  - ${item.capturePath}: ${item.error}`);
+    }
+    process.exit(1);
+  }
+
+  console.log(`Captured ${captured.length} snapshot(s) cleanly.`);
+}
+
+async function verifyNoMissingSnapshots(mergedRoutes, existingRaw, targets) {
+  const nextRaw = `${JSON.stringify(mergedRoutes, null, 2)}\n`;
+  const routesOutOfSync = nextRaw.trim() !== existingRaw.trim();
+
+  if (targets.length === 0 && !routesOutOfSync) {
+    console.log(
+      `Snapshot check OK — all ${mergedRoutes.length} routes synced with thumbnails.`
+    );
+    return;
+  }
+
+  if (targets.length > 0) {
+    console.error('Missing snapshot thumbnails:');
+    for (const target of targets) {
+      console.error(`  - ${target.capturePath} (${target.largeImage})`);
+    }
+  }
+  if (routesOutOfSync) {
+    console.error(
+      'src/assets/routes.json is out of sync with routes/articles.'
+    );
+  }
+  console.error("Run 'pnpm snapshots' to update routes.json and thumbnails.");
+  process.exit(1);
+}
+
+function reportMissingChromium(targets, isAutoMode) {
+  console.error(
+    `Missing ${targets.length} snapshot thumbnail(s), and Playwright Chromium is not installed:`
+  );
+  for (const target of targets) {
+    console.error(`  - ${target.capturePath} (${target.largeImage})`);
+  }
+  const hint = isAutoMode
+    ? "Run 'pnpm snapshots' locally and commit the generated thumbnails."
+    : "Install Chromium with 'pnpm exec playwright install chromium' and re-run 'pnpm snapshots'.";
+  console.error(hint);
+}
+
+function applyCaptureResults(targets, captured) {
+  const byFile = new Map(captured.map(item => [item.fileName, item]));
+  for (const target of targets) {
+    const result = byFile.get(target.fileName);
+    if (!result) {
+      continue;
+    }
+    for (const route of target.routes) {
+      route.largeImage = result.largeImage;
+      if (!route.title && result.detectedTitle) {
+        route.title = result.detectedTitle;
+      }
+      route.description ??= '';
+    }
+  }
+}
+
+async function persistRoutesIfChanged(
+  routesFile,
+  previousRaw,
+  mergedRoutes,
+  distDir
+) {
+  const nextRaw = `${JSON.stringify(mergedRoutes, null, 2)}\n`;
+  if (nextRaw.trim() !== previousRaw.trim()) {
+    await writeFile(routesFile, nextRaw, 'utf8');
+  }
+  const distRoutesFile = join(distDir, 'assets/routes.json');
+  if (existsSync(join(distDir, 'assets'))) {
+    await copyFile(routesFile, distRoutesFile);
+  }
+}
+
+const currentFilePath = fileURLToPath(import.meta.url);
+if (process.argv[1] && resolve(process.argv[1]) === currentFilePath) {
+  runCli().catch(error => {
+    console.error(error);
+    process.exit(1);
+  });
 }

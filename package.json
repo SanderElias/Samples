@@ -28,6 +28,8 @@
     "test": "ng test",
     "ntest": "wireit",
     "serve:ssr:slido": "wireit",
+    "snapshots": "node scripts/scan.mjs",
+    "snapshots:check": "node scripts/scan.mjs --check",
     "verify.prerender": "node scripts/check-prerender-output.mjs",
     "publish.libs": "node scripts/bump-and-publish.mjs"
   },
@@ -88,7 +90,7 @@
       ]
     },
     "build.deploy": {
-      "command": "node scripts/apply-csp-script-hashes.mjs && node scripts/check-prerender-output.mjs",
+      "command": "node scripts/scan.mjs --auto && node scripts/apply-csp-script-hashes.mjs && node scripts/check-prerender-output.mjs",
       "dependencies": [
         "update.security-txt",
         "build.samples"

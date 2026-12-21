@@ -32,27 +32,35 @@
     "description": ""
   },
   {
+    "path": "/blog/08rN1GwZy1vkxhmC",
+    "modulePath": "/articles/dumb-and-dumber.md",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
+    "title": "Dumb and dumber",
+    "description": "Smart components were a dumb idea from the get-go. Why the smart/dumb pattern hurts Angular apps, and how feature/scoped services keep things simple.",
+    "largeImage": "/assets/snapshots/blog-dumb-and-dumber.png"
+  },
+  {
     "path": "/blog/8G8isa16rm3AkTmN",
-    "modulePath": "/articles/8G8isa16rm3AkTmN.md",
+    "modulePath": "/articles/resource-do-and-donts.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "Let us resource all the things!",
-    "description": "",
+    "description": "Angular Resources make async data feel synchronous—safely. Learn the shared API, when to use `resource`/`httpResource`, and when not to.",
     "largeImage": "/assets/snapshots/blog-8G8isa16rm3AkTmN.png"
   },
   {
     "path": "/blog/9Mgg7tw79EsOjvm8",
-    "modulePath": "/articles/9Mgg7tw79EsOjvm8.md",
+    "modulePath": "/articles/css-specificity.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "CSS specificity",
-    "description": "",
-    "largeImage": "/assets/snapshots/blog-9Mgg7tw79EsOjvm8.png"
+    "description": "Specificity is the silent source of CSS bugs. Get an intuition for the cascade, why `!important` hurts, and how `@layer` makes styling predictable.",
+    "largeImage": "/assets/snapshots/blog-css-specificity.png"
   },
   {
     "path": "/blog/about",
     "modulePath": "/articles/about.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "What's this all 'bout?",
-    "description": "",
+    "description": "A quick hello, what this “blog” is (a set of markdown notes), and where to find me around the web.",
     "largeImage": "/assets/snapshots/blog-about.png"
   },
   {
@@ -61,15 +69,15 @@
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "Angular Signals WWW",
     "largeImage": "/assets/snapshots/blog-angular-signals-www.png",
-    "description": ""
+    "description": "Signals are Angular’s missing reactive primitive. A deep dive into the why, what, and wherefore—plus how signals complement (not replace) RxJS."
   },
   {
     "path": "/blog/bofLwbpvxlqejmml",
-    "modulePath": "/articles/bofLwbpvxlqejmml.md",
+    "modulePath": "/articles/component-styling.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "Component Styling",
-    "description": "",
-    "largeImage": "/assets/snapshots/blog-bofLwbpvxlqejmml.png"
+    "description": "Styling isn’t just CSS—it’s systems. Learn how to build durable design foundations with tokens, custom properties, theming, and the cascade.",
+    "largeImage": "/assets/snapshots/blog-component-styling.png"
   },
   {
     "path": "/blog/code-guidish",
@@ -77,7 +85,15 @@
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "Code/Style guidelines",
     "largeImage": "/assets/snapshots/blog-code-guidish.png",
-    "description": ""
+    "description": "A practical set of code and architecture rules-of-thumb for keeping a codebase readable, maintainable, and drama-free."
+  },
+  {
+    "path": "/blog/code-guidish-why",
+    "modulePath": "/articles/code-guidish-why.md",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
+    "title": "Code/Style guidelines: the Why-Files",
+    "description": "The reasoning, trade-offs, and common traps behind each rule in Code/Style guidelines, for both humans and LLMs.",
+    "largeImage": "/assets/snapshots/blog-code-guidish-why.png"
   },
   {
     "path": "/blog/component-styling",
@@ -85,7 +101,7 @@
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "Component Styling",
     "largeImage": "/assets/snapshots/blog-component-styling.png",
-    "description": ""
+    "description": "Styling isn’t just CSS—it’s systems. Learn how to build durable design foundations with tokens, custom properties, theming, and the cascade."
   },
   {
     "path": "/blog/css-specificity",
@@ -93,7 +109,7 @@
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "CSS specificity",
     "largeImage": "/assets/snapshots/blog-css-specificity.png",
-    "description": ""
+    "description": "Specificity is the silent source of CSS bugs. Get an intuition for the cascade, why `!important` hurts, and how `@layer` makes styling predictable."
   },
   {
     "path": "/blog/dry-kiss",
@@ -101,39 +117,71 @@
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "Dry kiss Yagni ASAP.",
     "largeImage": "/assets/snapshots/blog-dry-kiss.png",
-    "description": ""
+    "description": "DRY, KISS, YAGNI, ASAP—four principles, one balancing act. Learn when to abstract, when to simplify, and when to stop “future-proofing”."
+  },
+  {
+    "path": "/blog/dumb-and-dumber",
+    "modulePath": "/articles/dumb-and-dumber.md",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
+    "title": "Dumb and dumber",
+    "description": "Smart components were a dumb idea from the get-go. Why the smart/dumb pattern hurts Angular apps, and how feature/scoped services keep things simple.",
+    "largeImage": "/assets/snapshots/blog-dumb-and-dumber.png"
   },
   {
     "path": "/blog/eplS4feKm5whjZmY",
-    "modulePath": "/articles/eplS4feKm5whjZmY.md",
+    "modulePath": "/articles/todo.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "List of things still to do",
-    "description": "",
+    "description": "A small public roadmap for this site: tags, RSS, comments, related posts, and more.",
     "largeImage": "/assets/snapshots/blog-eplS4feKm5whjZmY.png"
   },
   {
     "path": "/blog/gs6RhX9W76tAlFmM",
-    "modulePath": "/articles/gs6RhX9W76tAlFmM.md",
+    "modulePath": "/articles/why-angular.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "Why Angular?",
-    "description": "",
-    "largeImage": "/assets/snapshots/blog-gs6RhX9W76tAlFmM.png"
+    "description": "Explore the key reasons—from stability and powerful tooling to a vibrant community—that make Angular the top choice for scalable, maintainable web apps.",
+    "largeImage": "/assets/snapshots/blog-why-angular.png"
+  },
+  {
+    "path": "/blog/lRbieN5vsLvExImY",
+    "modulePath": "/articles/code-guidish-why.md",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
+    "title": "Code/Style guidelines: the Why-Files",
+    "description": "The reasoning, trade-offs, and common traps behind each rule in Code/Style guidelines, for both humans and LLMs.",
+    "largeImage": "/assets/snapshots/blog-code-guidish-why.png"
+  },
+  {
+    "path": "/blog/performance",
+    "modulePath": "/articles/performance.md",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
+    "title": "Loading... please wait.",
+    "description": "Performance isn’t one number. A pragmatic guide to defining goals with stakeholders, measuring what matters, and shipping less JS (and less data) for faster apps.",
+    "largeImage": "/assets/snapshots/blog-performance.png"
   },
   {
     "path": "/blog/rtvui0r9ycgGjLmz",
-    "modulePath": "/articles/rtvui0r9ycgGjLmz.md",
+    "modulePath": "/articles/use-the-platform.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "use the platform",
-    "description": "",
-    "largeImage": "/assets/snapshots/blog-rtvui0r9ycgGjLmz.png"
+    "description": "Stop shipping code the browser already has. A tour of high-leverage platform features (dialogs, details, datalist, and more) you can use today.",
+    "largeImage": "/assets/snapshots/blog-use-the-platform.png"
   },
   {
     "path": "/blog/state-of-state",
     "modulePath": "/articles/state-of-state.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "Stating the state of state",
-    "description": "",
+    "description": "What actually separates data from state? A practical look at UI state—from URLs to Angular signals—and clearing up common misconceptions.",
     "largeImage": "/assets/snapshots/blog-state-of-state.png"
+  },
+  {
+    "path": "/blog/sxgv1I3Pawm8uGmA",
+    "modulePath": "/articles/aria.md",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
+    "title": "Aria oh aria..",
+    "description": "",
+    "largeImage": "/assets/snapshots/blog-sxgv1I3Pawm8uGmA.png"
   },
   {
     "path": "/blog/the-year-2038",
@@ -141,23 +189,23 @@
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "The year 2038 problem",
     "largeImage": "/assets/snapshots/blog-the-year-2038.png",
-    "description": ""
+    "description": "Your next Y2K: Unix time overflows in 2038 on 32‑bit systems. Understand what breaks, why it happens, and how 64‑bit time fixes it."
   },
   {
     "path": "/blog/u75TnYk9lG5nnkmR",
-    "modulePath": "/articles/u75TnYk9lG5nnkmR.md",
+    "modulePath": "/articles/state-of-state.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "Stating the state of state",
-    "description": "",
-    "largeImage": "/assets/snapshots/blog-u75TnYk9lG5nnkmR.png"
+    "description": "What actually separates data from state? A practical look at UI state—from URLs to Angular signals—and clearing up common misconceptions.",
+    "largeImage": "/assets/snapshots/blog-state-of-state.png"
   },
   {
     "path": "/blog/u89borhC8WqHl2ms",
-    "modulePath": "/articles/u89borhC8WqHl2ms.md",
+    "modulePath": "/articles/performance.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
-    "title": "Performance",
-    "description": "",
-    "largeImage": "/assets/snapshots/blog-u89borhC8WqHl2ms.png"
+    "title": "Loading... please wait.",
+    "description": "Performance isn’t one number. A pragmatic guide to defining goals with stakeholders, measuring what matters, and shipping less JS (and less data) for faster apps.",
+    "largeImage": "/assets/snapshots/blog-performance.png"
   },
   {
     "path": "/blog/use-the-platform",
@@ -165,46 +213,46 @@
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "use the platform",
     "largeImage": "/assets/snapshots/blog-use-the-platform.png",
-    "description": ""
+    "description": "Stop shipping code the browser already has. A tour of high-leverage platform features (dialogs, details, datalist, and more) you can use today."
   },
   {
     "path": "/blog/vTjn3EjDgIcljkmM",
-    "modulePath": "/articles/vTjn3EjDgIcljkmM.md",
+    "modulePath": "/articles/404.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "Article not found.",
-    "description": "",
+    "description": "Hit a dead link? Here’s why an article might not resolve—and how to get back to the blog.",
     "largeImage": "/assets/snapshots/blog-vTjn3EjDgIcljkmM.png"
   },
   {
     "path": "/blog/w2jw3vjIgFcpjrmo",
-    "modulePath": "/articles/w2jw3vjIgFcpjrmo.md",
+    "modulePath": "/articles/about.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "What's this all 'bout?",
-    "description": "",
-    "largeImage": "/assets/snapshots/blog-w2jw3vjIgFcpjrmo.png"
+    "description": "A quick hello, what this “blog” is (a set of markdown notes), and where to find me around the web.",
+    "largeImage": "/assets/snapshots/blog-about.png"
   },
   {
     "path": "/blog/wbc1c3mJqnuDlymf",
-    "modulePath": "/articles/wbc1c3mJqnuDlymf.md",
+    "modulePath": "/articles/icons.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
-    "title": "Icons!",
+    "title": "Icons",
     "description": "",
     "largeImage": "/assets/snapshots/blog-wbc1c3mJqnuDlymf.png"
   },
   {
     "path": "/blog/wDje3njxg2cnjZmT",
-    "modulePath": "/articles/wDje3njxg2cnjZmT.md",
+    "modulePath": "/articles/code-guidish.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "Code/Style guidelines",
-    "description": "",
-    "largeImage": "/assets/snapshots/blog-wDje3njxg2cnjZmT.png"
+    "description": "A practical set of code and architecture rules-of-thumb for keeping a codebase readable, maintainable, and drama-free.",
+    "largeImage": "/assets/snapshots/blog-code-guidish.png"
   },
   {
     "path": "/blog/wEjI3tjog1cdjjmE",
-    "modulePath": "/articles/wEjI3tjog1cdjjmE.md",
+    "modulePath": "/articles/enum.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "what about ENUM's in typescript?",
-    "description": "",
+    "description": "Enums look tidy in TypeScript, but they disappear at runtime. This post explains the trade-offs so you can choose the right alternative for your API.",
     "largeImage": "/assets/snapshots/blog-wEjI3tjog1cdjjmE.png"
   },
   {
@@ -213,55 +261,79 @@
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "What is data",
     "largeImage": "/assets/snapshots/blog-what-is-data.png",
-    "description": ""
+    "description": "A developer-friendly take on what “data” really is: things, context, meaning, and the questions you should ask before designing your next model."
   },
   {
     "path": "/blog/why-angular",
     "modulePath": "/articles/why-angular.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "Why Angular?",
-    "description": "",
+    "description": "Explore the key reasons—from stability and powerful tooling to a vibrant community—that make Angular the top choice for scalable, maintainable web apps.",
     "largeImage": "/assets/snapshots/blog-why-angular.png"
   },
   {
     "path": "/blog/wVjz34jxggcejlmR",
-    "modulePath": "/articles/wVjz34jxggcejlmR.md",
+    "modulePath": "/articles/dry-kiss.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "Dry kiss Yagni ASAP.",
+    "description": "DRY, KISS, YAGNI, ASAP—four principles, one balancing act. Learn when to abstract, when to simplify, and when to stop “future-proofing”.",
+    "largeImage": "/assets/snapshots/blog-dry-kiss.png"
+  },
+  {
+    "path": "/blog/wYu47hfhb3oXn3mU",
+    "modulePath": "/articles/ai-ai.md",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
+    "title": "Patch Notes for Civilization: AI Edition",
     "description": "",
-    "largeImage": "/assets/snapshots/blog-wVjz34jxggcejlmR.png"
+    "largeImage": "/assets/snapshots/blog-wYu47hfhb3oXn3mU.png"
   },
   {
     "path": "/blog/x2jb3xjzg6cgjEmn",
-    "modulePath": "/articles/x2jb3xjzg6cgjEmn.md",
+    "modulePath": "/articles/what-is-data.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "What is data",
-    "description": "",
-    "largeImage": "/assets/snapshots/blog-x2jb3xjzg6cgjEmn.png"
+    "description": "A developer-friendly take on what “data” really is: things, context, meaning, and the questions you should ask before designing your next model.",
+    "largeImage": "/assets/snapshots/blog-what-is-data.png"
   },
   {
     "path": "/blog/xCgWt94YrscijEmA",
-    "modulePath": "/articles/xCgWt94YrscijEmA.md",
+    "modulePath": "/articles/angular-signals-www.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "Angular Signals WWW",
-    "description": "",
-    "largeImage": "/assets/snapshots/blog-xCgWt94YrscijEmA.png"
+    "description": "Signals are Angular’s missing reactive primitive. A deep dive into the why, what, and wherefore—plus how signals complement (not replace) RxJS.",
+    "largeImage": "/assets/snapshots/blog-angular-signals-www.png"
   },
   {
     "path": "/blog/xOjX3IjHg5ckjImW",
-    "modulePath": "/articles/xOjX3IjHg5ckjImW.md",
+    "modulePath": "/articles/the-year-2038.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "The year 2038 problem",
-    "description": "",
-    "largeImage": "/assets/snapshots/blog-xOjX3IjHg5ckjImW.png"
+    "description": "Your next Y2K: Unix time overflows in 2038 on 32‑bit systems. Understand what breaks, why it happens, and how 64‑bit time fixes it.",
+    "largeImage": "/assets/snapshots/blog-the-year-2038.png"
   },
   {
     "path": "/blog/xYj937jtgycHjWm1",
-    "modulePath": "/articles/xYj937jtgycHjWm1.md",
+    "modulePath": "/articles/welcome.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "welcome",
-    "description": "",
+    "description": "Welcome aboard: bite-sized thoughts on software, Angular, and the web—written for curious developers at any level.",
     "largeImage": "/assets/snapshots/blog-xYj937jtgycHjWm1.png"
+  },
+  {
+    "path": "/boxes",
+    "modulePath": "/src/app/boxes",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/boxes",
+    "title": "Boxes",
+    "description": "",
+    "largeImage": "/assets/snapshots/boxes.png"
+  },
+  {
+    "path": "/caddy",
+    "modulePath": "/src/app/caddy",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/caddy",
+    "title": "Caddy Config",
+    "description": "",
+    "largeImage": "/assets/snapshots/caddy.png"
   },
   {
     "path": "/card",
@@ -392,6 +464,14 @@
     "description": ""
   },
   {
+    "path": "/gamepad",
+    "modulePath": "/src/app/gamepad",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/gamepad",
+    "title": "Gamepad",
+    "description": "",
+    "largeImage": "/assets/snapshots/gamepad.png"
+  },
+  {
     "path": "/gridCalender",
     "modulePath": "/src/app/grid-calender",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/grid-calender",
@@ -513,24 +593,48 @@
   },
   {
     "path": "/mqtt",
-    "modulePath": "/src/app/mqtt",
-    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/mqtt",
+    "modulePath": "/src/app/mqtt/menu",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/mqtt/menu",
     "title": "1-MQTT",
     "largeImage": "/assets/snapshots/mqtt.png",
     "description": ""
   },
   {
     "path": "/mqtt/list",
-    "modulePath": "/src/app",
-    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app",
+    "modulePath": "/src/app/mqtt",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/mqtt",
     "title": "MQTT Device List",
     "largeImage": "/assets/snapshots/mqtt-list.png",
     "description": ""
   },
   {
+    "path": "/mqtt/power",
+    "modulePath": "/src/app/mqtt",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/mqtt",
+    "title": "",
+    "description": "",
+    "largeImage": "/assets/snapshots/mqtt-power.png"
+  },
+  {
+    "path": "/ngAria",
+    "modulePath": "/src/app/ngAria",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/ngAria",
+    "title": "",
+    "description": "",
+    "largeImage": "/assets/snapshots/ngAria.png"
+  },
+  {
+    "path": "/ngAria/listbox",
+    "modulePath": "/src/app/ngAria/listbox",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/ngAria/listbox",
+    "title": "",
+    "description": "",
+    "largeImage": "/assets/snapshots/ngAria-listbox.png"
+  },
+  {
     "path": "/observableState",
-    "modulePath": "/src/app/observable-state",
-    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/observable-state",
+    "modulePath": "/src/app/observable-state/observable-sate",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/observable-state/observable-sate",
     "title": "Observable state",
     "largeImage": "/assets/snapshots/observableState.png",
     "description": ""
@@ -545,8 +649,8 @@
   },
   {
     "path": "/observableState/hook",
-    "modulePath": "/src/app/lifeycle-hooks-sample",
-    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/lifeycle-hooks-sample",
+    "modulePath": "/src/app/observable-state/lifeycle-hooks-sample",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/observable-state/lifeycle-hooks-sample",
     "title": "Lifecycle Hooks Sample",
     "largeImage": "/assets/snapshots/observableState-hook.png",
     "description": ""
@@ -574,6 +678,14 @@
     "title": "PokeAPI Sample",
     "largeImage": "/assets/snapshots/pokeAPI.png",
     "description": ""
+  },
+  {
+    "path": "/poll",
+    "modulePath": "/src/app/poll-sample",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/poll-sample",
+    "title": "Polling using httpResource",
+    "description": "",
+    "largeImage": "/assets/snapshots/poll.png"
   },
   {
     "path": "/requiredAttributes",
@@ -609,8 +721,8 @@
   },
   {
     "path": "/rvt",
-    "modulePath": "/src/app/rvt",
-    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/rvt",
+    "modulePath": "/src/app/rvt/both",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/rvt/both",
     "title": "Reactive vs Template",
     "largeImage": "/assets/snapshots/rvt.png",
     "description": ""
@@ -625,16 +737,16 @@
   },
   {
     "path": "/rvt/reactive",
-    "modulePath": "/src/app/reactive",
-    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/reactive",
+    "modulePath": "/src/app/rvt/reactive",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/rvt/reactive",
     "title": "Reactive",
     "largeImage": "/assets/snapshots/rvt-reactive.png",
     "description": ""
   },
   {
     "path": "/rvt/template",
-    "modulePath": "/src/app/template",
-    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/template",
+    "modulePath": "/src/app/rvt/template",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/rvt/template",
     "title": "Template",
     "largeImage": "/assets/snapshots/rvt-template.png",
     "description": ""
@@ -716,7 +828,8 @@
     "modulePath": "/src/app/signals-n-pipes",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/signals-n-pipes",
     "title": "Signals and Pipes",
-    "description": "A small example of signals, computed values, and built-in pipes."
+    "description": "A small example of signals, computed values, and built-in pipes.",
+    "largeImage": "/assets/snapshots/signalsNpipes.png"
   },
   {
     "path": "/snow",
@@ -733,6 +846,14 @@
     "title": "no default selected ",
     "largeImage": "/assets/snapshots/stepper.png",
     "description": ""
+  },
+  {
+    "path": "/streamResource",
+    "modulePath": "/src/app/stream-resource",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/stream-resource",
+    "title": "Stream Resource",
+    "description": "",
+    "largeImage": "/assets/snapshots/streamResource.png"
   },
   {
     "path": "/summary",
@@ -800,8 +921,8 @@
   },
   {
     "path": "/testOb/testob",
-    "modulePath": "/src/app/test",
-    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/test",
+    "modulePath": "/src/app/test/test",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/test/test",
     "title": "Directive Input Test",
     "largeImage": "/assets/snapshots/testOb-testob.png",
     "description": ""
