@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   resource,
   ViewEncapsulation
 } from '@angular/core';
@@ -77,11 +78,18 @@ export class BlogsComponent {
   blogList = inject(Bloglist);
   id = input<string>();
 
-  // During hydration of a prerendered page the deferred article DOM is already
-  // populated and never re-rendered, so skip redundant client-side parsing.
+  // During hydration of a prerendered page the initial article DOM is already
+  // populated, so skip redundant parsing only for that initial route while
+  // still allowing subsequent route-parameter changes to load new Markdown.
   #hasPrerenderedArticle = Boolean(
     this.#el.nativeElement.querySelector('article.rich-text')?.innerHTML.trim()
   );
+
+  #skipInitialLoad = linkedSignal<string | undefined, boolean>({
+    source: () => this.id(),
+    computation: (_id, previous) =>
+      previous === undefined ? this.#hasPrerenderedArticle : false
+  });
 
   $article = computed(() =>
     this.blogList.getBlogById(this.id() ?? defaultArticleId)
@@ -99,7 +107,7 @@ export class BlogsComponent {
   });
 
   $articleUrl = computed(() => {
-    if (this.#hasPrerenderedArticle || !this.blogList.hasLoaded()) {
+    if (this.#skipInitialLoad() || !this.blogList.hasLoaded()) {
       return undefined;
     }
     const article = this.$article();
