@@ -154,7 +154,7 @@
   },
   {
     "id": "u75TnYk9lG5nnkmR",
-    "description": "",
+    "description": "What actually separates data from state? A practical look at UI state—from URLs to Angular signals—and clearing up common misconceptions.",
     "tags": [],
     "name": "state-of-state",
     "title": "Stating the state of state",

@@ -5,51 +5,67 @@ import { catchError, firstValueFrom, map, of } from 'rxjs';
 
 import type { Article } from './article.interface';
 
+const articleListUrl = '/assets/articles/articleList.json';
+
+/**
+ * Provides the blog article catalog for both client views and server-side
+ * prerender route discovery.
+ */
 @Injectable({ providedIn: 'root' })
 export class Bloglist {
-  http = inject(HttpClient);
-  #blogListResource = httpResource<Article[]>(
-    () => '/assets/articles/articleList.json'
-  );
+  #http = inject(HttpClient);
+  #blogListResource = httpResource<Article[]>(() => articleListUrl);
+  #idListPromise?: Promise<{ id: string }[]>;
 
   bloglist = new Deferred<Article[]>();
 
-  _ = effect(() => {
-    const blogList = this.#blogListResource.value();
-    if (blogList) {
-      this.bloglist.resolve(blogList);
-    }
-  });
+  hasLoaded = computed(() => this.#blogListResource.hasValue());
 
-  getBlogs = computed(() => {
-    return this.#blogListResource.value() || [];
-  });
+  getBlogs = computed(() => this.#blogListResource.value() ?? []);
+
+  constructor() {
+    effect(() => {
+      const articles = this.#blogListResource.value();
+      if (articles) {
+        this.bloglist.resolve(articles);
+      }
+    });
+  }
 
   getBlogById(id: string | undefined): Article | undefined {
     if (!id) {
       return undefined;
     }
-    const list = this.#blogListResource.value() || [];
-    return list.find(b => b.id === id || (b.published && b.name === id));
+    const list = this.getBlogs();
+    return list.find(
+      blog => blog.id === id || (blog.published && blog.name === id)
+    );
   }
 
-  #list = firstValueFrom(
-    this.http.get<Article[]>('/assets/articles/articleList.json').pipe(
-      // in case the file is missing or malformed, we don't want to break the app
-      // so we catch errors and return an empty list instead
-      catchError(() => of([])),
-      map(blogs => {
-        const list: { id: string }[] = [];
-        for (const blog of blogs) {
-          list.push({ id: blog.id });
-          if (blog.published) {
-            list.push({ id: blog.name });
-          }
-        }
-        return list;
-      })
-    )
-  );
+  /**
+   * Resolves all prerenderable route params (`id` for every article plus `name`
+   * for published articles). Loaded lazily so browser sessions don't issue a
+   * duplicate HTTP request.
+   */
+  idList = (): Promise<{ id: string }[]> => {
+    this.#idListPromise ??= firstValueFrom(
+      this.#http.get<Article[]>(articleListUrl).pipe(
+        // Keep the build resilient if articleList.json is missing or malformed.
+        catchError(() => of([])),
+        map(toPrerenderParams)
+      )
+    );
+    return this.#idListPromise;
+  };
+}
 
-  idList = () => this.#list;
+function toPrerenderParams(blogs: Article[]): { id: string }[] {
+  const params: { id: string }[] = [];
+  for (const blog of blogs) {
+    params.push({ id: blog.id });
+    if (blog.published) {
+      params.push({ id: blog.name });
+    }
+  }
+  return params;
 }

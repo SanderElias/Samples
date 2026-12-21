@@ -1,5 +1,4 @@
 import { blockIconExtension, renderBlockIconBlockquote } from './block-icon';
-import { escapeMermaidSource } from './mermaid';
 
 export type MarkDown = string;
 
@@ -80,10 +79,13 @@ export async function parser(content: MarkDown): Promise<string> {
     .use({
       gfm: true
     })
-    // .use(markedFootnote())
     .parse(content);
 
   return context;
+}
+
+function escapeMermaidSource(value: string) {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 }
 
 function escapeAttribute(value: string) {
