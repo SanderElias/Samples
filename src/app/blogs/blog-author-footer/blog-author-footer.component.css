@@ -1,0 +1,123 @@
+:host {
+  display: block;
+  margin-block-start: var(--size-7);
+}
+
+.article-footer {
+  display: grid;
+  gap: var(--size-4);
+}
+
+.article-pager {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--size-3);
+}
+
+.pager-link {
+  display: grid;
+  gap: 0.25rem;
+  padding: var(--size-3);
+  border-radius: var(--radius-3);
+  background: var(--blog-surface);
+  border: 1px solid var(--blog-border);
+  text-decoration: none;
+  font-weight: 500;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.pager-link.next {
+  text-align: end;
+}
+
+.pager-link:hover,
+.pager-link:focus-visible {
+  border-color: color-mix(in oklab, var(--blog-accent) 60%, var(--blog-border));
+  background: var(--blog-accent-soft);
+  text-decoration: none;
+}
+
+.pager-label {
+  color: var(--blog-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pager-title {
+  color: var(--text-1);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.signoff {
+  display: flex;
+  align-items: center;
+  gap: var(--size-3);
+  padding: var(--size-4);
+  border-radius: var(--radius-3);
+  background: var(--blog-surface);
+  border: 1px solid var(--blog-border);
+}
+
+.signoff-avatar {
+  flex: 0 0 auto;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  background: var(--blog-surface-elevated);
+  border: 1.5px solid
+    color-mix(in oklab, var(--blog-accent) 40%, var(--blog-border));
+}
+
+.signoff-body {
+  display: grid;
+  gap: 0.25rem;
+  min-inline-size: 0;
+}
+
+.signoff-title,
+.signoff-text {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.signoff-title {
+  color: var(--text-1);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.signoff-text {
+  color: var(--blog-muted);
+  font-size: 0.875rem;
+}
+
+.signoff a,
+.signoff a:visited {
+  color: var(--blog-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(
+    in oklab,
+    var(--blog-accent) 45%,
+    transparent
+  );
+  text-underline-offset: 2px;
+}
+
+.signoff a:hover,
+.signoff a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+@media (width < 560px) {
+  .signoff {
+    align-items: flex-start;
+  }
+}

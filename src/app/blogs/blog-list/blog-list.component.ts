@@ -46,7 +46,8 @@ export class BlogListComponent {
     const showDrafts = isDevMode();
     return this.#blogList
       .getBlogs()
-      .filter(article => article.published || showDrafts);
+      .filter(article => article.published || showDrafts)
+      .sort((a, b) => b.dateAdded.localeCompare(a.dateAdded));
   });
 
   onArticleClick() {
