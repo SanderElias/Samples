@@ -17,6 +17,7 @@
     "build.lib.swapi": "wireit",
     "deploy.local": "wireit",
     "e2e": "ng e2e",
+    "e2e:smoke": "playwright test e2e/smoke.spec.ts",
     "lint": "ng lint",
     "ng": "ng",
     "server.dev": "cd projects/folderCrud && tsc-watch --onSuccess 'node --experimental-vm-modules ../../dist/folderCrud'",
@@ -27,6 +28,7 @@
     "test": "ng test",
     "ntest": "wireit",
     "serve:ssr:slido": "wireit",
+    "verify.prerender": "node scripts/check-prerender-output.mjs",
     "publish.libs": "node scripts/bump-and-publish.mjs"
   },
   "wireit": {
@@ -86,7 +88,7 @@
       ]
     },
     "build.deploy": {
-      "command": "echo 'Deploying to production'",
+      "command": "node scripts/apply-csp-script-hashes.mjs && node scripts/check-prerender-output.mjs",
       "dependencies": [
         "update.security-txt",
         "build.samples"
@@ -105,6 +107,8 @@
       "command": "ng build --configuration production",
       "files": [
         "src/**",
+        "articles/**",
+        "angular.json",
         "tsconfig.app.json"
       ],
       "output": [

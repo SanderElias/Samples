@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { DOCUMENT, inject, Injectable } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { combineLatest, filter, map, type Observable, of } from 'rxjs';
@@ -9,6 +9,10 @@ import { isGuardsCheckEnd } from '../show-source/show-source.component';
 
 import type { RouteInfo } from './RouteInfo';
 import { updateRouteInfo } from './update-meta-data';
+
+const defaultBlogImage = '/assets/snapshots/blog.png';
+const articlesGitFolder =
+  'https://github.com/SanderElias/Samples/tree/main/articles/';
 
 export abstract class MetaData {
   abstract currentRouteInfo$: Observable<
@@ -22,35 +26,32 @@ export abstract class MetaData {
 }
 
 export function injectMetaData() {
-  const meta = inject(MetaData);
-  return meta;
+  return inject(MetaData);
 }
 
 /**
- * We don't need to update the meta tags on the client side,
- * as the server has already done that. So we provide a no-op implementation.
+ * Client-side no-op implementation because prerendered HTML already contains
+ * the route metadata.
  */
 @Injectable()
 export class ClientMetaData implements MetaData {
-  /** this only needs to be available server-side */
   currentRouteInfo$ = of(undefined);
 }
 
 /**
- * Server-side implementation of MetaData service.
- * This service updates the meta tags based on the current route.
- * It fetches the route information and blog list from the server
- * and updates the meta tags accordingly.
+ * Server-side MetaData service that populates `<head>` metadata for every
+ * prerendered route, including blog posts not yet snapshotted in `routes.json`.
  */
 @Injectable()
 export class ServerMetaData implements MetaData {
   #http = inject(HttpClient);
   #router = inject(Router);
+  #doc = inject(DOCUMENT);
   #routeData$ = this.#http.get<RouteInfo[]>('/assets/routes.json');
   #blogList$ = this.#http.get<Article[]>('/assets/articles/articleList.json');
   #currentUrl$ = this.#router.events.pipe(
     filter(isGuardsCheckEnd),
-    map(ev => ev.url)
+    map(ev => normalizePath(ev.urlAfterRedirects || ev.url))
   );
 
   currentRouteInfo$ = combineLatest([
@@ -58,41 +59,75 @@ export class ServerMetaData implements MetaData {
     this.#blogList$,
     this.#currentUrl$
   ]).pipe(
-    map(([routesData, blogList, url]) => {
-      if (!routesData || !url) {
-        return undefined;
-      }
-      let article: Article | undefined;
-      if (url.startsWith('/blog/')) {
-        const blogId = url.replace('/blog/', '').split('/')[0];
-        article = blogList.find(a => a.id === blogId || a.name === blogId);
-        if (!article) {
-          console.warn(`No article found for blogId ${blogId}`);
-        }
-      }
-      const routeInfo = routesData.find(r => r.path?.startsWith(url));
-      if (!routeInfo) {
-        console.warn(`No routeInfo found for url ${url}`);
-      }
-      return {
-        url,
-        routeInfo,
-        article
-      };
-    })
+    map(([routesData, blogList, url]) =>
+      resolveRouteMetadata(routesData, blogList, url)
+    )
   );
 
-  #updateMetaTags = updateRouteInfo(inject(Meta), inject(Title));
+  #updateMetaTags = updateRouteInfo(inject(Meta), inject(Title), this.#doc);
 
   constructor() {
-    this.currentRouteInfo$.subscribe(ri => {
-      const { url, routeInfo, article } = ri || {};
-      // if (url?.startsWith('/blog/') ) {
-      //   console.dir({ url, article, p: routeInfo?.path });
-      // }
-      if (routeInfo) {
-        this.#updateMetaTags(routeInfo, article);
+    this.currentRouteInfo$.subscribe(info => {
+      if (info?.routeInfo) {
+        this.#updateMetaTags(info.routeInfo, info.article);
       }
     });
   }
+}
+
+function normalizePath(rawUrl: string): string {
+  const withoutQuery = rawUrl.split(/[?#]/)[0] || '/';
+  if (withoutQuery.length > 1 && withoutQuery.endsWith('/')) {
+    return withoutQuery.slice(0, -1);
+  }
+  return withoutQuery;
+}
+
+function resolveRouteMetadata(
+  routesData: RouteInfo[],
+  blogList: Article[],
+  url: string
+) {
+  if (!routesData || !url) {
+    return undefined;
+  }
+
+  const article = findArticleForUrl(blogList, url);
+  const routeInfo =
+    routesData.find(route => route.path === url) ??
+    buildFallbackBlogRouteInfo(url, article);
+
+  if (!routeInfo) {
+    console.warn(`No routeInfo found for url ${url}`);
+  }
+
+  return { url, routeInfo, article };
+}
+
+function findArticleForUrl(
+  blogList: Article[],
+  url: string
+): Article | undefined {
+  if (!url.startsWith('/blog/')) {
+    return undefined;
+  }
+  const blogId = url.slice('/blog/'.length).split('/')[0];
+  return blogList.find(item => item.id === blogId || item.name === blogId);
+}
+
+function buildFallbackBlogRouteInfo(
+  url: string,
+  article?: Article
+): RouteInfo | undefined {
+  if (!article) {
+    return undefined;
+  }
+  return {
+    path: url,
+    modulePath: `/articles/${article.name}.md`,
+    gitFolder: articlesGitFolder,
+    title: article.title,
+    largeImage: defaultBlogImage,
+    description: article.description
+  };
 }

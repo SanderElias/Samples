@@ -14,5 +14,5 @@ runs:
     - name: Build the dist artifacts
       run: |
         pnpm run build.deploy
-        cp dist/samples/browser/index.html dist/samples/browser/404.html
+        cp dist/samples/browser/index.csr.html dist/samples/browser/404.html
       shell: bash

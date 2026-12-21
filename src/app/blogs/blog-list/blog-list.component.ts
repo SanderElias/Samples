@@ -3,26 +3,32 @@ import {
   Component,
   computed,
   DOCUMENT,
-  inject
+  inject,
+  isDevMode
 } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
-import type { Article } from '../article.interface';
 import { Bloglist } from '../bloglist';
 
 @Component({
-  selector: 'ul [id="blog-list"]',
-  imports: [RouterLink],
+  selector: 'ul#blog-list',
+  imports: [RouterLink, RouterLinkActive],
   template: `
-    @for (article of articles(); track article.id) {
-      <li>        @if (!article.published) {
-          <svg role="img" aria-label="Draft"><use href="#icon-pencil"></use></svg>
-        }        <a
+    @for (article of $articles(); track article.id) {
+      <li>
+        @if (!article.published) {
+          <svg role="img" aria-label="Draft">
+            <use href="#icon-pencil"></use>
+          </svg>
+        }
+        <a
           (click)="onArticleClick()"
           [routerLink]="[
             '/blog',
             article.published ? article.name : article.id
           ]"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
           [title]="article.description"
           >{{ article.title }}</a
         >
@@ -33,28 +39,20 @@ import { Bloglist } from '../bloglist';
   styleUrl: './blog-list.component.css'
 })
 export class BlogListComponent {
-  blogList = inject(Bloglist);
-  #w = inject(DOCUMENT)
+  #blogList = inject(Bloglist);
+  #doc = inject(DOCUMENT);
 
-  articles = computed(() => {
-    const l = this.blogList.getBlogs();
-    let host = this.#w.location?.host ?? '';
-
-    const isDev = ['localhost', '10.', '127.'].some(prefix =>
-      host.startsWith(prefix)
-    );
-    const result: Article[] = [];
-    for (const article of l) {
-      if (article.published || isDev) {
-        result.push(article);
-      }
-    }
-    return result;
+  $articles = computed(() => {
+    const showDrafts = isDevMode();
+    return this.#blogList
+      .getBlogs()
+      .filter(article => article.published || showDrafts);
   });
 
   onArticleClick() {
-    // Close the menu toggle when an article is clicked
-    const toggle = this.#w?.getElementById?.('blog-menu-toggle') as HTMLInputElement | null;
+    const toggle = this.#doc?.getElementById?.(
+      'blog-menu-toggle'
+    ) as HTMLInputElement | null;
     if (toggle) {
       toggle.checked = false;
     }

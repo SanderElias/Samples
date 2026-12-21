@@ -18,7 +18,7 @@ se-blogs {
 
   display: grid;
   block-size: 100dvb;
-  max-inline-size: 98dvs;
+  max-inline-size: 98dvi;
   padding: var(--size-4);
   padding-block-end: 0;
   overflow: clip;
@@ -64,7 +64,7 @@ se-blogs {
       [footer-end];
     grid-template-areas:
       'icon header'
-      '. article'
+      'article article'
       'footer footer';
 
     /* Show menu button on narrow viewports */
@@ -159,6 +159,11 @@ se-blogs {
       display: none;
     }
 
+    img {
+      max-inline-size: 100%;
+      block-size: auto;
+    }
+
     @media (width < 1050px) {
       margin-inline: 0;
       max-inline-size: 100%;
@@ -183,6 +188,9 @@ se-blogs {
 
     @media (width >= 1050px) {
       grid-area: menu;
+      max-block-size: 100%;
+      overflow-y: auto;
+      align-self: start;
     }
 
     @media (width < 1050px) {
@@ -383,7 +391,7 @@ se-blogs {
   }
 
   :is(h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6) {
-    color: var(--text-color-1);
+    color: var(--text-1);
 
     & + *:not(&) {
       margin-block-start: 0;
@@ -438,10 +446,10 @@ se-blogs {
   /** Overline */
   :where(.overline, hgroup > :where(p, .p):first-of-type:first-child) {
     color: light-dark(
-      oklch(from var(--text-color-2) calc(l * 1.25) c h),
-      oklch(from var(--text-color-2) calc(l * 0.75) c h)
+      oklch(from var(--text-2) calc(l * 1.25) c h),
+      oklch(from var(--text-2) calc(l * 0.75) c h)
     );
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-0);
     font-weight: 500;
     letter-spacing: 0.06em;
     line-height: 2.5;
@@ -464,7 +472,7 @@ se-blogs {
     /* The second p element */
     & > :where(p, .p):last-of-type:last-child:not(:first-child) {
       color: oklch(from currentColor l c h / 75%);
-      font-size: var(--font-size-lg);
+      font-size: var(--font-size-3);
       line-height: 1.6;
     }
   }

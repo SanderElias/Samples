@@ -44,8 +44,8 @@ for (const file of files) {
       const name = file.name.substring(0, file.name.length - 3);
       const path = join(articlesPath, file.name);
       const contents = await readFile(path, 'utf-8');
-      const titleSearch = contents.match(/# (.*)/);
-      const title = titleSearch ? titleSearch[1] : 'Untitled';
+      const titleSearch = contents.match(/^#\s+(.+)$/m);
+      const title = titleSearch ? titleSearch[1].trim() : 'Untitled';
       const idx = articles.findIndex(a => a.name === name);
       if (idx === -1) {
         articles.push({

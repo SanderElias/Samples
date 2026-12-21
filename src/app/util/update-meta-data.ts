@@ -4,70 +4,149 @@ import type { Article } from '../blogs/article.interface';
 
 import type { RouteInfo } from './RouteInfo';
 
+const siteOrigin = 'https://samples.selias.dev';
+const defaultSnapshotImage = '/assets/snapshots/blog.png';
+const snapshotWidth = '1200';
+const snapshotHeight = '628';
+
+/**
+ * Updates document title, SEO/Open Graph/Twitter meta tags, and canonical URL
+ * for the active route. Uses `name` for standard/Twitter tags and `property`
+ * for Open Graph/article tags so social crawlers parse them consistently.
+ */
 export const updateRouteInfo =
-  (meta: Meta, title: Title) => (routeInfo: RouteInfo, article?: Article) => {
-    if (routeInfo?.path) {
-      try {
-        const origin = `https://samples.selias.dev`;
-        let desc = '';
-        if (article) {
-          desc = `Blog post: ${article.title}
-          description: ${article.description}
-          author: Sander Elias
-          url: ${origin}${routeInfo.path}`;
-        } else {
-          desc = `Angular Sample page for ${routeInfo.path}
-    ${routeInfo.description}
-    sourcecode: ${routeInfo.gitFolder}
-    url: ${`${origin}${routeInfo.path}`}`;
-        }
+  (meta: Meta, title: Title, doc?: Document) =>
+  (routeInfo: RouteInfo, article?: Article) => {
+    if (!routeInfo?.path) {
+      return;
+    }
 
-        const updateMeta = (prop: string, content: string) => {
-          if (meta.getTag(`property="${prop}"`)) {
-            meta.updateTag({ property: prop, content });
-          } else {
-            meta.addTag({ property: prop, content });
-          }
-        };
-        const location = new URL(origin + routeInfo.path);
+    try {
+      const pageTitle = article?.title || routeInfo.title;
+      const description = buildDescription(routeInfo, article);
+      const canonicalPath =
+        article?.published && article.name
+          ? `/blog/${article.name}`
+          : routeInfo.path;
+      const pageUrl = new URL(canonicalPath, siteOrigin).href;
+      const imageUrl = new URL(
+        routeInfo.largeImage || defaultSnapshotImage,
+        siteOrigin
+      ).href;
 
-        updateMeta('description', desc);
-        if (article) {
-          updateMeta('og:type', 'article');
-          updateMeta('article:published_time', article.dateAdded);
-          updateMeta('article:author', 'Sander Elias');
-          updateMeta('article:section', 'Blog-post');
-          updateMeta('article:tag', (article.tags || []).join(', '));
-        } else {
-          updateMeta('og:type', 'website');
-        }
-        updateMeta('og:title', routeInfo.title);
-        updateMeta('og:description', desc);
-        updateMeta('og:image', `${origin}${routeInfo.largeImage}`);
-        updateMeta('og:image:type', 'image/png');
-        updateMeta('og:image:width', '800');
-        updateMeta('og:image:height', '600');
-        updateMeta('og:domain', origin);
-        updateMeta('og:url', location.href);
-        updateMeta('twitter:title', routeInfo.title);
-        updateMeta('twitter:description', desc);
-        updateMeta('twitter:card', 'summary_large_image');
-        updateMeta('twitter:domain', origin);
-        updateMeta('twitter:image', `${origin}${routeInfo.largeImage}`);
-        updateMeta('twitter:url', location.href);
-        title.setTitle(routeInfo.title);
-      } catch (e) {
-        console.log(`
-----------------------------------------------------------------------
-  Error updating meta tags for route ${routeInfo.path}
-  article:
-    ${JSON.stringify(article, undefined, 2)}
-  routeInfo:
-  error:
-      ${e instanceof Error ? e.message : e}
-  ${JSON.stringify(e, null, 2)}
-----------------------------------------------------------------------
-        `);
+      setMetaByName(meta, 'description', description);
+      updateRobotsTag(meta, article);
+      applyOpenGraphTags(meta, {
+        pageTitle,
+        description,
+        imageUrl,
+        pageUrl,
+        article
+      });
+      applyTwitterTags(meta, { pageTitle, description, imageUrl, pageUrl });
+      if (doc) {
+        updateCanonicalLink(doc, pageUrl);
       }
+      title.setTitle(pageTitle);
+    } catch (error) {
+      console.error(`Error updating meta tags for route ${routeInfo.path}:`, {
+        article,
+        error
+      });
     }
   };
+
+function buildDescription(routeInfo: RouteInfo, article?: Article): string {
+  if (article) {
+    return (
+      article.description ||
+      routeInfo.description ||
+      `${article.title} — by Sander Elias`
+    );
+  }
+  if (routeInfo.path === '/blog') {
+    return (
+      routeInfo.description ||
+      'Articles and notes on Angular, CSS, and the web platform by Sander Elias.'
+    );
+  }
+  return (
+    routeInfo.description ||
+    `Angular sample: ${routeInfo.title || routeInfo.path} by Sander Elias.`
+  );
+}
+
+function setMetaByName(meta: Meta, name: string, content: string): void {
+  meta.updateTag({ name, content }, `name="${name}"`);
+}
+
+function setMetaByProperty(
+  meta: Meta,
+  property: string,
+  content: string
+): void {
+  meta.updateTag({ property, content }, `property="${property}"`);
+}
+
+function updateRobotsTag(meta: Meta, article?: Article): void {
+  if (article && !article.published) {
+    setMetaByName(meta, 'robots', 'noindex, nofollow');
+    return;
+  }
+  meta.removeTag('name="robots"');
+}
+
+interface SocialCardData {
+  pageTitle: string;
+  description: string;
+  imageUrl: string;
+  pageUrl: string;
+  article?: Article;
+}
+
+function applyOpenGraphTags(meta: Meta, card: SocialCardData): void {
+  const { article, pageTitle, description, imageUrl, pageUrl } = card;
+  if (article) {
+    setMetaByProperty(meta, 'og:type', 'article');
+    setMetaByProperty(meta, 'article:published_time', article.dateAdded);
+    setMetaByProperty(meta, 'article:author', 'Sander Elias');
+    setMetaByProperty(meta, 'article:section', 'Blog-post');
+    const tags = (article.tags || []).filter(Boolean).join(', ');
+    if (tags) {
+      setMetaByProperty(meta, 'article:tag', tags);
+    } else {
+      meta.removeTag('property="article:tag"');
+    }
+  } else {
+    setMetaByProperty(meta, 'og:type', 'website');
+  }
+
+  setMetaByProperty(meta, 'og:title', pageTitle);
+  setMetaByProperty(meta, 'og:description', description);
+  setMetaByProperty(meta, 'og:image', imageUrl);
+  setMetaByProperty(meta, 'og:image:type', 'image/png');
+  setMetaByProperty(meta, 'og:image:width', snapshotWidth);
+  setMetaByProperty(meta, 'og:image:height', snapshotHeight);
+  setMetaByProperty(meta, 'og:url', pageUrl);
+}
+
+function applyTwitterTags(
+  meta: Meta,
+  card: Omit<SocialCardData, 'article'>
+): void {
+  setMetaByName(meta, 'twitter:card', 'summary_large_image');
+  setMetaByName(meta, 'twitter:title', card.pageTitle);
+  setMetaByName(meta, 'twitter:description', card.description);
+  setMetaByName(meta, 'twitter:image', card.imageUrl);
+  setMetaByName(meta, 'twitter:url', card.pageUrl);
+}
+
+function updateCanonicalLink(doc: Document, href: string): void {
+  let link = doc.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!link) {
+    link = doc.createElement('link');
+    link.setAttribute('rel', 'canonical');
+    doc.head.appendChild(link);
+  }
+  link.setAttribute('href', href);
+}
