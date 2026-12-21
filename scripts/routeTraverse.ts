@@ -2,19 +2,45 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, posix, relative, resolve } from 'node:path';
 import ts from 'typescript';
 
+export interface DiscoveredRoute {
+  path: string;
+  modulePath: string;
+}
+
+export interface TraverseOptions {
+  rootDir?: string;
+  visitedFiles?: Set<string>;
+  exportName?: string;
+}
+
+interface ArrayTraversalContext {
+  arrayLiteral: ts.ArrayLiteralExpression;
+  currentFile: string;
+  pathPrefix: string;
+  staticImports: Map<string, string>;
+  rootDir: string;
+  visitedFiles: Set<string>;
+  result: DiscoveredRoute[];
+}
+
+interface DynamicImportInfo {
+  specifier: string;
+  exportName?: string;
+}
+
 /**
  * Walks Angular route definitions starting at `entryFile` using the TypeScript
  * AST so route scanning never executes application code or aborts on redirects
  * and inline components.
  */
 export async function traverseRoutes(
-  entryFile,
+  entryFile: string,
   pathPrefix = '',
-  result = [],
-  options = {}
-) {
+  result: DiscoveredRoute[] = [],
+  options: TraverseOptions = {}
+): Promise<DiscoveredRoute[]> {
   const rootDir = options.rootDir ?? process.cwd();
-  const visitedFiles = options.visitedFiles ?? new Set();
+  const visitedFiles = options.visitedFiles ?? new Set<string>();
   const absoluteFile = resolve(entryFile);
 
   if (!existsSync(absoluteFile) || visitedFiles.has(absoluteFile)) {
@@ -41,13 +67,13 @@ export async function traverseRoutes(
   return result;
 }
 
-function parseRouteFile(filePath) {
+function parseRouteFile(filePath: string): ts.SourceFile {
   const content = readFileSync(filePath, 'utf8');
   return ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true);
 }
 
-function collectStaticImports(sourceFile) {
-  const imports = new Map();
+function collectStaticImports(sourceFile: ts.SourceFile): Map<string, string> {
+  const imports = new Map<string, string>();
   for (const statement of sourceFile.statements) {
     if (!ts.isImportDeclaration(statement) || !statement.importClause) {
       continue;
@@ -69,10 +95,13 @@ function collectStaticImports(sourceFile) {
   return imports;
 }
 
-function findRouteArrayLiterals(sourceFile, preferredExport) {
-  const namedArrays = new Map();
-  const exportedArrays = [];
-  let defaultArray;
+function findRouteArrayLiterals(
+  sourceFile: ts.SourceFile,
+  preferredExport?: string
+): ts.ArrayLiteralExpression[] {
+  const namedArrays = new Map<string, ts.ArrayLiteralExpression>();
+  const exportedArrays: ts.ArrayLiteralExpression[] = [];
+  let defaultArray: ts.ArrayLiteralExpression | undefined;
 
   for (const statement of sourceFile.statements) {
     if (ts.isVariableStatement(statement)) {
@@ -87,7 +116,7 @@ function findRouteArrayLiterals(sourceFile, preferredExport) {
         }
         namedArrays.set(decl.name.text, arrayNode);
         if (isExported) {
-          exportedArrays.push({ name: decl.name.text, node: arrayNode });
+          exportedArrays.push(arrayNode);
         }
       }
       continue;
@@ -103,15 +132,17 @@ function findRouteArrayLiterals(sourceFile, preferredExport) {
   }
 
   if (preferredExport && namedArrays.has(preferredExport)) {
-    return [namedArrays.get(preferredExport)];
+    return [namedArrays.get(preferredExport)!];
   }
   if (exportedArrays.length > 0) {
-    return exportedArrays.map(entry => entry.node);
+    return exportedArrays;
   }
   return defaultArray ? [defaultArray] : [];
 }
 
-async function collectRoutesFromArray(context) {
+async function collectRoutesFromArray(
+  context: ArrayTraversalContext
+): Promise<void> {
   const {
     arrayLiteral,
     currentFile,
@@ -146,29 +177,24 @@ async function collectRoutesFromArray(context) {
       ? extractDynamicImport(loadComponentProp.initializer)?.specifier
       : resolveStaticComponentImport(componentProp, staticImports);
 
-    if (componentImport && fullPath !== '/') {
+    const resolvedImport = componentImport ?? childImport?.specifier;
+    if (resolvedImport && fullPath !== '/') {
       const modulePath = resolveModuleFolder(
         currentDir,
-        componentImport,
-        rootDir
-      );
-      upsertRoute(result, { path: fullPath, modulePath });
-    } else if (childImport && fullPath !== '/') {
-      const modulePath = resolveModuleFolder(
-        currentDir,
-        childImport.specifier,
+        resolvedImport,
         rootDir
       );
       upsertRoute(result, { path: fullPath, modulePath });
     }
 
+    const nextPrefix = fullPath === '/' ? '' : fullPath;
     if (childrenProp) {
       const childArray = unwrapArrayLiteral(childrenProp.initializer);
       if (childArray) {
         await collectRoutesFromArray({
           ...context,
           arrayLiteral: childArray,
-          pathPrefix: fullPath === '/' ? '' : fullPath
+          pathPrefix: nextPrefix
         });
       }
     }
@@ -179,22 +205,17 @@ async function collectRoutesFromArray(context) {
         childImport.specifier
       );
       if (childFile) {
-        await traverseRoutes(
-          childFile,
-          fullPath === '/' ? '' : fullPath,
-          result,
-          {
-            rootDir,
-            visitedFiles,
-            exportName: childImport.exportName
-          }
-        );
+        await traverseRoutes(childFile, nextPrefix, result, {
+          rootDir,
+          visitedFiles,
+          exportName: childImport.exportName
+        });
       }
     }
   }
 }
 
-function upsertRoute(result, entry) {
+function upsertRoute(result: DiscoveredRoute[], entry: DiscoveredRoute): void {
   const existingIndex = result.findIndex(item => item.path === entry.path);
   if (existingIndex === -1) {
     result.push(entry);
@@ -203,34 +224,43 @@ function upsertRoute(result, entry) {
   result[existingIndex] = entry;
 }
 
-function isSkippedPath(routePath) {
+function isSkippedPath(routePath: string): boolean {
   return routePath === '**' || routePath.includes(':');
 }
 
-function joinRoutePath(prefix, segment) {
+function joinRoutePath(prefix: string, segment: string): string {
   const cleanPrefix = prefix.replace(/^\/+|\/+$/g, '');
   const cleanSegment = segment.replace(/^\/+|\/+$/g, '');
   const combined = [cleanPrefix, cleanSegment].filter(Boolean).join('/');
   return combined ? `/${combined}` : '/';
 }
 
-function resolveModuleFolder(currentDir, specifier, rootDir) {
+function resolveModuleFolder(
+  currentDir: string,
+  specifier: string,
+  rootDir: string
+): string {
   const target = resolve(currentDir, specifier);
   const rel = relative(rootDir, dirname(target)).split('\\').join('/');
   return `/${posix.normalize(rel)}`;
 }
 
-function resolveChildRouteFile(currentDir, specifier) {
+function resolveChildRouteFile(
+  currentDir: string,
+  specifier: string
+): string | undefined {
   const base = resolve(currentDir, specifier);
   const candidates = [`${base}.ts`, base, resolve(base, 'index.ts')];
   return candidates.find(candidate => existsSync(candidate));
 }
 
-function extractDynamicImport(node) {
-  let specifier;
-  let exportName;
+function extractDynamicImport(
+  node: ts.Expression
+): DynamicImportInfo | undefined {
+  let specifier: string | undefined;
+  let exportName: string | undefined;
 
-  function visit(current) {
+  function visit(current: ts.Node): void {
     if (
       ts.isCallExpression(current) &&
       current.expression.kind === ts.SyntaxKind.ImportKeyword &&
@@ -252,35 +282,46 @@ function extractDynamicImport(node) {
   return specifier ? { specifier, exportName } : undefined;
 }
 
-function resolveStaticComponentImport(componentProp, staticImports) {
+function resolveStaticComponentImport(
+  componentProp: ts.PropertyAssignment | undefined,
+  staticImports: Map<string, string>
+): string | undefined {
   if (!componentProp || !ts.isIdentifier(componentProp.initializer)) {
     return undefined;
   }
   return staticImports.get(componentProp.initializer.text);
 }
 
-function findObjectProperty(obj, propertyName) {
+function findObjectProperty(
+  obj: ts.ObjectLiteralExpression,
+  propertyName: string
+): ts.PropertyAssignment | undefined {
   return obj.properties.find(
-    prop =>
+    (prop): prop is ts.PropertyAssignment =>
       ts.isPropertyAssignment(prop) &&
       (ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)) &&
       prop.name.text === propertyName
   );
 }
 
-function readObjectStringProperty(obj, propertyName) {
+function readObjectStringProperty(
+  obj: ts.ObjectLiteralExpression,
+  propertyName: string
+): string | undefined {
   const prop = findObjectProperty(obj, propertyName);
   return prop ? readStringLiteral(prop.initializer) : undefined;
 }
 
-function readStringLiteral(node) {
+function readStringLiteral(node: ts.Node): string | undefined {
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
     return node.text;
   }
   return undefined;
 }
 
-function unwrapArrayLiteral(node) {
+function unwrapArrayLiteral(
+  node: ts.Expression
+): ts.ArrayLiteralExpression | undefined {
   if (ts.isArrayLiteralExpression(node)) {
     return node;
   }
@@ -290,7 +331,7 @@ function unwrapArrayLiteral(node) {
   return undefined;
 }
 
-function hasExportModifier(node) {
+function hasExportModifier(node: ts.VariableStatement): boolean {
   return Boolean(
     node.modifiers?.some(mod => mod.kind === ts.SyntaxKind.ExportKeyword)
   );

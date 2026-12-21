@@ -4,12 +4,48 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { traverseRoutes } from './routeTraverse.mjs';
+import type { DiscoveredRoute } from './routeTraverse.ts';
+import { traverseRoutes } from './routeTraverse.ts';
+import type { CaptureSuccess } from './snapshots.ts';
 import {
   captureSnapshots,
   hasPlaywrightChromium,
   snapshotFileSlug
-} from './snapshots.mjs';
+} from './snapshots.ts';
+
+export interface RouteCatalogEntry {
+  path: string;
+  modulePath: string;
+  gitFolder: string;
+  title: string;
+  largeImage?: string;
+  description: string;
+}
+
+export interface ArticleCatalogEntry {
+  id: string;
+  name: string;
+  title: string;
+  description?: string;
+  published?: boolean;
+}
+
+interface InternalDiscoveredRoute {
+  path: string;
+  modulePath: string;
+  gitFolder: string;
+  title?: string;
+  description?: string;
+  canonicalImage?: string;
+  capturePath?: string;
+}
+
+export interface SnapshotPlanTarget {
+  fileName: string;
+  capturePath: string;
+  largeImage: string;
+  routes: RouteCatalogEntry[];
+}
 
 const gitBase = 'https://github.com/SanderElias/Samples/tree/main';
 
@@ -23,12 +59,17 @@ export function mergeRouteCatalog({
   articles,
   existingRoutes,
   baseRepoUrl = gitBase
-}) {
+}: {
+  traversedRoutes: DiscoveredRoute[];
+  articles: ArticleCatalogEntry[];
+  existingRoutes: RouteCatalogEntry[];
+  baseRepoUrl?: string;
+}): { routes: RouteCatalogEntry[]; staleImages: Set<string> } {
   const existingByPath = new Map(
     existingRoutes.map(route => [route.path, route])
   );
-  const discoveredByPath = new Map();
-  const staleImages = new Set();
+  const discoveredByPath = new Map<string, InternalDiscoveredRoute>();
+  const staleImages = new Set<string>();
 
   for (const route of traversedRoutes) {
     discoveredByPath.set(route.path, {
@@ -43,7 +84,7 @@ export function mergeRouteCatalog({
     }
   }
 
-  const merged = [];
+  const merged: RouteCatalogEntry[] = [];
   for (const route of discoveredByPath.values()) {
     const existing = existingByPath.get(route.path);
     const { entry, isStale } = mergeSingleRoute(route, existing);
@@ -65,7 +106,10 @@ export function mergeRouteCatalog({
   return { routes: merged, staleImages };
 }
 
-function buildBlogRouteEntries(article, baseRepoUrl) {
+function buildBlogRouteEntries(
+  article: ArticleCatalogEntry,
+  baseRepoUrl: string
+): InternalDiscoveredRoute[] {
   const canonicalSlug = article.published ? article.name : article.id;
   const canonicalImage = `/assets/snapshots/blog-${canonicalSlug}.png`;
   const sharedFields = {
@@ -77,20 +121,25 @@ function buildBlogRouteEntries(article, baseRepoUrl) {
     capturePath: `/blog/${canonicalSlug}`
   };
 
-  const entries = [{ path: `/blog/${article.id}`, ...sharedFields }];
+  const entries: InternalDiscoveredRoute[] = [
+    { path: `/blog/${article.id}`, ...sharedFields }
+  ];
   if (article.published && article.name) {
     entries.push({ path: `/blog/${article.name}`, ...sharedFields });
   }
   return entries;
 }
 
-function mergeSingleRoute(discovered, existing) {
+function mergeSingleRoute(
+  discovered: InternalDiscoveredRoute,
+  existing: RouteCatalogEntry | undefined
+): { entry: RouteCatalogEntry; isStale: boolean } {
   const isBlogArticle = discovered.path.startsWith('/blog/');
   const titleChanged = Boolean(
     isBlogArticle && existing && existing.title !== discovered.title
   );
 
-  const entry = existing
+  const entry: RouteCatalogEntry = existing
     ? {
         ...existing,
         modulePath: discovered.modulePath,
@@ -105,7 +154,7 @@ function mergeSingleRoute(discovered, existing) {
       };
 
   if (isBlogArticle) {
-    entry.title = discovered.title;
+    entry.title = discovered.title ?? entry.title;
     entry.description = discovered.description || entry.description || '';
     entry.largeImage = discovered.canonicalImage;
   } else {
@@ -119,14 +168,22 @@ function mergeSingleRoute(discovered, existing) {
  * Resolves the deduplicated list of snapshot targets that need to be captured
  * (missing files, title-invalidated images, or all routes when `force` is set).
  */
-export async function collectCaptureTargets(routes, options) {
+export async function collectCaptureTargets(
+  routes: RouteCatalogEntry[],
+  options: {
+    srcDir: string;
+    force?: boolean;
+    onlyPrefix?: string;
+    staleImages?: Set<string>;
+  }
+): Promise<SnapshotPlanTarget[]> {
   const {
     srcDir,
     force = false,
     onlyPrefix = '',
-    staleImages = new Set()
+    staleImages = new Set<string>()
   } = options;
-  const targetsByFile = new Map();
+  const targetsByFile = new Map<string, SnapshotPlanTarget>();
 
   for (const route of routes) {
     if (onlyPrefix && !route.path.startsWith(onlyPrefix)) {
@@ -134,7 +191,7 @@ export async function collectCaptureTargets(routes, options) {
     }
 
     const expectedImage = expectedImagePath(route);
-    const fileName = expectedImage.split('/').pop();
+    const fileName = expectedImage.split('/').pop()!;
     const diskPath = join(srcDir, expectedImage);
     const needsCapture =
       force ||
@@ -170,14 +227,14 @@ export async function collectCaptureTargets(routes, options) {
   return [...targetsByFile.values()];
 }
 
-function expectedImagePath(route) {
+function expectedImagePath(route: RouteCatalogEntry): string {
   if (route.largeImage) {
     return route.largeImage;
   }
   return `/assets/snapshots/${snapshotFileSlug(route.path)}.png`;
 }
 
-async function fileExists(filePath) {
+async function fileExists(filePath: string): Promise<boolean> {
   try {
     await access(filePath, constants.F_OK);
     return true;
@@ -186,7 +243,7 @@ async function fileExists(filePath) {
   }
 }
 
-function parseCliOptions(argv) {
+function parseCliOptions(argv: string[]) {
   const { values } = parseArgs({
     args: argv,
     options: {
@@ -211,7 +268,7 @@ function parseCliOptions(argv) {
   };
 }
 
-async function runCli() {
+async function runCli(): Promise<void> {
   const cli = parseCliOptions(process.argv.slice(2));
   const rootDir = process.cwd();
   const srcDir = join(rootDir, 'src');
@@ -220,8 +277,10 @@ async function runCli() {
   const articlesFile = join(rootDir, 'articles/articleList.json');
 
   const existingRaw = await readFile(routesFile, 'utf8');
-  const existingRoutes = JSON.parse(existingRaw);
-  const articles = JSON.parse(await readFile(articlesFile, 'utf8'));
+  const existingRoutes = JSON.parse(existingRaw) as RouteCatalogEntry[];
+  const articles = JSON.parse(
+    await readFile(articlesFile, 'utf8')
+  ) as ArticleCatalogEntry[];
   const traversedRoutes = await traverseRoutes(
     join(rootDir, 'src/app/routes.ts'),
     '',
@@ -293,7 +352,11 @@ async function runCli() {
   console.log(`Captured ${captured.length} snapshot(s) cleanly.`);
 }
 
-async function verifyNoMissingSnapshots(mergedRoutes, existingRaw, targets) {
+async function verifyNoMissingSnapshots(
+  mergedRoutes: RouteCatalogEntry[],
+  existingRaw: string,
+  targets: SnapshotPlanTarget[]
+): Promise<void> {
   const nextRaw = `${JSON.stringify(mergedRoutes, null, 2)}\n`;
   const routesOutOfSync = nextRaw.trim() !== existingRaw.trim();
 
@@ -319,7 +382,10 @@ async function verifyNoMissingSnapshots(mergedRoutes, existingRaw, targets) {
   process.exit(1);
 }
 
-function reportMissingChromium(targets, isAutoMode) {
+function reportMissingChromium(
+  targets: SnapshotPlanTarget[],
+  isAutoMode: boolean
+): void {
   console.error(
     `Missing ${targets.length} snapshot thumbnail(s), and Playwright Chromium is not installed:`
   );
@@ -332,7 +398,10 @@ function reportMissingChromium(targets, isAutoMode) {
   console.error(hint);
 }
 
-function applyCaptureResults(targets, captured) {
+function applyCaptureResults(
+  targets: SnapshotPlanTarget[],
+  captured: CaptureSuccess[]
+): void {
   const byFile = new Map(captured.map(item => [item.fileName, item]));
   for (const target of targets) {
     const result = byFile.get(target.fileName);
@@ -350,11 +419,11 @@ function applyCaptureResults(targets, captured) {
 }
 
 async function persistRoutesIfChanged(
-  routesFile,
-  previousRaw,
-  mergedRoutes,
-  distDir
-) {
+  routesFile: string,
+  previousRaw: string,
+  mergedRoutes: RouteCatalogEntry[],
+  distDir: string
+): Promise<void> {
   const nextRaw = `${JSON.stringify(mergedRoutes, null, 2)}\n`;
   if (nextRaw.trim() !== previousRaw.trim()) {
     await writeFile(routesFile, nextRaw, 'utf8');
