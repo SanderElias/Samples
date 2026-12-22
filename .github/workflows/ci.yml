@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.3
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref || '' }}
+
+      - name: Setup Node, pnpm, and dependencies
+        uses: ./.github/module-cache
+        with:
+          node-version: 26.x
+
+      - name: Enable Wireit GitHub Actions caching
+        uses: google/wireit@setup-github-actions-caching/v2
+
+      - name: Run script tests
+        run: pnpm run test:scripts
+
+      - name: Build libraries and production app
+        run: pnpm run build.samples
+
+      - name: Run Angular unit tests
+        run: pnpm exec ng test samples --watch=false
+
+      - name: Check snapshots and route catalog
+        id: snapshots
+        run: |
+          if pnpm run snapshots:check; then
+            echo "needs_capture=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needs_capture=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Playwright Chromium for missing snapshots
+        if: steps.snapshots.outputs.needs_capture == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Generate missing snapshots
+        if: steps.snapshots.outputs.needs_capture == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        run: node scripts/scan.ts
+
+      - name: Commit and push generated snapshots
+        if: steps.snapshots.outputs.needs_capture == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/assets/snapshots src/assets/routes.json articles/articleList.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(snapshots): generate missing route thumbnails"
+            git pull --rebase --autostash origin "$TARGET_BRANCH"
+            git push origin "HEAD:$TARGET_BRANCH"
+          fi
+
+      - name: Verify post-build pipeline
+        run: |
+          node scripts/scan.ts --auto
+          node scripts/apply-csp-script-hashes.mjs
+          node scripts/generate-llms-txt.ts
+          node scripts/check-prerender-output.mjs
