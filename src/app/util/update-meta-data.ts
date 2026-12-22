@@ -44,7 +44,9 @@ export const updateRouteInfo =
         pageUrl,
         article
       });
-      applyTwitterTags(meta, { pageTitle, description, imageUrl, pageUrl });
+      // X/Twitter falls back to og:title, og:description, and og:image;
+      // only twitter:card is required to request the large-image layout.
+      setMetaByName(meta, 'twitter:card', 'summary_large_image');
       if (doc) {
         updateCanonicalLink(doc, pageUrl);
       }
@@ -137,17 +139,6 @@ function applyOpenGraphTags(meta: Meta, card: SocialCardData): void {
   setMetaByProperty(meta, 'og:image:width', snapshotWidth);
   setMetaByProperty(meta, 'og:image:height', snapshotHeight);
   setMetaByProperty(meta, 'og:url', pageUrl);
-}
-
-function applyTwitterTags(
-  meta: Meta,
-  card: Omit<SocialCardData, 'article'>
-): void {
-  setMetaByName(meta, 'twitter:card', 'summary_large_image');
-  setMetaByName(meta, 'twitter:title', card.pageTitle);
-  setMetaByName(meta, 'twitter:description', card.description);
-  setMetaByName(meta, 'twitter:image', card.imageUrl);
-  setMetaByName(meta, 'twitter:url', card.pageUrl);
 }
 
 function updateCanonicalLink(doc: Document, href: string): void {
