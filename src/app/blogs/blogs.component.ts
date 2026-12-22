@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { httpResource } from '@angular/common/http';
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -15,7 +15,6 @@ import {
 import type { SafeHtml } from '@angular/platform-browser';
 import { DomSanitizer, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
 
 import { BlogAuthorCard } from './blog-author-card/blog-author-card.component';
 import { BlogAuthorFooter } from './blog-author-footer/blog-author-footer.component';
@@ -40,90 +39,16 @@ interface ParsedArticle {
 @Component({
   selector: 'se-blogs',
   imports: [BlogAuthorCard, BlogAuthorFooter, BlogListComponent, RouterLink],
-  template: `
-    @defer (hydrate never) {
-      <input
-        id="blog-menu-toggle"
-        type="checkbox"
-        aria-label="Toggle article menu"
-      />
-      <label
-        for="blog-menu-toggle"
-        class="blog-menu-btn"
-        title="Toggle article menu"
-      >
-        <span class="sr-only menu-open-text">Open article menu</span>
-        <span class="sr-only menu-close-text">Close article menu</span>
-        <svg
-          class="menu-icon"
-          aria-hidden="true"
-          focusable="false"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-        >
-          <use href="#icon-menu"></use>
-        </svg>
-        <svg
-          class="close-icon"
-          aria-hidden="true"
-          focusable="false"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-        >
-          <use href="#icon-close"></use>
-        </svg>
-      </label>
-      <label
-        for="blog-menu-toggle"
-        class="blog-menu-backdrop"
-        aria-hidden="true"
-      ></label>
-
-      <header>
-        <h1>{{ $heading() }}</h1>
-        @if ($isRealArticle()) {
-          <p class="article-meta">
-            <a class="meta-author" routerLink="/blog/about">Sander Elias</a>
-            @if ($formattedDate(); as publishedDate) {
-              <span aria-hidden="true">·</span>
-              <time [attr.datetime]="$article()?.dateAdded">{{
-                publishedDate
-              }}</time>
-            }
-            @if ($readingTimeMinutes(); as minutes) {
-              <span aria-hidden="true">·</span>
-              <span>{{ minutes }} min read</span>
-            }
-          </p>
-        }
-      </header>
-
-      <main tabindex="0" aria-label="Blog article content">
-        <article class="rich-text" [innerHTML]="$articleHtml()"></article>
-        <se-blog-author-footer
-          [previousArticle]="$adjacentArticles().previous"
-          [nextArticle]="$adjacentArticles().next"
-        />
-      </main>
-
-      <aside class="blog-sidebar" aria-label="Author and articles">
-        <se-blog-author-card />
-        <nav class="article-nav" aria-label="Blog articles">
-          <h2 class="article-nav-heading">Articles</h2>
-          <ul id="blog-list"></ul>
-        </nav>
-      </aside>
-    }
-  `,
+  templateUrl: './blogs.component.html',
   styleUrl: './blogs.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Markdown HTML is injected via [innerHTML] and does not receive Angular's
+  // emulated _ngcontent scoping attributes; all rules in blogs.component.css
+  // are manually scoped under `se-blogs` instead.
   encapsulation: ViewEncapsulation.None
 })
 export class BlogsComponent {
   #san = inject(DomSanitizer);
-  #http = inject(HttpClient);
   #title = inject(Title);
   #el = inject<ElementRef<HTMLElement>>(ElementRef);
   blogList = inject(Bloglist);
@@ -195,43 +120,48 @@ export class BlogsComponent {
       : '/assets/articles/404.md';
   });
 
+  #articleMarkdown = httpResource.text(() => this.$articleUrl());
+
   articleContent = resource<ParsedArticle | undefined, string | undefined>({
-    params: () => this.$articleUrl(),
+    params: () =>
+      this.#articleMarkdown.hasValue()
+        ? this.#articleMarkdown.value()
+        : undefined,
     loader: async ({ params, abortSignal }) => {
-      const content = await firstValueFrom(
-        this.#http.get(params, { responseType: 'text' })
-      );
-      if (abortSignal.aborted) {
-        return undefined;
-      }
-      if (!content) {
+      if (!params) {
         return { html: 'blog not found' };
       }
       const { parser } = await import('./parser');
-      const html = await parser(content);
+      const html = await parser(params);
       if (abortSignal.aborted) {
         return undefined;
       }
       return {
         html: this.#san.bypassSecurityTrustHtml(html),
-        readingTimeMinutes: estimateReadingMinutes(content),
-        markdownHeading: extractMarkdownHeading(content)
+        readingTimeMinutes: estimateReadingMinutes(params),
+        markdownHeading: extractMarkdownHeading(params)
       };
     }
   });
 
-  $articleHtml = computed(() => this.articleContent.value()?.html);
+  $articleHtml = computed(() =>
+    this.articleContent.hasValue()
+      ? this.articleContent.value()?.html
+      : undefined
+  );
 
   $readingTimeMinutes = computed(() =>
-    this.$isRealArticle()
+    this.$isRealArticle() && this.articleContent.hasValue()
       ? this.articleContent.value()?.readingTimeMinutes
       : undefined
   );
 
   constructor() {
     effect(() => {
-      const pageTitle =
-        this.$heading() || this.articleContent.value()?.markdownHeading;
+      const markdownHeading = this.articleContent.hasValue()
+        ? this.articleContent.value()?.markdownHeading
+        : undefined;
+      const pageTitle = this.$heading() || markdownHeading;
       if (pageTitle) {
         this.#title.setTitle(pageTitle);
       }

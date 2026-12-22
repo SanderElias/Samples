@@ -2,6 +2,12 @@ import { blockIconExtension, renderBlockIconBlockquote } from './block-icon';
 
 export type MarkDown = string;
 
+/**
+ * Parses blog Markdown to HTML with syntax highlighting, Mermaid fences,
+ * external-link safety attributes, and GitHub-style alert callouts.
+ * Kept as one cohesive lazy-loaded unit rather than split across micro-helpers
+ * so `marked` and `highlight.js` stay isolated behind a single dynamic boundary.
+ */
 export async function parser(content: MarkDown): Promise<string> {
   // dynamically import marked to reduce initial bundle size
   const { Marked } = await import('marked');

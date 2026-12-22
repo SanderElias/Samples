@@ -1,3 +1,11 @@
+/*
+ * Intentionally unscoped (paired with ViewEncapsulation.None on BlogsComponent)
+ * and larger than the ~150-line smell trigger: Markdown rendered via
+ * [innerHTML] does not receive Angular's _ngcontent attributes, and keeping
+ * layout, rich-text typography, and both dark/light highlight.js themes in one
+ * se-blogs-scoped stylesheet isolates blog CSS to the lazy blog chunk without
+ * polluting global styles.
+ */
 se-blogs {
   --article-inline-size: 72ch;
   --blog-surface: color-mix(in oklab, white 84%, var(--surface-1));
