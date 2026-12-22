@@ -1,0 +1,75 @@
+@defer (hydrate never) {
+  <input
+    id="blog-menu-toggle"
+    type="checkbox"
+    aria-label="Toggle article menu"
+  />
+  <label
+    for="blog-menu-toggle"
+    class="blog-menu-btn"
+    title="Toggle article menu"
+  >
+    <span class="sr-only menu-open-text">Open article menu</span>
+    <span class="sr-only menu-close-text">Close article menu</span>
+    <svg
+      class="menu-icon"
+      aria-hidden="true"
+      focusable="false"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+    >
+      <use href="#icon-menu"></use>
+    </svg>
+    <svg
+      class="close-icon"
+      aria-hidden="true"
+      focusable="false"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+    >
+      <use href="#icon-close"></use>
+    </svg>
+  </label>
+  <label
+    for="blog-menu-toggle"
+    class="blog-menu-backdrop"
+    aria-hidden="true"
+  ></label>
+
+  <header>
+    <h1>{{ $heading() }}</h1>
+    @if ($isRealArticle()) {
+      <p class="article-meta">
+        <a class="meta-author" routerLink="/blog/about">Sander Elias</a>
+        @if ($formattedDate(); as publishedDate) {
+          <span aria-hidden="true">·</span>
+          <time [attr.datetime]="$article()?.dateAdded">{{
+            publishedDate
+          }}</time>
+        }
+        @if ($readingTimeMinutes(); as minutes) {
+          <span aria-hidden="true">·</span>
+          <span>{{ minutes }} min read</span>
+        }
+      </p>
+    }
+  </header>
+
+  <main tabindex="0" aria-label="Blog article content">
+    <article class="rich-text" [innerHTML]="$articleHtml()"></article>
+    <se-blog-author-footer
+      [previousArticle]="$adjacentArticles().previous"
+      [nextArticle]="$adjacentArticles().next"
+    />
+  </main>
+
+  <aside class="blog-sidebar" aria-label="Author and articles">
+    <se-blog-author-card />
+    <nav class="article-nav" aria-label="Blog articles">
+      <h2 class="article-nav-heading">Articles</h2>
+      <ul id="blog-list"></ul>
+    </nav>
+  </aside>
+}

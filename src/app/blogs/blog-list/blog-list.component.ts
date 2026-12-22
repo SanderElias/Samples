@@ -50,6 +50,8 @@ export class BlogListComponent {
       .sort((a, b) => b.dateAdded.localeCompare(a.dateAdded));
   });
 
+  // Prerendered routes run under `@defer (hydrate never)` and reset the
+  // CSS-only drawer on full-page navigation; this handles CSR/dev navigation.
   onArticleClick() {
     const toggle = this.#doc?.getElementById?.(
       'blog-menu-toggle'

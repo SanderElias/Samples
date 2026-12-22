@@ -17,6 +17,7 @@ export class Bloglist {
   #blogListResource = httpResource<Article[]>(() => articleListUrl);
   #idListPromise?: Promise<{ id: string }[]>;
 
+  // Kept alongside the signal API for Promise-based consumers (e.g. route meta).
   bloglist = new Deferred<Article[]>();
 
   hasLoaded = computed(() => this.#blogListResource.hasValue());
