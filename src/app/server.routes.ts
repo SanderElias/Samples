@@ -2,17 +2,25 @@ import { inject } from '@angular/core';
 import type { ServerRoute } from '@angular/ssr';
 import { RenderMode } from '@angular/ssr';
 
+import { environment } from '../environments/environment';
+
 import { Bloglist } from './blogs/bloglist';
 
+const localBlogServerRoutes: ServerRoute[] = environment.production
+  ? []
+  : [
+      {
+        path: 'blog/meta-edit',
+        renderMode: RenderMode.Client
+      },
+      {
+        path: 'blog/meta-edit/:id',
+        renderMode: RenderMode.Client
+      }
+    ];
+
 export const serverRoutes: ServerRoute[] = [
-  {
-    path: 'blog/meta-edit',
-    renderMode: RenderMode.Client
-  },
-  {
-    path: 'blog/meta-edit/:id',
-    renderMode: RenderMode.Client
-  },
+  ...localBlogServerRoutes,
   {
     path: 'blog/:id',
     renderMode: RenderMode.Prerender,
