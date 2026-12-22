@@ -42,8 +42,13 @@
         "angular.json"
       ],
       "dependencies": [
-        "build.lib"
+        "build.lib",
+        "blogMetaServer"
       ]
+    },
+    "blogMetaServer": {
+      "command": "node scripts/blog-meta-server.ts",
+      "service": true
     },
     "jsonServer": {
       "command": "json-server --watch db.json --port 3003",

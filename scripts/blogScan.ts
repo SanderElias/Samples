@@ -18,6 +18,7 @@ interface Article {
   tags: string[];
   published?: boolean;
   dateAdded: string;
+  datePublished?: string;
 }
 
 const articles: Article[] = [];

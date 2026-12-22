@@ -45,9 +45,10 @@
         <a class="meta-author" routerLink="/blog/about">Sander Elias</a>
         @if ($formattedDate(); as publishedDate) {
           <span aria-hidden="true">·</span>
-          <time [attr.datetime]="$article()?.dateAdded">{{
-            publishedDate
-          }}</time>
+          <time
+            [attr.datetime]="$article()?.datePublished ?? $article()?.dateAdded"
+            >{{ publishedDate }}</time
+          >
         }
         @if ($readingTimeMinutes(); as minutes) {
           <span aria-hidden="true">·</span>

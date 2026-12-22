@@ -76,7 +76,7 @@ export class BlogsComponent {
   $formattedDate = computed(() => {
     const article = this.$article();
     return this.$isRealArticle() && article
-      ? formatArticleDate(article.dateAdded)
+      ? formatArticleDate(article.datePublished ?? article.dateAdded)
       : undefined;
   });
 
@@ -88,7 +88,7 @@ export class BlogsComponent {
     const published = this.blogList
       .getBlogs()
       .filter(article => article.published)
-      .sort((a, b) => b.dateAdded.localeCompare(a.dateAdded));
+      .sort((a, b) => articleSortDate(b).localeCompare(articleSortDate(a)));
     const index = published.findIndex(article => article.id === current.id);
     if (index === -1) {
       return {};
@@ -201,4 +201,8 @@ function estimateReadingMinutes(markdown: string): number {
     .replace(/[#>*_`~[\]()]/g, ' ');
   const words = plainText.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / wordsPerMinute));
+}
+
+function articleSortDate(article: Article): string {
+  return article.datePublished ?? article.dateAdded;
 }

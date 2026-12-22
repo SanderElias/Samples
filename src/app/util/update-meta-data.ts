@@ -108,7 +108,15 @@ function applyOpenGraphTags(meta: Meta, card: SocialCardData): void {
   const { article, pageTitle, description, imageUrl, pageUrl } = card;
   if (article) {
     setMetaByProperty(meta, 'og:type', 'article');
-    setMetaByProperty(meta, 'article:published_time', article.dateAdded);
+    if (article.published) {
+      setMetaByProperty(
+        meta,
+        'article:published_time',
+        article.datePublished ?? article.dateAdded
+      );
+    } else {
+      meta.removeTag('property="article:published_time"');
+    }
     setMetaByProperty(meta, 'article:author', 'Sander Elias');
     setMetaByProperty(meta, 'article:section', 'Blog-post');
     const tags = (article.tags || []).filter(Boolean).join(', ');

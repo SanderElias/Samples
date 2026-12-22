@@ -104,13 +104,13 @@
             "buildTarget": "samples:build",
             "hmr": false,
             "port": 4204,
+            "proxyConfig": "proxy.conf.json",
             "allowedHosts": ["localhost", "0.0.0.0", "samples.eliasweb.nl"]
           },
           "configurations": {
             "production": {
               "buildTarget": "samples:build:production"
-            }
-            ,
+            },
             "development": {
               "buildTarget": "samples:build:development"
             }

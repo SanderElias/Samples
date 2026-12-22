@@ -1,6 +1,18 @@
 import type { Routes } from '@angular/router';
 
+import { environment } from '../environments/environment';
+
+const localBlogRoutes: Routes = environment.production
+  ? []
+  : [
+      {
+        path: 'blog/meta-edit',
+        loadComponent: () => import('./blogs/blog-meta-editor/blog-meta-editor')
+      }
+    ];
+
 export const routes: Routes = [
+  ...localBlogRoutes,
   {
     path: 'blog',
     loadComponent: () =>

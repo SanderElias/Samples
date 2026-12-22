@@ -1,0 +1,100 @@
+<header>
+  <p class="eyebrow">Local tools</p>
+  <h1>Blog metadata</h1>
+  <p>Changes are written directly to <code>articles/articleList.json</code>.</p>
+</header>
+
+@if (articles.error(); as error) {
+<p class="message error" role="alert">{{ error }}</p>
+} @else if (articles.isLoading()) {
+<p class="message" role="status">Loading articles…</p>
+} @else if ($selectedArticle(); as article) {
+<label class="article-picker">
+  <span>Article</span>
+  <select
+    [value]="$selectedId()"
+    (change)="selectArticle($any($event.target).value)"
+  >
+    @for (candidate of $articles(); track candidate.id) {
+    <option [value]="candidate.id">
+      {{ candidate.title }}{{ candidate.published ? '' : ' (draft)' }}
+    </option>
+    }
+  </select>
+</label>
+
+<form (submit)="save($event)">
+  <div class="article-status">
+    <span class="status" [class.draft]="!article.published">
+      {{ article.published ? 'Published' : 'Draft' }}
+    </span>
+    <dl>
+      <div>
+        <dt>Slug</dt>
+        <dd>{{ article.name }}</dd>
+      </div>
+      <div>
+        <dt>Added</dt>
+        <dd>
+          <time [attr.datetime]="article.dateAdded">
+            {{ article.dateAdded | date: 'mediumDate' : 'UTC' }}
+          </time>
+        </dd>
+      </div>
+      <div>
+        <dt>Published</dt>
+        <dd>
+          @if (article.datePublished; as datePublished) {
+          <time [attr.datetime]="datePublished">
+            {{ datePublished | date: 'mediumDate' : 'UTC' }}
+          </time>
+          } @else { Not yet }
+        </dd>
+      </div>
+    </dl>
+  </div>
+
+  <label>
+    <span>Title</span>
+    <input [formField]="articleForm.title" type="text" />
+  </label>
+  @if (articleForm.title().touched() && articleForm.title().invalid()) {
+  <p class="field-error">{{ articleForm.title().errors()[0]?.message }}</p>
+  }
+
+  <label>
+    <span>Description</span>
+    <textarea [formField]="articleForm.description" rows="4"></textarea>
+  </label>
+
+  <label>
+    <span>Tags</span>
+    <input
+      [formField]="articleForm.tags"
+      type="text"
+      aria-describedby="tags-help"
+    />
+  </label>
+  <p id="tags-help" class="help">Separate tags with commas.</p>
+
+  <div class="actions">
+    <button type="submit" [disabled]="$saving() || articleForm().invalid()">
+      {{ $saving() ? 'Saving…' : 'Save metadata' }}
+    </button>
+    @if (!article.published) {
+    <button
+      class="publish"
+      type="button"
+      (click)="publish()"
+      [disabled]="$saving() || articleForm().invalid()"
+    >
+      Publish
+    </button>
+    }
+  </div>
+</form>
+} @if ($status(); as status) {
+<p class="message success" role="status">{{ status }}</p>
+} @if ($error(); as error) {
+<p class="message error" role="alert">{{ error }}</p>
+}
