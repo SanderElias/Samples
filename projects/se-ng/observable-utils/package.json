@@ -1,4 +1,7 @@
 {
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
   "name": "@se-ng/observable-utils",
   "version": "20.0.2",
   "license": "MIT",
@@ -8,9 +11,6 @@
     "url": "https://github.com/SanderElias/Samples/tree/master/projects/se-ng/observable-utils"
   },
   "publisher": "Sander Elias",
-  "dependencies": {
-    "tslib": "2.8.1"
-  },
   "type": "module",
   "peerDependencies": {
     "rxjs": ">=7"

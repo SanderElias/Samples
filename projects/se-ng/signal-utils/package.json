@@ -1,5 +1,8 @@
 {
   "name": "@se-ng/signal-utils",
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
   "version": "21.0.2",
   "private": false,
   "author": "Sander Elias",
@@ -12,9 +15,6 @@
   "peerDependencies": {
     "@angular/core": ">=21",
     "rxjs": ">=7"
-  },
-  "dependencies": {
-    "tslib": "2.8.1"
   },
   "sideEffects": false,
   "type": "module"

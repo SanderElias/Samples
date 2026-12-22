@@ -109,8 +109,7 @@
           "configurations": {
             "production": {
               "buildTarget": "samples:build:production"
-            }
-            ,
+            },
             "development": {
               "buildTarget": "samples:build:development"
             }
@@ -169,20 +168,21 @@
     },
     "@se-ng/observable-hooks": {
       "root": "projects/se-ng/observable-hooks",
-      "sourceRoot": "projects/se-ng/observable-hooks/src",
+      "sourceRoot": "projects/se-ng/observable-hooks",
       "projectType": "library",
       "prefix": "lib",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "options": {
             "tsConfig": "projects/se-ng/observable-hooks/tsconfig.lib.json",
-            "project": "projects/se-ng/observable-hooks/ng-package.json"
+            "outputPath": "dist/se-ng/observable-hooks"
           },
           "configurations": {
             "production": {
               "tsConfig": "projects/se-ng/observable-hooks/tsconfig.lib.prod.json"
-            }
+            },
+            "development": {}
           }
         },
         "test": {
@@ -197,20 +197,21 @@
     },
     "@se-ng/swapi": {
       "root": "projects/se-ng/swapi",
-      "sourceRoot": "projects/se-ng/swapi/src",
+      "sourceRoot": "projects/se-ng/swapi",
       "projectType": "library",
       "prefix": "lib",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "options": {
             "tsConfig": "projects/se-ng/swapi/tsconfig.lib.json",
-            "project": "projects/se-ng/swapi/ng-package.json"
+            "outputPath": "dist/se-ng/swapi"
           },
           "configurations": {
             "production": {
               "tsConfig": "projects/se-ng/swapi/tsconfig.lib.prod.json"
-            }
+            },
+            "development": {}
           }
         },
         "test": {
@@ -225,20 +226,21 @@
     },
     "@se-ng/observable-utils": {
       "root": "projects/se-ng/observable-utils",
-      "sourceRoot": "projects/se-ng/observable-utils/src",
+      "sourceRoot": "projects/se-ng/observable-utils",
       "projectType": "library",
       "prefix": "lib",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "options": {
             "tsConfig": "projects/se-ng/observable-utils/tsconfig.lib.json",
-            "project": "projects/se-ng/observable-utils/ng-package.json"
+            "outputPath": "dist/se-ng/observable-utils"
           },
           "configurations": {
             "production": {
               "tsConfig": "projects/se-ng/observable-utils/tsconfig.lib.prod.json"
-            }
+            },
+            "development": {}
           }
         },
         "test": {
@@ -254,19 +256,20 @@
     "@se-ng/let": {
       "projectType": "library",
       "root": "projects/se-ng/let",
-      "sourceRoot": "projects/se-ng/let/src",
+      "sourceRoot": "projects/se-ng/let",
       "prefix": "lib",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "options": {
             "tsConfig": "projects/se-ng/let/tsconfig.lib.json",
-            "project": "projects/se-ng/let/ng-package.json"
+            "outputPath": "dist/se-ng/let"
           },
           "configurations": {
             "production": {
               "tsConfig": "projects/se-ng/let/tsconfig.lib.prod.json"
-            }
+            },
+            "development": {}
           }
         },
         "test": {
@@ -662,21 +665,21 @@
     "@se-ng/signalUtils": {
       "projectType": "library",
       "root": "projects/se-ng/signal-utils",
-      "sourceRoot": "projects/se-ng/signal-utils/src",
+      "sourceRoot": "projects/se-ng/signal-utils",
       "prefix": "",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "options": {
-            "project": "projects/se-ng/signal-utils/ng-package.json"
+            "tsConfig": "projects/se-ng/signal-utils/tsconfig.lib.json",
+            "outputPath": "dist/se-ng/signal-utils",
+            "assets": ["projects/se-ng/signal-utils/API.json"]
           },
           "configurations": {
             "production": {
               "tsConfig": "projects/se-ng/signal-utils/tsconfig.lib.prod.json"
             },
-            "development": {
-              "tsConfig": "projects/se-ng/signal-utils/tsconfig.lib.json"
-            }
+            "development": {}
           },
           "defaultConfiguration": "production"
         },
@@ -855,20 +858,21 @@
     "simpleInjector": {
       "projectType": "library",
       "root": "projects/simple-injector",
-      "sourceRoot": "projects/simple-injector/src",
+      "sourceRoot": "projects/simple-injector",
       "prefix": "lib",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "options": {
-            "project": "projects/simple-injector/ng-package.json"
+            "tsConfig": "projects/simple-injector/tsconfig.lib.json",
+            "outputPath": "dist/simple-injector"
           },
           "configurations": {
             "production": {
               "tsConfig": "projects/simple-injector/tsconfig.lib.prod.json"
             },
             "development": {
-              "tsConfig": "projects/simple-injector/tsconfig.lib.json"
+              "compilationMode": "full"
             }
           },
           "defaultConfiguration": "production"
@@ -896,20 +900,24 @@
     "@se-ng/headless-ui": {
       "projectType": "library",
       "root": "projects/se-ng/headless-ui",
-      "sourceRoot": "projects/se-ng/headless-ui/src",
+      "sourceRoot": "projects/se-ng/headless-ui",
       "prefix": "lib",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "configurations": {
             "production": {
               "tsConfig": "projects/se-ng/headless-ui/tsconfig.lib.prod.json"
             },
             "development": {
-              "tsConfig": "projects/se-ng/headless-ui/tsconfig.lib.json"
+              "compilationMode": "full"
             }
           },
-          "defaultConfiguration": "production"
+          "defaultConfiguration": "production",
+          "options": {
+            "tsConfig": "projects/se-ng/headless-ui/tsconfig.lib.json",
+            "outputPath": "dist/se-ng/headless-ui"
+          }
         },
         "test": {
           "builder": "@angular/build:unit-test",
