@@ -27,7 +27,7 @@ async function main() {
   let updatedCspFiles = 0;
   let updatedPreloadFiles = 0;
 
-  for await (const filePath of glob('**/index.html', {
+  for await (const filePath of glob(['**/index.html', '**/index.csr.html'], {
     cwd: browserDistDir
   })) {
     const absolutePath = resolve(browserDistDir, filePath);
