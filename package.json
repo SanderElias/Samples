@@ -26,9 +26,10 @@
     "start.slido": "wireit",
     "start.lazy": "wireit",
     "test": "ng test",
+    "test:scripts": "node --test scripts/blog-meta.test.ts scripts/scan.test.ts",
     "ntest": "wireit",
     "serve:ssr:slido": "wireit",
-    "snapshots": "node scripts/scan.ts",
+    "snapshots": "wireit",
     "snapshots:check": "node scripts/scan.ts --check",
     "verify.prerender": "node scripts/check-prerender-output.mjs",
     "publish.libs": "node scripts/bump-and-publish.mjs"
@@ -42,8 +43,13 @@
         "angular.json"
       ],
       "dependencies": [
-        "build.lib"
+        "build.lib",
+        "blogMetaServer"
       ]
+    },
+    "blogMetaServer": {
+      "command": "node scripts/blog-meta-server.ts",
+      "service": true
     },
     "jsonServer": {
       "command": "json-server --watch db.json --port 3003",
@@ -87,6 +93,12 @@
       ],
       "dependencies": [
         "build.lib"
+      ]
+    },
+    "snapshots": {
+      "command": "node scripts/scan.ts",
+      "dependencies": [
+        "build.samples"
       ]
     },
     "build.deploy": {

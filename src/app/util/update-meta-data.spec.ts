@@ -38,7 +38,8 @@ describe('updateRouteInfo', () => {
       description: 'A quick hello and where to find me.',
       tags: ['meta'],
       published: true,
-      dateAdded: '2025-12-19T05:57:13.532Z'
+      dateAdded: '2025-12-19T05:57:13.532Z',
+      datePublished: '2025-12-20T05:57:13.532Z'
     };
 
     updateRouteInfo(meta, title, doc)(routeInfo, article);
@@ -58,6 +59,9 @@ describe('updateRouteInfo', () => {
     expect(
       doc.querySelector('link[rel="canonical"]')?.getAttribute('href')
     ).toBe('https://samples.selias.dev/blog/about');
+    expect(meta.getTag('property="article:published_time"')?.content).toBe(
+      '2025-12-20T05:57:13.532Z'
+    );
     expect(meta.getTag('name="robots"')).toBeNull();
   });
 
@@ -83,6 +87,7 @@ describe('updateRouteInfo', () => {
     updateRouteInfo(meta, title, doc)(routeInfo, draft);
 
     expect(meta.getTag('name="robots"')?.content).toBe('noindex, nofollow');
+    expect(meta.getTag('property="article:published_time"')).toBeNull();
     expect(
       doc.querySelector('link[rel="canonical"]')?.getAttribute('href')
     ).toBe('https://samples.selias.dev/blog/eplS4feKm5whjZmY');

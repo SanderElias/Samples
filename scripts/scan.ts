@@ -243,9 +243,12 @@ async function fileExists(filePath: string): Promise<boolean> {
   }
 }
 
-function parseCliOptions(argv: string[]) {
+export function parseCliOptions(argv: string[]) {
+  // pnpm forwards a leading '--' literally into scripts, which would cause
+  // parseArgs to stop parsing flags that follow it.
+  const normalizedArgv = argv[0] === '--' ? argv.slice(1) : argv;
   const { values } = parseArgs({
-    args: argv,
+    args: normalizedArgv,
     options: {
       auto: { type: 'boolean', default: false },
       check: { type: 'boolean', default: false },
@@ -270,6 +273,11 @@ function parseCliOptions(argv: string[]) {
 
 async function runCli(): Promise<void> {
   const cli = parseCliOptions(process.argv.slice(2));
+  if (cli.baseUrl && !cli.check && !cli.syncOnly) {
+    console.warn(
+      `Warning: capturing from --url (${cli.baseUrl}). Dev servers (e.g. ng serve) run in dev mode and will leak unpublished draft articles into blog snapshots. Omit --url to capture from the production build instead.`
+    );
+  }
   const rootDir = process.cwd();
   const srcDir = join(rootDir, 'src');
   const distDir = join(rootDir, 'dist/samples/browser');

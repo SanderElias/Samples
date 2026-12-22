@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
+import { compareArticlesByDate } from '../article-date';
 import { Bloglist } from '../bloglist';
 
 @Component({
@@ -47,7 +48,7 @@ export class BlogListComponent {
     return this.#blogList
       .getBlogs()
       .filter(article => article.published || showDrafts)
-      .sort((a, b) => b.dateAdded.localeCompare(a.dateAdded));
+      .sort(compareArticlesByDate);
   });
 
   // Prerendered routes run under `@defer (hydrate never)` and reset the

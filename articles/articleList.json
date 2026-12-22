@@ -15,7 +15,8 @@
     "name": "about",
     "title": "What's this all 'bout?",
     "published": true,
-    "dateAdded": "2025-12-19T05:57:13.532Z"
+    "dateAdded": "2025-12-19T05:57:13.532Z",
+    "datePublished": "2025-12-19T09:22:38.000Z"
   },
   {
     "id": "wDje3njxg2cnjZmT",
@@ -24,7 +25,8 @@
     "name": "code-guidish",
     "title": "Code/Style guidelines",
     "published": true,
-    "dateAdded": "2025-12-19T05:57:13.532Z"
+    "dateAdded": "2025-12-19T05:57:13.532Z",
+    "datePublished": "2025-12-19T09:22:38.000Z"
   },
   {
     "id": "wVjz34jxggcejlmR",
@@ -33,7 +35,8 @@
     "name": "dry-kiss",
     "title": "Dry kiss Yagni ASAP.",
     "published": true,
-    "dateAdded": "2025-12-19T05:57:13.532Z"
+    "dateAdded": "2025-12-19T05:57:13.532Z",
+    "datePublished": "2025-12-19T09:22:38.000Z"
   },
   {
     "id": "wEjI3tjog1cdjjmE",
@@ -51,7 +54,8 @@
     "name": "the-year-2038",
     "title": "The year 2038 problem",
     "published": true,
-    "dateAdded": "2025-12-19T05:57:13.533Z"
+    "dateAdded": "2025-12-19T05:57:13.533Z",
+    "datePublished": "2025-12-19T09:22:38.000Z"
   },
   {
     "id": "xYj937jtgycHjWm1",
@@ -69,7 +73,8 @@
     "name": "what-is-data",
     "title": "What is data",
     "published": true,
-    "dateAdded": "2025-12-19T05:57:13.533Z"
+    "dateAdded": "2025-12-19T05:57:13.533Z",
+    "datePublished": "2025-12-19T09:22:38.000Z"
   },
   {
     "id": "xCgWt94YrscijEmA",
@@ -78,7 +83,8 @@
     "name": "angular-signals-www",
     "title": "Angular Signals WWW",
     "published": true,
-    "dateAdded": "2025-12-19T10:54:03.057Z"
+    "dateAdded": "2025-12-19T10:54:03.057Z",
+    "datePublished": "2025-12-19T13:02:57.000Z"
   },
   {
     "id": "rtvui0r9ycgGjLmz",
@@ -87,7 +93,8 @@
     "name": "use-the-platform",
     "title": "use the platform",
     "published": true,
-    "dateAdded": "2025-12-22T09:38:44.439Z"
+    "dateAdded": "2025-12-22T09:38:44.439Z",
+    "datePublished": "2025-12-30T10:16:01.000Z"
   },
   {
     "id": "bofLwbpvxlqejmml",
@@ -96,7 +103,8 @@
     "name": "component-styling",
     "title": "Component Styling",
     "published": true,
-    "dateAdded": "2025-12-29T09:07:10.824Z"
+    "dateAdded": "2025-12-29T09:07:10.824Z",
+    "datePublished": "2025-12-30T10:16:01.000Z"
   },
   {
     "id": "9Mgg7tw79EsOjvm8",
@@ -105,7 +113,8 @@
     "name": "css-specificity",
     "title": "CSS specificity",
     "published": true,
-    "dateAdded": "2025-12-30T07:35:46.617Z"
+    "dateAdded": "2025-12-30T07:35:46.617Z",
+    "datePublished": "2025-12-30T13:12:39.000Z"
   },
   {
     "id": "eplS4feKm5whjZmY",
@@ -132,7 +141,8 @@
     "name": "performance",
     "title": "Loading... please wait.",
     "published": true,
-    "dateAdded": "2026-02-17T06:40:21.282Z"
+    "dateAdded": "2026-02-17T06:40:21.282Z",
+    "datePublished": "2026-12-20T14:44:53.000Z"
   },
   {
     "id": "gs6RhX9W76tAlFmM",
@@ -141,7 +151,8 @@
     "name": "why-angular",
     "title": "Why Angular?",
     "published": true,
-    "dateAdded": "2026-02-19T08:29:17.752Z"
+    "dateAdded": "2026-02-19T08:29:17.752Z",
+    "datePublished": "2026-03-12T15:50:07.000Z"
   },
   {
     "id": "wbc1c3mJqnuDlymf",
@@ -159,7 +170,8 @@
     "name": "state-of-state",
     "title": "Stating the state of state",
     "published": true,
-    "dateAdded": "2026-03-25T05:22:49.795Z"
+    "dateAdded": "2026-03-25T05:22:49.795Z",
+    "datePublished": "2026-03-26T12:46:01.000Z"
   },
   {
     "id": "wYu47hfhb3oXn3mU",
@@ -186,7 +198,8 @@
     "name": "code-guidish-why",
     "title": "Code/Style guidelines: the Why-Files",
     "published": true,
-    "dateAdded": "2026-12-20T11:46:00.000Z"
+    "dateAdded": "2026-12-20T11:46:00.000Z",
+    "datePublished": "2026-12-20T14:37:07.000Z"
   },
   {
     "id": "08rN1GwZy1vkxhmC",
@@ -195,6 +208,7 @@
     "name": "dumb-and-dumber",
     "title": "Dumb and dumber",
     "published": true,
-    "dateAdded": "2026-12-20T14:55:00.000Z"
+    "dateAdded": "2026-12-20T14:55:00.000Z",
+    "datePublished": "2026-12-20T15:58:12.000Z"
   }
 ]
