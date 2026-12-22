@@ -27,10 +27,11 @@ se-blogs {
     --task-checkmark: var(--gray-12);
   }
 
+  --blog-top-offset: var(--size-6);
   display: grid;
   min-block-size: 100dvb;
   inline-size: 100%;
-  padding: var(--size-6) var(--size-5) var(--size-8);
+  padding: var(--blog-top-offset) var(--size-5) var(--size-8);
   font-family:
     system-ui,
     -apple-system,
@@ -154,10 +155,11 @@ se-blogs {
     align-content: start;
     align-self: start;
     position: sticky;
-    top: var(--size-5);
-    max-block-size: calc(100dvb - var(--size-7));
+    top: var(--blog-top-offset);
+    max-block-size: calc(100dvb - 2 * var(--blog-top-offset));
     overflow-y: auto;
     scrollbar-width: thin;
+    scrollbar-gutter: stable;
     scrollbar-color: transparent transparent;
 
     &:hover {
