@@ -55,12 +55,12 @@ import type { Article } from '../article.interface';
               target="_blank"
               rel="noopener noreferrer"
               >Mastodon</a
-            >, or view my
+            >, or
             <a
-              href="https://sanderelias.nl/"
+              href="https://github.com/sanderelias"
               target="_blank"
               rel="noopener noreferrer"
-              >CV</a
+              >GitHub</a
             >.
           </p>
         </div>

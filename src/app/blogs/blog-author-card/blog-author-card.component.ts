@@ -34,12 +34,6 @@ const authorLinks: AuthorLink[] = [
     external: true
   },
   {
-    label: 'CV & Website (sanderelias.nl)',
-    href: 'https://sanderelias.nl/',
-    icon: '#icon-globe',
-    external: true
-  },
-  {
     label: 'Angular Samples',
     href: '/routeList',
     icon: '#icon-samples',
@@ -49,7 +43,7 @@ const authorLinks: AuthorLink[] = [
 
 /**
  * Compact author profile card shown at the top of the blog sidebar.
- * Displays portrait, role, short bio, and social/CV/samples links.
+ * Displays portrait, role, short bio, and social/samples links.
  */
 @Component({
   selector: 'se-blog-author-card',
@@ -79,8 +73,9 @@ const authorLinks: AuthorLink[] = [
       </div>
 
       <p class="bio">
-        30+ years building faster, simpler software. Helping teams modernize
-        legacy stacks, level up, and get the most out of the web platform.
+        Building faster, simpler software since the late &rsquo;70s. Helping
+        teams modernize legacy stacks, level up, and get the most out of the web
+        platform.
       </p>
 
       <div class="social-links" aria-label="Links">
