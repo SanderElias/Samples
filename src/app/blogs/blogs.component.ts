@@ -4,14 +4,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   input,
   linkedSignal,
   resource,
-  signal,
   ViewEncapsulation
 } from '@angular/core';
+import type { SafeHtml } from '@angular/platform-browser';
 import { DomSanitizer, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -28,6 +29,12 @@ const wordsPerMinute = 220;
 interface AdjacentArticles {
   previous?: Article;
   next?: Article;
+}
+
+interface ParsedArticle {
+  html: SafeHtml | string;
+  readingTimeMinutes?: number;
+  markdownHeading?: string;
 }
 
 @Component({
@@ -85,7 +92,7 @@ interface AdjacentArticles {
                 publishedDate
               }}</time>
             }
-            @if (readingTimeMinutes(); as minutes) {
+            @if ($readingTimeMinutes(); as minutes) {
               <span aria-hidden="true">·</span>
               <span>{{ minutes }} min read</span>
             }
@@ -94,7 +101,7 @@ interface AdjacentArticles {
       </header>
 
       <main tabindex="0" aria-label="Blog article content">
-        <article class="rich-text" [innerHTML]="articleHtml.value()"></article>
+        <article class="rich-text" [innerHTML]="$articleHtml()"></article>
         <se-blog-author-footer
           [previousArticle]="$adjacentArticles().previous"
           [nextArticle]="$adjacentArticles().next"
@@ -121,8 +128,6 @@ export class BlogsComponent {
   #el = inject<ElementRef<HTMLElement>>(ElementRef);
   blogList = inject(Bloglist);
   id = input<string>();
-
-  readingTimeMinutes = signal<number | undefined>(undefined);
 
   // During hydration of a prerendered page the initial article DOM is already
   // populated, so skip redundant parsing only for that initial route while
@@ -190,33 +195,51 @@ export class BlogsComponent {
       : '/assets/articles/404.md';
   });
 
-  articleHtml = resource({
+  articleContent = resource<ParsedArticle | undefined, string | undefined>({
     params: () => this.$articleUrl(),
-    loader: async ({ params }) => {
+    loader: async ({ params, abortSignal }) => {
       const content = await firstValueFrom(
         this.#http.get(params, { responseType: 'text' })
       );
-      if (!content) {
-        this.readingTimeMinutes.set(undefined);
-        return 'blog not found';
+      if (abortSignal.aborted) {
+        return undefined;
       }
-      this.readingTimeMinutes.set(
-        this.$isRealArticle() ? estimateReadingMinutes(content) : undefined
-      );
+      if (!content) {
+        return { html: 'blog not found' };
+      }
       const { parser } = await import('./parser');
       const html = await parser(content);
-      const pageTitle = this.$heading() || extractMarkdownHeading(content);
-      if (pageTitle) {
-        this.#title.setTitle(pageTitle);
+      if (abortSignal.aborted) {
+        return undefined;
       }
-      return this.#san.bypassSecurityTrustHtml(html);
+      return {
+        html: this.#san.bypassSecurityTrustHtml(html),
+        readingTimeMinutes: estimateReadingMinutes(content),
+        markdownHeading: extractMarkdownHeading(content)
+      };
     }
   });
 
+  $articleHtml = computed(() => this.articleContent.value()?.html);
+
+  $readingTimeMinutes = computed(() =>
+    this.$isRealArticle()
+      ? this.articleContent.value()?.readingTimeMinutes
+      : undefined
+  );
+
   constructor() {
+    effect(() => {
+      const pageTitle =
+        this.$heading() || this.articleContent.value()?.markdownHeading;
+      if (pageTitle) {
+        this.#title.setTitle(pageTitle);
+      }
+    });
+
     afterRenderEffect(() => {
       // Track CSR article updates while also checking prerendered DOM once.
-      this.articleHtml.value();
+      this.$articleHtml();
       if (this.#el.nativeElement.querySelector('mermaid-diagram')) {
         void import('./mermaid').then(module =>
           module.registerMermaidElement()
