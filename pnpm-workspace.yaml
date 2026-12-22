@@ -9,14 +9,12 @@ trustPolicyExclude:
   - '@angular-devkit/*'
   - '@angular/*'
   - '@schematics/angular@22.0.0'
-  - 'ng-packagr@22.0.0'
 minimumReleaseAgeExclude:
   - '@angular/*' # Exclude all packages under the @angular scope
   - '@schematics/angular' # Exclude the @schematics/angular package
   - '@angular-devkit/core'
   - '@angular-devkit/architect'
   - '@angular-devkit/schematics'
-  - ng-packagr@22.0.0
   - '@angular-eslint/builder@22.0.0'
   - '@angular-eslint/bundled-angular-compiler@22.0.0'
   - '@angular-eslint/eslint-plugin-template@22.0.0'
@@ -33,6 +31,6 @@ allowBuilds:
   lmdb: false
   msgpackr-extract: false
   sharp: false
-nodeVersion: 26.3.0
+nodeVersion: 26.15.1
 engineStrict: true
-resolutionmode: highest
+resolutionMode: highest
