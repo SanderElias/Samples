@@ -28,7 +28,7 @@
     "test": "ng test",
     "ntest": "wireit",
     "serve:ssr:slido": "wireit",
-    "snapshots": "node scripts/scan.ts",
+    "snapshots": "wireit",
     "snapshots:check": "node scripts/scan.ts --check",
     "verify.prerender": "node scripts/check-prerender-output.mjs",
     "publish.libs": "node scripts/bump-and-publish.mjs"
@@ -87,6 +87,12 @@
       ],
       "dependencies": [
         "build.lib"
+      ]
+    },
+    "snapshots": {
+      "command": "node scripts/scan.ts",
+      "dependencies": [
+        "build.samples"
       ]
     },
     "build.deploy": {

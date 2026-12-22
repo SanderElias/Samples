@@ -5,7 +5,11 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { traverseRoutes } from './routeTraverse.ts';
-import { collectCaptureTargets, mergeRouteCatalog } from './scan.ts';
+import {
+  collectCaptureTargets,
+  mergeRouteCatalog,
+  parseCliOptions
+} from './scan.ts';
 import { assertRouteDidNotFallback } from './snapshots.ts';
 
 describe('traverseRoutes (AST route discovery)', () => {
@@ -170,5 +174,22 @@ describe('assertRouteDidNotFallback', () => {
         '/testOb'
       )
     );
+  });
+});
+
+describe('parseCliOptions', () => {
+  it('parses flags even when pnpm forwards a leading -- separator', () => {
+    const parsed = parseCliOptions([
+      '--',
+      '--force',
+      '--only',
+      '/blog',
+      '--url',
+      'http://localhost:4204'
+    ]);
+
+    assert.equal(parsed.force, true);
+    assert.equal(parsed.onlyPrefix, '/blog');
+    assert.equal(parsed.baseUrl, 'http://localhost:4204');
   });
 });
