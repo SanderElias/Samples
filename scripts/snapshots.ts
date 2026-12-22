@@ -1,9 +1,49 @@
+import type { Browser, BrowserContext, Page } from '@playwright/test';
 import { chromium } from '@playwright/test';
 import { existsSync } from 'node:fs';
 import { copyFile, mkdir, readFile, stat } from 'node:fs/promises';
+import type { ServerResponse } from 'node:http';
 import { createServer } from 'node:http';
 import { extname, join, resolve } from 'node:path';
 import sharp from 'sharp';
+
+export interface CaptureTarget {
+  capturePath: string;
+  fileName: string;
+}
+
+export interface CaptureSuccess {
+  ok: true;
+  capturePath: string;
+  fileName: string;
+  largeImage: string;
+  detectedTitle?: string;
+}
+
+export interface CaptureFailure {
+  ok: false;
+  capturePath: string;
+  fileName: string;
+  error: string;
+}
+
+export interface CaptureOptions {
+  rootDir?: string;
+  outputDir?: string;
+  distDir?: string;
+  mirrorDir?: string;
+  baseUrl?: string;
+}
+
+interface OverlayAssets {
+  portrait: { data: Buffer; info: sharp.OutputInfo };
+  badge: Buffer;
+}
+
+interface StaticServerHandle {
+  url: string;
+  close: () => Promise<void>;
+}
 
 const viewportWidth = 1200;
 const viewportHeight = 628;
@@ -11,8 +51,9 @@ const maxAttempts = 2;
 const navigationTimeoutMs = 15_000;
 const networkIdleCapMs = 4_000;
 const paintSettleMs = 300;
+const fallbackRoutePath = '/routeList';
 
-const mimeTypes = {
+const mimeTypes: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
   '.ico': 'image/x-icon',
@@ -42,7 +83,7 @@ const bskyBadgeSvg = `<svg width="170" height="34">
  * Checks whether Playwright's Chromium binary is installed locally so callers
  * can fail cleanly or skip browser capture in environments without browsers.
  */
-export function hasPlaywrightChromium() {
+export function hasPlaywrightChromium(): boolean {
   try {
     return existsSync(chromium.executablePath());
   } catch {
@@ -54,16 +95,19 @@ export function hasPlaywrightChromium() {
  * Converts a route path (e.g. `/blog/about` or `/signalsNpipes`) into its
  * snapshot filename without extension.
  */
-export function snapshotFileSlug(routePath) {
+export function snapshotFileSlug(routePath: string): string {
   return routePath.replace(/^\/+/, '').replaceAll('/', '-');
 }
 
 /**
  * Captures 1200x628 composite social preview PNGs for the requested routes.
- * Launches headless Chromium lazily and spins up an ephemeral static server
- * against `distDir` whenever `baseUrl` is not supplied.
+ * Launches headless Chromium lazily and keeps both the browser and ephemeral
+ * static server under one cleanup block so launch errors never leak sockets.
  */
-export async function captureSnapshots(targets, options = {}) {
+export async function captureSnapshots(
+  targets: CaptureTarget[],
+  options: CaptureOptions = {}
+): Promise<{ captured: CaptureSuccess[]; failed: CaptureFailure[] }> {
   if (targets.length === 0) {
     return { captured: [], failed: [] };
   }
@@ -79,16 +123,19 @@ export async function captureSnapshots(targets, options = {}) {
   }
 
   const overlays = await loadOverlays(rootDir);
-  const ownedServer = options.baseUrl
-    ? undefined
-    : await startStaticServer(distDir);
-  const baseUrl = options.baseUrl ?? ownedServer.url;
-  const browser = await chromium.launch({ headless: true });
+  const captured: CaptureSuccess[] = [];
+  const failed: CaptureFailure[] = [];
 
-  const captured = [];
-  const failed = [];
+  let ownedServer: StaticServerHandle | undefined;
+  let browser: Browser | undefined;
 
   try {
+    ownedServer = options.baseUrl
+      ? undefined
+      : await startStaticServer(distDir);
+    const baseUrl = options.baseUrl ?? ownedServer!.url;
+    browser = await chromium.launch({ headless: true });
+
     const context = await browser.newContext({
       viewport: { width: viewportWidth, height: viewportHeight },
       colorScheme: 'dark'
@@ -113,16 +160,14 @@ export async function captureSnapshots(targets, options = {}) {
 
     await context.close();
   } finally {
-    await browser.close();
-    if (ownedServer) {
-      await ownedServer.close();
-    }
+    await browser?.close();
+    await ownedServer?.close();
   }
 
   return { captured, failed };
 }
 
-async function loadOverlays(rootDir) {
+async function loadOverlays(rootDir: string): Promise<OverlayAssets> {
   const portrait = await sharp(join(rootDir, 'assets/overlay.png'))
     .resize({ height: 400 })
     .toBuffer({ resolveWithObject: true });
@@ -134,7 +179,9 @@ async function loadOverlays(rootDir) {
   return { portrait, badge };
 }
 
-async function blockUnreachableEndpoints(context) {
+async function blockUnreachableEndpoints(
+  context: BrowserContext
+): Promise<void> {
   await context.route(
     url =>
       url.href.startsWith('https://track.eliasweb.nl/') ||
@@ -144,9 +191,20 @@ async function blockUnreachableEndpoints(context) {
   );
 }
 
-async function captureWithRetries(params) {
+interface CaptureRouteContext {
+  context: BrowserContext;
+  baseUrl: string;
+  target: CaptureTarget;
+  overlays: OverlayAssets;
+  outputDir: string;
+  mirrorDir?: string;
+}
+
+async function captureWithRetries(
+  params: CaptureRouteContext
+): Promise<CaptureSuccess | CaptureFailure> {
   const { target } = params;
-  let lastError;
+  let lastError: unknown;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
@@ -176,7 +234,7 @@ async function captureSingleRoute({
   overlays,
   outputDir,
   mirrorDir
-}) {
+}: CaptureRouteContext): Promise<Omit<CaptureSuccess, 'ok'>> {
   const page = await context.newPage();
   page.setDefaultTimeout(navigationTimeoutMs);
 
@@ -185,6 +243,7 @@ async function captureSingleRoute({
       waitUntil: 'domcontentloaded'
     });
     await waitForPageSettled(page);
+    assertRouteDidNotFallback(page.url(), target.capturePath);
 
     const detectedTitle = await readFirstHeading(page);
     const screenshot = await page.screenshot({ animations: 'disabled' });
@@ -221,7 +280,32 @@ async function captureSingleRoute({
   }
 }
 
-async function waitForPageSettled(page) {
+/**
+ * Rejects stale/removed routes that fall through Angular's `**` wildcard to
+ * `/routeList` so we never silently save a home-grid screenshot for a dead path.
+ */
+export function assertRouteDidNotFallback(
+  finalUrl: string,
+  requestedPath: string
+): void {
+  const actualPath = normalizePathname(new URL(finalUrl).pathname);
+  const expectedPath = normalizePathname(requestedPath);
+
+  if (expectedPath !== fallbackRoutePath && actualPath === fallbackRoutePath) {
+    throw new Error(
+      `Route ${requestedPath} unexpectedly redirected to ${fallbackRoutePath}`
+    );
+  }
+}
+
+function normalizePathname(pathname: string): string {
+  if (pathname.length > 1 && pathname.endsWith('/')) {
+    return pathname.slice(0, -1);
+  }
+  return pathname;
+}
+
+async function waitForPageSettled(page: Page): Promise<void> {
   await page
     .waitForLoadState('networkidle', { timeout: networkIdleCapMs })
     .catch(() => undefined);
@@ -247,7 +331,7 @@ async function waitForPageSettled(page) {
   await page.waitForTimeout(paintSettleMs);
 }
 
-async function readFirstHeading(page) {
+async function readFirstHeading(page: Page): Promise<string | undefined> {
   const heading = await page
     .locator('h1')
     .first()
@@ -260,7 +344,9 @@ async function readFirstHeading(page) {
  * Starts a minimal static HTTP server for `distDir` on an ephemeral localhost
  * port, serving `index.csr.html` (or `404.html`) as SPA fallback for CSR routes.
  */
-export async function startStaticServer(distDir) {
+export async function startStaticServer(
+  distDir: string
+): Promise<StaticServerHandle> {
   const root = resolve(distDir);
   const fallbackFile = existsSync(join(root, 'index.csr.html'))
     ? join(root, 'index.csr.html')
@@ -289,9 +375,9 @@ export async function startStaticServer(distDir) {
     }
   });
 
-  await new Promise((resolvePromise, rejectPromise) => {
+  await new Promise<void>((resolvePromise, rejectPromise) => {
     server.once('error', rejectPromise);
-    server.listen(0, '127.0.0.1', resolvePromise);
+    server.listen(0, '127.0.0.1', () => resolvePromise());
   });
 
   const address = server.address();
@@ -300,13 +386,17 @@ export async function startStaticServer(distDir) {
   return {
     url: `http://127.0.0.1:${port}`,
     close: () =>
-      new Promise(resolveClose => {
+      new Promise<void>(resolveClose => {
         server.close(() => resolveClose());
       })
   };
 }
 
-async function tryServeStaticFile(root, cleanPath, res) {
+async function tryServeStaticFile(
+  root: string,
+  cleanPath: string,
+  res: ServerResponse
+): Promise<boolean> {
   const candidate = resolve(root, `.${cleanPath}`);
   if (!candidate.startsWith(root)) {
     return false;

@@ -1,0 +1,134 @@
+:host {
+  display: block;
+}
+
+.author-card {
+  display: grid;
+  gap: var(--size-3);
+  padding: var(--size-4);
+  background: var(--blog-surface);
+  border: 1px solid var(--blog-border);
+  border-radius: var(--radius-3);
+}
+
+.author-header {
+  display: flex;
+  align-items: center;
+  gap: var(--size-3);
+}
+
+.avatar-link {
+  flex: 0 0 auto;
+  display: block;
+  border-radius: 50%;
+  text-decoration: none;
+}
+
+.avatar {
+  display: block;
+  inline-size: 68px;
+  block-size: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  background: radial-gradient(
+    circle at 50% 35%,
+    color-mix(in oklab, var(--blog-accent) 18%, var(--blog-surface-elevated)),
+    var(--blog-surface-elevated)
+  );
+  border: 2px solid
+    color-mix(in oklab, var(--blog-accent) 45%, var(--blog-border));
+}
+
+.identity {
+  display: grid;
+  gap: 0.35rem;
+  min-inline-size: 0;
+}
+
+.author-name {
+  color: var(--text-1);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.author-name:hover,
+.author-name:focus-visible {
+  color: var(--blog-accent);
+  text-decoration: underline;
+}
+
+.author-role {
+  margin: 0;
+  color: var(--blog-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.bio {
+  margin: 0;
+  color: var(--blog-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding-block-start: var(--size-2);
+  border-block-start: 1px solid var(--blog-border);
+}
+
+.social-link {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: var(--radius-2);
+  color: var(--blog-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  text-decoration: none;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.social-link:hover,
+.social-link:focus-visible {
+  color: var(--blog-accent);
+  background: var(--blog-accent-soft);
+  border-color: color-mix(in oklab, var(--blog-accent) 30%, transparent);
+  text-decoration: none;
+}
+
+.social-link svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+@media (width < 1100px) {
+  .author-card {
+    gap: var(--size-2);
+    padding: var(--size-3);
+  }
+
+  .author-header {
+    gap: var(--size-2);
+  }
+
+  .avatar {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  .author-role,
+  .bio {
+    display: none;
+  }
+}

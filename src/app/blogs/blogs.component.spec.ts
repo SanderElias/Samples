@@ -75,12 +75,21 @@ describe('BlogsComponent', () => {
 
     expect(component.$heading()).toBe("What's this all 'bout?");
     expect(component.$articleUrl()).toBe('/assets/articles/about.md');
+    expect(component.$formattedDate()).toBe('Dec 19, 2025');
+    expect(component.$adjacentArticles()).toEqual({
+      next: sampleArticles[1],
+      previous: undefined
+    });
 
     await harness.navigateByUrl('/blog/dumb-and-dumber', BlogsComponent);
     await harness.fixture.whenStable();
 
     expect(component.$heading()).toBe('Dumb and dumber');
     expect(component.$articleUrl()).toBe('/assets/articles/dumb-and-dumber.md');
+    expect(component.$adjacentArticles()).toEqual({
+      next: undefined,
+      previous: sampleArticles[0]
+    });
   });
 
   it('shows Article not found heading for unknown slugs once catalog loads', async () => {
@@ -93,5 +102,7 @@ describe('BlogsComponent', () => {
 
     expect(component.$heading()).toBe('Article not found.');
     expect(component.$articleUrl()).toBe('/assets/articles/404.md');
+    expect(component.$formattedDate()).toBeUndefined();
+    expect(component.$adjacentArticles()).toEqual({});
   });
 });

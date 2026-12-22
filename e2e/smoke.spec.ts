@@ -123,6 +123,16 @@ test.describe('Blog smoke tests', () => {
 
       const navLinks = page.locator('ul#blog-list li a');
       expect(await navLinks.count()).toBeGreaterThan(5);
+
+      const avatar = page.locator('se-blog-author-card img.avatar');
+      await expect(avatar).toBeVisible();
+      expect(
+        await avatar.evaluate((img: HTMLImageElement) => img.naturalWidth)
+      ).toBeGreaterThan(0);
+      await expect(
+        page.locator('se-blog-author-card .author-role')
+      ).toContainText('Software Architect');
+
       expect(await hasHorizontalOverflow(page)).toBe(false);
       expect(collector.errors).toEqual([]);
     } finally {
