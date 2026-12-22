@@ -11,34 +11,46 @@ import {
   getDocumentRkey,
   injectStandardSiteLinks,
   isPublishedBlogArticle,
-  markdownToPlainText,
-  PUBLICATION_AT_URI,
-  PUBLICATION_RKEY,
-  STANDARD_SITE_DID,
-  TID_PATTERN
+  publicationAtUri,
+  publicationRkey,
+  standardSiteDid,
+  tidPattern
 } from './standard-site.ts';
+import { markdownToPlainText } from './util/markdown-plain-text.ts';
 
 test('deterministic TIDs are spec-compliant, stable, and collision-free for identical timestamps', () => {
-  assert.match(PUBLICATION_RKEY, TID_PATTERN);
+  assert.match(publicationRkey, tidPattern);
   assert.equal(
-    PUBLICATION_AT_URI,
-    `at://${STANDARD_SITE_DID}/site.standard.publication/${PUBLICATION_RKEY}`
+    publicationAtUri,
+    `at://${standardSiteDid}/site.standard.publication/${publicationRkey}`
   );
 
-  const tidA = generateDeterministicTid('site.standard.document:id-a', '2025-12-19T09:22:38.000Z');
-  const tidB = generateDeterministicTid('site.standard.document:id-b', '2025-12-19T09:22:38.000Z');
-  const tidARepeat = generateDeterministicTid('site.standard.document:id-a', '2025-12-19T09:22:38.000Z');
+  const tidA = generateDeterministicTid(
+    'site.standard.document:id-a',
+    '2025-12-19T09:22:38.000Z'
+  );
+  const tidB = generateDeterministicTid(
+    'site.standard.document:id-b',
+    '2025-12-19T09:22:38.000Z'
+  );
+  const tidARepeat = generateDeterministicTid(
+    'site.standard.document:id-a',
+    '2025-12-19T09:22:38.000Z'
+  );
 
-  assert.match(tidA, TID_PATTERN);
-  assert.match(tidB, TID_PATTERN);
+  assert.match(tidA, tidPattern);
+  assert.match(tidB, tidPattern);
   assert.equal(tidA, tidARepeat);
   assert.notEqual(tidA, tidB);
 });
 
-test('src/.well-known/site.standard.publication matches PUBLICATION_AT_URI', async () => {
-  const filePath = resolve(process.cwd(), 'src/.well-known/site.standard.publication');
+test('src/.well-known/site.standard.publication matches publicationAtUri', async () => {
+  const filePath = resolve(
+    process.cwd(),
+    'src/.well-known/site.standard.publication'
+  );
   const content = (await readFile(filePath, 'utf8')).trim();
-  assert.equal(content, PUBLICATION_AT_URI);
+  assert.equal(content, publicationAtUri);
 });
 
 test('markdownToPlainText strips Markdown formatting while preserving readable article text', () => {
@@ -94,28 +106,40 @@ test('buildPublicationRecord and buildDocumentRecord satisfy Standard.site lexic
 
   const doc = buildDocumentRecord({ article, textContent: 'Plain body text' });
   assert.equal(doc.$type, 'site.standard.document');
-  assert.equal(doc.site, PUBLICATION_AT_URI);
+  assert.equal(doc.site, publicationAtUri);
   assert.equal(doc.path, '/blog/about');
   assert.deepEqual(doc.tags, ['angular', 'signals']);
   assert.equal(doc.textContent, 'Plain body text');
-  assert.match(getDocumentRkey(article), TID_PATTERN);
-  assert.match(getDocumentAtUri(article), /^at:\/\/did:plc:uq4oucupssclrfw4jxsxroab\/site\.standard\.document\/[234567abcdefghij][234567abcdefghijklmnopqrstuvwxyz]{12}$/);
+  assert.match(getDocumentRkey(article), tidPattern);
+  assert.match(
+    getDocumentAtUri(article),
+    /^at:\/\/did:plc:uq4oucupssclrfw4jxsxroab\/site\.standard\.document\/[234567abcdefghij][234567abcdefghijklmnopqrstuvwxyz]{12}$/
+  );
 });
 
 test('injectStandardSiteLinks inserts publication and document links idempotently before </head>', () => {
   const html = '<html><head><title>Test</title></head><body>Hi</body></html>';
-  const docUri = 'at://did:plc:uq4oucupssclrfw4jxsxroab/site.standard.document/3macf352s6kzk';
+  const docUri =
+    'at://did:plc:uq4oucupssclrfw4jxsxroab/site.standard.document/3macf352s6kzk';
 
   const once = injectStandardSiteLinks(html, {
-    publicationUri: PUBLICATION_AT_URI,
+    publicationUri: publicationAtUri,
     documentUri: docUri
   });
   const twice = injectStandardSiteLinks(once, {
-    publicationUri: PUBLICATION_AT_URI,
+    publicationUri: publicationAtUri,
     documentUri: docUri
   });
 
   assert.equal(once, twice);
-  assert.match(once, new RegExp(`<link rel="site\\.standard\\.publication" href="${PUBLICATION_AT_URI}">`));
-  assert.match(once, new RegExp(`<link rel="site\\.standard\\.document" href="${docUri}">`));
+  assert.match(
+    once,
+    new RegExp(
+      `<link rel="site\\.standard\\.publication" href="${publicationAtUri}">`
+    )
+  );
+  assert.match(
+    once,
+    new RegExp(`<link rel="site\\.standard\\.document" href="${docUri}">`)
+  );
 });
