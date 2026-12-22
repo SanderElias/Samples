@@ -6,6 +6,14 @@ import { Bloglist } from './blogs/bloglist';
 
 export const serverRoutes: ServerRoute[] = [
   {
+    path: 'blog/meta-edit',
+    renderMode: RenderMode.Client
+  },
+  {
+    path: 'blog/meta-edit/:id',
+    renderMode: RenderMode.Client
+  },
+  {
     path: 'blog/:id',
     renderMode: RenderMode.Prerender,
     getPrerenderParams: () => inject(Bloglist).idList()

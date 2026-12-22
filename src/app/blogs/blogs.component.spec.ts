@@ -17,7 +17,8 @@ const sampleArticles: Article[] = [
     description: 'About page',
     tags: [],
     published: true,
-    dateAdded: '2025-12-19T05:57:13.532Z'
+    dateAdded: '2025-12-19T05:57:13.532Z',
+    datePublished: '2025-12-20T05:57:13.532Z'
   },
   {
     id: '08rN1GwZy1vkxhmC' as Id,
@@ -75,7 +76,7 @@ describe('BlogsComponent', () => {
 
     expect(component.$heading()).toBe("What's this all 'bout?");
     expect(component.$articleUrl()).toBe('/assets/articles/about.md');
-    expect(component.$formattedDate()).toBe('Dec 19, 2025');
+    expect(component.$formattedDate()).toBe('Dec 20, 2025');
     expect(component.$adjacentArticles()).toEqual({
       next: sampleArticles[1],
       previous: undefined

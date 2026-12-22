@@ -109,10 +109,10 @@
           "configurations": {
             "production": {
               "buildTarget": "samples:build:production"
-            }
-            ,
+            },
             "development": {
-              "buildTarget": "samples:build:development"
+              "buildTarget": "samples:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"
