@@ -30,6 +30,9 @@ jobs:
         with:
           node-version: 26.x
 
+      - name: Enable Wireit GitHub Actions caching
+        uses: google/wireit@setup-github-actions-caching/v2
+
       - name: Run script tests
         run: pnpm run test:scripts
 
