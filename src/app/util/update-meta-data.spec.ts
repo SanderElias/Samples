@@ -55,11 +55,17 @@ describe('updateRouteInfo', () => {
     expect(meta.getTag('name="twitter:description"')).toBeNull();
     expect(meta.getTag('name="twitter:image"')).toBeNull();
     expect(meta.getTag('name="twitter:url"')).toBeNull();
+    expect(meta.getTag('property="og:site_name"')?.content).toBe(
+      'Sander Elias — Samples & Blog'
+    );
     expect(meta.getTag('property="og:title"')?.content).toBe(
       "What's this all 'bout?"
     );
     expect(meta.getTag('property="og:description"')?.content).toBe(
       'A quick hello and where to find me.'
+    );
+    expect(meta.getTag('property="og:image:alt"')?.content).toBe(
+      `Preview of "What's this all 'bout?" by Sander Elias`
     );
     expect(meta.getTag('property="og:image:width"')?.content).toBe('1200');
     expect(meta.getTag('property="og:image:height"')?.content).toBe('628');

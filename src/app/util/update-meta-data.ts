@@ -132,9 +132,11 @@ function applyOpenGraphTags(meta: Meta, card: SocialCardData): void {
     setMetaByProperty(meta, 'og:type', 'website');
   }
 
+  setMetaByProperty(meta, 'og:site_name', 'Sander Elias — Samples & Blog');
   setMetaByProperty(meta, 'og:title', pageTitle);
   setMetaByProperty(meta, 'og:description', description);
   setMetaByProperty(meta, 'og:image', imageUrl);
+  setMetaByProperty(meta, 'og:image:alt', `Preview of "${pageTitle}" by Sander Elias`);
   setMetaByProperty(meta, 'og:image:type', 'image/png');
   setMetaByProperty(meta, 'og:image:width', snapshotWidth);
   setMetaByProperty(meta, 'og:image:height', snapshotHeight);
