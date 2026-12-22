@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { request as httpRequest } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,7 +12,11 @@ import {
   parseBlogMetaUpdate,
   updateBlogMetadata
 } from './blog-meta.ts';
-import { createBlogMetaServer, isLoopbackAddress } from './blog-meta-server.ts';
+import {
+  createBlogMetaServer,
+  isLoopbackAddress,
+  isLoopbackHostHeader
+} from './blog-meta-server.ts';
 
 const temporaryDirectories: string[] = [];
 
@@ -31,12 +36,36 @@ async function createTempCatalog(articles: unknown[]): Promise<string> {
   return filePath;
 }
 
+function sendHttpRequest(
+  port: number,
+  path: string,
+  headers: Record<string, string>
+): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const req = httpRequest(
+      { host: '127.0.0.1', port, path, method: 'GET', headers },
+      res => {
+        res.resume();
+        res.on('end', () => resolve(res.statusCode ?? 0));
+      }
+    );
+    req.on('error', reject);
+    req.end();
+  });
+}
+
 describe('blog metadata updates', () => {
-  it('recognizes only loopback addresses as local', () => {
+  it('recognizes only loopback addresses and host headers as local', () => {
     assert.equal(isLoopbackAddress('127.0.0.1'), true);
     assert.equal(isLoopbackAddress('::1'), true);
     assert.equal(isLoopbackAddress('::ffff:127.0.0.1'), true);
     assert.equal(isLoopbackAddress('192.168.1.10'), false);
+
+    assert.equal(isLoopbackHostHeader('127.0.0.1:4210'), true);
+    assert.equal(isLoopbackHostHeader('localhost:4204'), true);
+    assert.equal(isLoopbackHostHeader('[::1]:4204'), true);
+    assert.equal(isLoopbackHostHeader('evil.example:4210'), false);
+    assert.equal(isLoopbackHostHeader('localhost.evil.example:4210'), false);
   });
 
   it('rejects read-only fields (including title), overlong values, and invalid tags', () => {
@@ -124,7 +153,7 @@ describe('blog metadata updates', () => {
     assert.equal(persisted[0].datePublished, publishedAt);
   });
 
-  it('rejects remote-forwarded requests on both GET and PATCH', async () => {
+  it('rejects remote-forwarded and DNS-rebound requests on both GET and PATCH', async () => {
     const filePath = await createTempCatalog([
       {
         id: 'draft-id',
@@ -148,6 +177,23 @@ describe('blog metadata updates', () => {
       });
       assert.equal(remoteGet.status, 403);
 
+      const reboundHostStatus = await sendHttpRequest(
+        port,
+        '/api/blog-meta/articles',
+        { host: `evil.example:${port}` }
+      );
+      assert.equal(reboundHostStatus, 403);
+
+      const reboundForwardedHost = await fetch(baseUrl, {
+        headers: { 'x-forwarded-host': 'evil.example:4204' }
+      });
+      assert.equal(reboundForwardedHost.status, 403);
+
+      const foreignOrigin = await fetch(baseUrl, {
+        headers: { origin: 'https://evil.example' }
+      });
+      assert.equal(foreignOrigin.status, 403);
+
       const remotePatch = await fetch(`${baseUrl}/draft-id`, {
         method: 'PATCH',
         headers: {
@@ -158,9 +204,15 @@ describe('blog metadata updates', () => {
       });
       assert.equal(remotePatch.status, 403);
 
-      const localGet = await fetch(baseUrl);
-      assert.equal(localGet.status, 200);
-      const articles = (await localGet.json()) as Array<{ id: string }>;
+      const proxiedLocalGet = await fetch(baseUrl, {
+        headers: {
+          'x-forwarded-for': '127.0.0.1',
+          'x-forwarded-host': 'localhost:4204',
+          origin: 'http://localhost:4204'
+        }
+      });
+      assert.equal(proxiedLocalGet.status, 200);
+      const articles = (await proxiedLocalGet.json()) as Array<{ id: string }>;
       assert.equal(articles[0].id, 'draft-id');
     } finally {
       await new Promise<void>(resolve => server.close(() => resolve()));

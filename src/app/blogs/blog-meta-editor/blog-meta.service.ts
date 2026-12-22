@@ -50,18 +50,18 @@ export class BlogMetaStore {
   });
 
   /**
-   * Finds an article by immutable `id` or slug `name`, falling back to the
-   * newest article when no route parameter is present.
+   * Finds an article by immutable `id` or slug `name`.
+   * Defaults to the newest article only when no route parameter is present;
+   * returns `undefined` for explicit unmatched IDs/slugs so Save/Publish can
+   * never mutate a different article than the one in the URL.
    */
   findArticle(idOrSlug: string | undefined): Article | undefined {
     const list = this.$articles();
     if (!idOrSlug) {
       return list[0];
     }
-    return (
-      list.find(
-        article => article.id === idOrSlug || article.name === idOrSlug
-      ) ?? list[0]
+    return list.find(
+      article => article.id === idOrSlug || article.name === idOrSlug
     );
   }
 

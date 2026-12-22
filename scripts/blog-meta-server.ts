@@ -17,6 +17,7 @@ const defaultArticlesPath = join(
   dirname(fileURLToPath(import.meta.url)),
   '../articles/articleList.json'
 );
+const loopbackHostnames = new Set(['127.0.0.1', 'localhost', '[::1]']);
 
 /**
  * Creates the loopback-only Express API for reading and updating
@@ -48,6 +49,22 @@ export function isLoopbackAddress(address: string): boolean {
     address === '::1' ||
     address === '::ffff:127.0.0.1'
   );
+}
+
+/**
+ * Validates that a `Host` or `X-Forwarded-Host` header names a loopback host
+ * (`localhost`, `127.0.0.1`, or `[::1]`) to block browser DNS-rebinding attacks.
+ */
+export function isLoopbackHostHeader(headerValue: string): boolean {
+  const trimmed = headerValue.trim();
+  if (!trimmed || /[\s/@\\]/.test(trimmed)) {
+    return false;
+  }
+  try {
+    return loopbackHostnames.has(new URL(`http://${trimmed}`).hostname);
+  } catch {
+    return false;
+  }
 }
 
 function requireLocalRequest(
@@ -139,16 +156,59 @@ function isJsonSyntaxError(error: unknown): boolean {
 }
 
 function isLocalRequest(request: Request): boolean {
-  const forwardedFor = request.headers['x-forwarded-for'];
-  if (!forwardedFor) {
-    return isLoopbackAddress(request.socket.remoteAddress ?? '');
+  if (!isLoopbackAddress(request.socket.remoteAddress ?? '')) {
+    return false;
   }
+  if (!hasOnlyLoopbackForwardedAddresses(request.headers['x-forwarded-for'])) {
+    return false;
+  }
+  if (!isLoopbackHostHeader(request.headers.host ?? '')) {
+    return false;
+  }
+  if (!hasOnlyLoopbackForwardedHosts(request.headers['x-forwarded-host'])) {
+    return false;
+  }
+  return isAllowedOrigin(request.headers.origin);
+}
 
-  const values = Array.isArray(forwardedFor) ? forwardedFor : [forwardedFor];
-  const addresses = values.flatMap(value =>
-    value.split(',').map(address => address.trim())
-  );
-  return addresses.length > 0 && addresses.every(isLoopbackAddress);
+function hasOnlyLoopbackForwardedAddresses(
+  header: string | string[] | undefined
+): boolean {
+  if (!header) {
+    return true;
+  }
+  const values = splitHeaderValues(header);
+  return values.length > 0 && values.every(isLoopbackAddress);
+}
+
+function hasOnlyLoopbackForwardedHosts(
+  header: string | string[] | undefined
+): boolean {
+  if (!header) {
+    return true;
+  }
+  const values = splitHeaderValues(header);
+  return values.length > 0 && values.every(isLoopbackHostHeader);
+}
+
+function isAllowedOrigin(origin: string | undefined): boolean {
+  if (!origin) {
+    return true;
+  }
+  try {
+    const parsed = new URL(origin);
+    return (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+      loopbackHostnames.has(parsed.hostname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+function splitHeaderValues(header: string | string[]): string[] {
+  const values = Array.isArray(header) ? header : [header];
+  return values.flatMap(value => value.split(',').map(part => part.trim()));
 }
 
 const isEntryPoint =

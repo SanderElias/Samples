@@ -46,8 +46,10 @@ export default class BlogMetaEditor {
 
   #selectedId = linkedSignal(() => this.id() ?? '');
 
+  readonly $requestedId = computed(() => this.#selectedId().trim());
+
   readonly $selectedArticle = computed(() =>
-    this.store.findArticle(this.#selectedId())
+    this.store.findArticle(this.$requestedId() || undefined)
   );
 
   readonly $selectedId = computed(() => this.$selectedArticle()?.id ?? '');

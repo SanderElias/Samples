@@ -88,6 +88,26 @@ describe('BlogMetaEditor', () => {
     expect(host.querySelector('input[type="text"][name="title"]')).toBeNull();
   });
 
+  it('shows a not-found error without rendering a form when an explicit route ID does not match', async () => {
+    const { harness, component } = await mountEditor(
+      '/blog/meta-edit/typo-slug'
+    );
+
+    expect(component.$selectedArticle()).toBeUndefined();
+    const host = harness.routeNativeElement as HTMLElement;
+    expect(host.querySelector('form')).toBeNull();
+    expect(host.querySelector('.message.error')?.textContent).toContain(
+      'typo-slug'
+    );
+
+    component.selectArticle('about');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(component.$selectedArticle()?.name).toBe('about');
+    expect(host.querySelector('form')).not.toBeNull();
+  });
+
   it('sends description, deduplicated tags, and publish flag without title on publish', async () => {
     const { harness, component } = await mountEditor(
       '/blog/meta-edit/draftId123456789'
