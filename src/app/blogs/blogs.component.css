@@ -1,5 +1,5 @@
 se-blogs {
-  --article-inline-size: 68ch;
+  --article-inline-size: 72ch;
   --blog-surface: color-mix(in oklab, white 84%, var(--surface-1));
   --blog-surface-elevated: color-mix(in oklab, white 94%, var(--surface-1));
   --blog-border: color-mix(in oklab, var(--gray-5) 45%, transparent);
@@ -27,11 +27,10 @@ se-blogs {
     --task-checkmark: var(--gray-12);
   }
 
-  --blog-top-offset: var(--size-6);
   display: grid;
   min-block-size: 100dvb;
   inline-size: 100%;
-  padding: var(--blog-top-offset) var(--size-5) var(--size-8);
+  padding: var(--size-6) var(--size-5) var(--size-8);
   font-family:
     system-ui,
     -apple-system,
@@ -42,13 +41,13 @@ se-blogs {
   line-height: 1.65;
   color: var(--text-1);
   grid-template-columns:
-    1fr minmax(0, var(--article-inline-size)) minmax(260px, 300px)
+    1fr minmax(0, var(--article-inline-size)) minmax(290px, 350px)
     1fr;
   grid-template-rows: auto 1fr;
   grid-template-areas:
     '. header sidebar .'
     '. article sidebar .';
-  column-gap: var(--size-6);
+  column-gap: clamp(2rem, 4vw, 4rem);
   row-gap: var(--size-2);
 
   #blog-menu-toggle,
@@ -154,17 +153,6 @@ se-blogs {
     gap: var(--size-4);
     align-content: start;
     align-self: start;
-    position: sticky;
-    top: var(--blog-top-offset);
-    max-block-size: calc(100dvb - 2 * var(--blog-top-offset));
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-gutter: stable;
-    scrollbar-color: transparent transparent;
-
-    &:hover {
-      scrollbar-color: var(--blog-border) transparent;
-    }
   }
 
   .article-nav {
@@ -188,7 +176,7 @@ se-blogs {
     text-transform: uppercase;
   }
 
-  @media (width < 1050px) {
+  @media (width < 1100px) {
     padding: var(--size-3) var(--size-4) var(--size-7);
     grid-template-columns: 44px minmax(0, 1fr);
     grid-template-rows: auto 1fr;
@@ -246,6 +234,8 @@ se-blogs {
       top: 0;
       inline-size: min(320px, 85vw);
       max-block-size: 100dvb;
+      overflow-y: auto;
+      scrollbar-width: thin;
       padding: calc(var(--size-3) + 44px + var(--size-3)) var(--size-4)
         var(--size-5);
       background: var(--surface-1);
