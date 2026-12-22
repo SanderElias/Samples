@@ -19,6 +19,9 @@
               "src/favicon.ico",
               "src/robots.txt",
               "src/.nojekyll",
+              "src/404.html",
+              "src/_headers",
+              "src/_redirects",
               "src/assets",
               "src/.well-known",
               {
