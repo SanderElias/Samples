@@ -11,3 +11,6 @@
 
 /assets/snapshots/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/.well-known/site.standard.publication
+  Content-Type: text/plain; charset=utf-8

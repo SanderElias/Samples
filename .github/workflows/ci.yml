@@ -77,5 +77,17 @@ jobs:
         run: |
           node scripts/scan.ts --auto
           node scripts/apply-csp-script-hashes.mjs
+          node scripts/apply-standard-site-links.ts
           node scripts/generate-llms-txt.ts
           node scripts/check-prerender-output.mjs
+
+      - name: Sync Standard.site records to Bluesky
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+        run: |
+          if [ -z "$BSKY_APP_PASSWORD" ]; then
+            echo "Skipping Standard.site sync (BSKY_APP_PASSWORD secret not set)."
+            exit 0
+          fi
+          node scripts/sync-standard-site.ts

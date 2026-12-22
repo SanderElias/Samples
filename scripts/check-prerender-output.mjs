@@ -102,6 +102,12 @@ async function verifySeoMetadata(articles) {
     ) {
       failures.push(`/blog/${published.name} missing canonical slug link`);
     }
+    if (!html.includes('rel="site.standard.publication"')) {
+      failures.push(`/blog/${published.name} missing site.standard.publication link`);
+    }
+    if (!html.includes('rel="site.standard.document"')) {
+      failures.push(`/blog/${published.name} missing site.standard.document link`);
+    }
   }
 
   if (draft) {
@@ -111,6 +117,9 @@ async function verifySeoMetadata(articles) {
     );
     if (!html.includes('content="noindex, nofollow"')) {
       failures.push(`/blog/${draft.id} draft missing robots noindex`);
+    }
+    if (html.includes('rel="site.standard.document"')) {
+      failures.push(`/blog/${draft.id} draft unexpectedly has site.standard.document link`);
     }
   }
 
@@ -122,9 +131,19 @@ async function verifyStaticFiles(articles) {
   const distBrowser = resolve(workspaceRoot, 'dist/samples/browser');
   const notFoundPath = resolve(distBrowser, '404.html');
   const llmsPath = resolve(distBrowser, 'llms.txt');
+  const standardSitePath = resolve(distBrowser, '.well-known/site.standard.publication');
 
   if (!(await exists(notFoundPath))) {
     failures.push('dist/samples/browser/404.html is missing');
+  }
+
+  if (!(await exists(standardSitePath))) {
+    failures.push('dist/samples/browser/.well-known/site.standard.publication is missing');
+  } else {
+    const atUri = (await readFile(standardSitePath, 'utf8')).trim();
+    if (!/^at:\/\/did:plc:[a-z2-7]+\/site\.standard\.publication\/[234567abcdefghij][234567abcdefghijklmnopqrstuvwxyz]{12}$/.test(atUri)) {
+      failures.push(`.well-known/site.standard.publication has invalid AT-URI: ${atUri}`);
+    }
   }
 
   if (!(await exists(llmsPath))) {
