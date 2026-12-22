@@ -39,12 +39,11 @@ import type { Article } from '../article.interface';
         />
         <div class="signoff-body">
           <p class="signoff-title">
-            Written by <a routerLink="/blog/about">Sander Elias</a> · Angular
-            GDE
+            Written by <a routerLink="/blog/about">Sander Elias</a>
           </p>
           <p class="signoff-text">
-            Thoughts, pushback, or need a hand speeding up an Angular app? Reach
-            out on
+            Software architect &amp; performance engineer. Thoughts, pushback,
+            or want to collaborate? Reach out on
             <a
               href="https://bsky.app/profile/sanderelias.nl"
               target="_blank"

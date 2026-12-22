@@ -60,35 +60,12 @@
   text-decoration: underline;
 }
 
-.gde-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  inline-size: fit-content;
-  padding: 0.2rem 0.55rem;
-  border-radius: var(--radius-round);
-  background: var(--blog-accent-soft);
-  border: 1px solid color-mix(in oklab, var(--blog-accent) 32%, transparent);
-  color: var(--text-1);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.2;
-  text-decoration: none;
-  transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
-}
-
-.gde-badge:hover,
-.gde-badge:focus-visible {
-  border-color: var(--blog-accent);
-  text-decoration: none;
-}
-
-.gde-badge svg {
-  inline-size: 14px;
-  block-size: 14px;
-  flex: 0 0 auto;
+.author-role {
+  margin: 0;
+  color: var(--blog-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 .bio {

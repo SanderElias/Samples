@@ -4,11 +4,13 @@ This is my little corner of the web. You have found my "blog".
 That's a big word for what it is. It's a collection of markdown files I wrote.
 I wanted a place where I could finally put them all. And share them. Mostly with my friends and colleagues. But if you find it interesting, feel free to read along.
 
-## Google Developer Expert (GDE)
+## Who I am
 
-Since 2016 I have been a [Google Developer Expert](https://developers.google.com/community/experts) in Angular and Web Technologies—you can find my profile in the [GDE Directory](https://developers.google.com/community/experts/directory?text=Sander+Elias). GDEs aren't Google employees; we're independent practitioners who love sharing what we learn through talks, workshops, open source, and candid feedback to the product teams.
+I'm a software architect and frontend performance engineer who has been building software (and occasionally hardware) since 1986. Over the past three-plus decades I've gone from COBOL on mini-computers to modern web platforms—helping teams speed up slow apps, modernize legacy stacks without freezing the roadmap, and keep architecture simple enough to outlast the engagement.
 
-In my day job I work as a frontend architect and performance engineer—helping teams untangle legacy stacks, ship faster Angular apps, and use the web platform to its fullest. If you want the formal version of that story, my CV lives at [sanderelias.nl](https://sanderelias.nl/). You can also browse my interactive [Angular Samples](/routeList) right here on this site.
+Along the way I've trained and mentored over a hundred developers, co-created open-source tools like [Scully](https://github.com/scullyio/scully) and Validointi, co-founded the [Dutch Angular Group](https://www.meetup.com/dutch-angular-group/), and since 2016 have also been recognized as a [Google Developer Expert](https://developers.google.com/community/experts) in Angular and Web Technologies ([GDE Directory profile](https://developers.google.com/community/experts/directory?text=Sander+Elias))—an independent community program for practitioners who enjoy sharing what they learn.
+
+If you want the full story, my CV lives at [sanderelias.nl](https://sanderelias.nl/), and you can poke around my interactive [Angular Samples](/routeList) right here on this site.
 
 ## Where to find me
 

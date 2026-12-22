@@ -130,8 +130,8 @@ test.describe('Blog smoke tests', () => {
         await avatar.evaluate((img: HTMLImageElement) => img.naturalWidth)
       ).toBeGreaterThan(0);
       await expect(
-        page.locator('se-blog-author-card .gde-badge')
-      ).toContainText('Angular GDE');
+        page.locator('se-blog-author-card .author-role')
+      ).toContainText('Software Architect');
 
       expect(await hasHorizontalOverflow(page)).toBe(false);
       expect(collector.errors).toEqual([]);

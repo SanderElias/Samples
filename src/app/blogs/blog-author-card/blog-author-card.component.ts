@@ -49,7 +49,7 @@ const authorLinks: AuthorLink[] = [
 
 /**
  * Compact author profile card shown at the top of the blog sidebar.
- * Displays portrait, Angular GDE badge, short bio, and social/demo links.
+ * Displays portrait, role, short bio, and social/CV/samples links.
  */
 @Component({
   selector: 'se-blog-author-card',
@@ -72,25 +72,15 @@ const authorLinks: AuthorLink[] = [
         </a>
         <div class="identity">
           <a class="author-name" routerLink="/blog/about">Sander Elias</a>
-          <a
-            class="gde-badge"
-            href="https://developers.google.com/community/experts/directory?text=Sander+Elias"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Google Developer Expert in Angular & Web Technologies since 2016"
-          >
-            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
-              <use href="#icon-gde"></use>
-            </svg>
-            <span>Angular GDE</span>
-          </a>
+          <p class="author-role">
+            Software Architect &amp; Performance Engineer
+          </p>
         </div>
       </div>
 
       <p class="bio">
-        Frontend architect &amp; Angular GDE since 2016, co-founder of Dutch
-        Angular Group. Helping teams ship faster, simpler web apps by using the
-        platform.
+        30+ years building faster, simpler software. Helping teams modernize
+        legacy stacks, level up, and get the most out of the web platform.
       </p>
 
       <div class="social-links" aria-label="Links">
