@@ -1,4 +1,7 @@
 {
+  "exports": {
+    ".": "./src/public_api.ts"
+  },
   "name": "@se-ng/observable-hooks",
   "version": "21.0.1",
   "license": "MIT",
@@ -9,9 +12,6 @@
   },
   "type": "module",
   "publisher": "Sander Elias",
-  "dependencies": {
-    "tslib": "2.8.1"
-  },
   "peerDependencies": {
     "rxjs": ">=7",
     "@angular/core": ">=21"
