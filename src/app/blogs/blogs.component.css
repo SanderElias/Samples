@@ -12,7 +12,8 @@ se-blogs {
   --blog-surface-elevated: color-mix(in oklab, white 94%, var(--surface-1));
   --blog-border: color-mix(in oklab, var(--gray-5) 45%, transparent);
   --blog-muted: var(--gray-7);
-  --blog-accent: var(--blue-8);
+  /* --blue-9 clears WCAG AA (5.1:1) against light --surface-1 (--gray-2). */
+  --blog-accent: var(--blue-9);
   --blog-accent-soft: color-mix(in oklab, var(--blog-accent) 10%, transparent);
   --task-unchecked-bg: var(--blog-surface);
   --task-unchecked-border: color-mix(in oklab, var(--gray-6) 70%, transparent);
@@ -673,7 +674,7 @@ se-blogs {
     .hljs-bullet,
     .hljs-link,
     .hljs-symbol {
-      color: #0078d4;
+      color: #005fa3;
     }
     .hljs-emphasis {
       font-style: italic;
