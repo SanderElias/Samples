@@ -6,37 +6,56 @@ const browserDistDir = resolve(process.cwd(), 'dist/samples/browser');
 const inlineScriptPattern =
   /<script(?![^>]*(?:\bsrc=|\btype=["']application\/json["']))[^>]*>([\s\S]*?)<\/script>/gi;
 const cspScriptSrcPattern = /(script-src\s+'self')([^;"]*)/;
+const linkTagPattern = /<link\b[^>]*>/gi;
+const modulePreloadRelPattern = /\brel=["']modulepreload["']/i;
+const relativeHrefPattern = /(\bhref=["'])(?!\/|https?:\/\/|data:)([^"']+["'])/i;
 
 /**
- * Computes exact SHA-256 hashes for Angular's build-generated event-replay
- * inline scripts (`ng-event-dispatch-contract` and `__jsaction_bootstrap`) and
- * appends them to each prerendered page's CSP `script-src` directive.
+ * Post-processes prerendered HTML files in `dist/samples/browser`:
+ * 1. Computes exact SHA-256 hashes for Angular's build-generated event-replay
+ *    inline scripts (`ng-event-dispatch-contract` and `__jsaction_bootstrap`)
+ *    and appends them to each prerendered page's CSP `script-src` directive.
+ * 2. Rewrites relative `<link rel="modulepreload" href="...">` URLs to
+ *    root-relative paths (`/chunk-*.js`) so hosts that promote `<link>` tags
+ *    into HTTP `Link` / Early Hints headers (e.g. Cloudflare Pages) resolve
+ *    chunks from `/` rather than nested route directories like `/routeList/`.
  *
  * Keeps `src/index.html` strict (`script-src 'self'`) without `'unsafe-inline'`
  * while allowing Angular event replay to execute on prerendered routes.
  */
 async function main() {
-  let updatedFiles = 0;
+  let updatedCspFiles = 0;
+  let updatedPreloadFiles = 0;
 
   for await (const filePath of glob('**/index.html', {
     cwd: browserDistDir
   })) {
     const absolutePath = resolve(browserDistDir, filePath);
     const html = await readFile(absolutePath, 'utf8');
-    const hashes = collectAngularReplayHashes(html);
-    if (hashes.length === 0) {
-      continue;
+
+    let updatedHtml = html;
+    const hashes = collectAngularReplayHashes(updatedHtml);
+    if (hashes.length > 0) {
+      const withHashes = injectScriptHashes(updatedHtml, hashes);
+      if (withHashes !== updatedHtml) {
+        updatedHtml = withHashes;
+        updatedCspFiles += 1;
+      }
     }
 
-    const updatedHtml = injectScriptHashes(html, hashes);
+    const withRootPreloads = normalizeModulePreloadHrefs(updatedHtml);
+    if (withRootPreloads !== updatedHtml) {
+      updatedHtml = withRootPreloads;
+      updatedPreloadFiles += 1;
+    }
+
     if (updatedHtml !== html) {
       await writeFile(absolutePath, updatedHtml, 'utf8');
-      updatedFiles += 1;
     }
   }
 
   console.log(
-    `Applied Angular event-replay CSP hashes to ${updatedFiles} prerendered HTML files.`
+    `Applied Angular event-replay CSP hashes to ${updatedCspFiles} files and normalized modulepreload hrefs in ${updatedPreloadFiles} prerendered HTML files.`
   );
 }
 
@@ -68,6 +87,15 @@ function injectScriptHashes(html, hashes) {
       return full;
     }
     return `${prefix}${existing} ${missing.join(' ')}`;
+  });
+}
+
+function normalizeModulePreloadHrefs(html) {
+  return html.replace(linkTagPattern, tag => {
+    if (!modulePreloadRelPattern.test(tag)) {
+      return tag;
+    }
+    return tag.replace(relativeHrefPattern, '$1/$2');
   });
 }
 
