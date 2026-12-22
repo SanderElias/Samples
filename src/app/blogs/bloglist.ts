@@ -33,6 +33,11 @@ export class Bloglist {
     });
   }
 
+  /** Refetches `articleList.json` so SPA views reflect local metadata edits. */
+  reload(): void {
+    this.#blogListResource.reload();
+  }
+
   getBlogById(id: string | undefined): Article | undefined {
     if (!id) {
       return undefined;

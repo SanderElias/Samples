@@ -1,5 +1,6 @@
 import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+
 import type { Id } from '../src/app/in-mem-sample/in-mem.model';
 import { createUniqueId } from '../src/app/util/random-things.ts';
 
@@ -74,6 +75,10 @@ for (const file of files) {
 if (changes === 0) {
   console.warn('No updated articles found to write to articleList.json');
 } else {
-  await writeFile(articleListPath, JSON.stringify(articles, null, 2), 'utf-8');
+  await writeFile(
+    articleListPath,
+    `${JSON.stringify(articles, null, 2)}\n`,
+    'utf-8'
+  );
   console.log(`Wrote ${articles.length} articles to articleList.json`);
 }

@@ -26,6 +26,7 @@
     "start.slido": "wireit",
     "start.lazy": "wireit",
     "test": "ng test",
+    "test:scripts": "node --test scripts/blog-meta.test.ts scripts/scan.test.ts",
     "ntest": "wireit",
     "serve:ssr:slido": "wireit",
     "snapshots": "node scripts/scan.ts",

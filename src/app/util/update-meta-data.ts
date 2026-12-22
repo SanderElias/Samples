@@ -1,6 +1,7 @@
 import type { Meta, Title } from '@angular/platform-browser';
 
 import type { Article } from '../blogs/article.interface';
+import { articleDisplayDate } from '../blogs/article-date';
 
 import type { RouteInfo } from './RouteInfo';
 
@@ -112,7 +113,7 @@ function applyOpenGraphTags(meta: Meta, card: SocialCardData): void {
       setMetaByProperty(
         meta,
         'article:published_time',
-        article.datePublished ?? article.dateAdded
+        articleDisplayDate(article)
       );
     } else {
       meta.removeTag('property="article:published_time"');

@@ -20,6 +20,11 @@ import { BlogAuthorCard } from './blog-author-card/blog-author-card.component';
 import { BlogAuthorFooter } from './blog-author-footer/blog-author-footer.component';
 import { BlogListComponent } from './blog-list/blog-list.component';
 import type { Article } from './article.interface';
+import {
+  articleDisplayDate,
+  compareArticlesByDate,
+  formatArticleDate
+} from './article-date';
 import { Bloglist } from './bloglist';
 
 const defaultArticleId = 'xYj937jtgycHjWm1';
@@ -73,11 +78,16 @@ export class BlogsComponent {
 
   $isRealArticle = computed(() => Boolean(this.id() && this.$article()));
 
-  $formattedDate = computed(() => {
+  $articleDate = computed(() => {
     const article = this.$article();
     return this.$isRealArticle() && article
-      ? formatArticleDate(article.datePublished ?? article.dateAdded)
+      ? articleDisplayDate(article)
       : undefined;
+  });
+
+  $formattedDate = computed(() => {
+    const isoDate = this.$articleDate();
+    return isoDate ? formatArticleDate(isoDate) : undefined;
   });
 
   $adjacentArticles = computed<AdjacentArticles>(() => {
@@ -88,7 +98,7 @@ export class BlogsComponent {
     const published = this.blogList
       .getBlogs()
       .filter(article => article.published)
-      .sort((a, b) => articleSortDate(b).localeCompare(articleSortDate(a)));
+      .sort(compareArticlesByDate);
     const index = published.findIndex(article => article.id === current.id);
     if (index === -1) {
       return {};
@@ -184,25 +194,10 @@ function extractMarkdownHeading(markdown: string): string | undefined {
   return match ? match[1].trim() : undefined;
 }
 
-function formatArticleDate(isoDate: string): string | undefined {
-  const parsed = new Date(isoDate);
-  if (Number.isNaN(parsed.getTime())) {
-    return undefined;
-  }
-  return new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeZone: 'UTC'
-  }).format(parsed);
-}
-
 function estimateReadingMinutes(markdown: string): number {
   const plainText = markdown
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/[#>*_`~[\]()]/g, ' ');
   const words = plainText.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / wordsPerMinute));
-}
-
-function articleSortDate(article: Article): string {
-  return article.datePublished ?? article.dateAdded;
 }

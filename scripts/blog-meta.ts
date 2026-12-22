@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 
 export interface EditableArticle {
@@ -12,51 +13,40 @@ export interface EditableArticle {
 }
 
 export interface BlogMetaUpdate {
-  title: string;
   description: string;
   tags: string[];
   publish?: boolean;
 }
 
+const allowedUpdateKeys = new Set(['description', 'tags', 'publish']);
+const maxDescriptionLength = 500;
+const maxTagsLength = 500;
+
+/**
+ * Validates and normalizes a client metadata PATCH payload.
+ * Rejects system-managed and Markdown-owned fields (including `title`, which
+ * `scripts/blogScan.ts` derives from the Markdown `# H1` heading).
+ */
 export function parseBlogMetaUpdate(value: unknown): BlogMetaUpdate {
   if (!isRecord(value)) {
     throw new BlogMetaValidationError('The request body must be an object.');
   }
-
-  const { title, description, tags, publish } = value;
-  if (typeof title !== 'string' || !title.trim()) {
-    throw new BlogMetaValidationError('A non-empty title is required.');
-  }
-  if (typeof description !== 'string') {
-    throw new BlogMetaValidationError('The description must be a string.');
-  }
-  if (
-    !Array.isArray(tags) ||
-    tags.some(tag => typeof tag !== 'string' || !tag.trim())
-  ) {
+  if (Object.keys(value).some(key => !allowedUpdateKeys.has(key))) {
     throw new BlogMetaValidationError(
-      'Tags must be an array of non-empty strings.'
-    );
-  }
-  if (publish !== undefined && publish !== true) {
-    throw new BlogMetaValidationError('Publish can only be true.');
-  }
-
-  const allowedKeys = new Set(['title', 'description', 'tags', 'publish']);
-  if (Object.keys(value).some(key => !allowedKeys.has(key))) {
-    throw new BlogMetaValidationError(
-      'The update contains unsupported fields.'
+      'The update contains unsupported or read-only fields.'
     );
   }
 
-  return {
-    title: title.trim(),
-    description: description.trim(),
-    tags: [...new Set(tags.map(tag => tag.trim()))],
-    publish
-  };
+  const description = validateDescription(value.description);
+  const tags = validateTags(value.tags);
+  const publish = validatePublish(value.publish);
+
+  return { description, tags, publish };
 }
 
+/**
+ * Reads and structurally validates the article catalog from disk.
+ */
 export async function readBlogMetadata(
   filePath: string
 ): Promise<EditableArticle[]> {
@@ -67,6 +57,11 @@ export async function readBlogMetadata(
   return value;
 }
 
+/**
+ * Persists an article metadata update atomically to `articleList.json`.
+ * Preserves immutable/Markdown-owned fields (`id`, `name`, `title`, `dateAdded`)
+ * and stamps `datePublished` once on the initial draft -> published transition.
+ */
 export async function updateBlogMetadata(
   filePath: string,
   articleId: string,
@@ -82,7 +77,6 @@ export async function updateBlogMetadata(
   const current = articles[articleIndex];
   const next: EditableArticle = {
     ...current,
-    title: update.title,
     description: update.description,
     tags: update.tags
   };
@@ -97,11 +91,49 @@ export async function updateBlogMetadata(
   return next;
 }
 
+function validateDescription(value: unknown): string {
+  if (typeof value !== 'string') {
+    throw new BlogMetaValidationError('The description must be a string.');
+  }
+  const trimmed = value.trim();
+  if (trimmed.length > maxDescriptionLength) {
+    throw new BlogMetaValidationError(
+      `Description must be ${maxDescriptionLength} characters or fewer.`
+    );
+  }
+  return trimmed;
+}
+
+function validateTags(value: unknown): string[] {
+  if (
+    !Array.isArray(value) ||
+    value.some(tag => typeof tag !== 'string' || !tag.trim())
+  ) {
+    throw new BlogMetaValidationError(
+      'Tags must be an array of non-empty strings.'
+    );
+  }
+  const normalized = [...new Set(value.map(tag => tag.trim()))];
+  if (normalized.join(', ').length > maxTagsLength) {
+    throw new BlogMetaValidationError(
+      `Tags must be ${maxTagsLength} characters or fewer in total.`
+    );
+  }
+  return normalized;
+}
+
+function validatePublish(value: unknown): true | undefined {
+  if (value !== undefined && value !== true) {
+    throw new BlogMetaValidationError('Publish can only be true.');
+  }
+  return value;
+}
+
 async function writeBlogMetadata(
   filePath: string,
   articles: EditableArticle[]
 ): Promise<void> {
-  const temporaryPath = `${filePath}.${process.pid}.tmp`;
+  const temporaryPath = `${filePath}.${process.pid}.${randomUUID()}.tmp`;
   try {
     await writeFile(
       temporaryPath,

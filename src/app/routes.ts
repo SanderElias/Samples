@@ -7,7 +7,13 @@ const localBlogRoutes: Routes = environment.production
   : [
       {
         path: 'blog/meta-edit',
-        loadComponent: () => import('./blogs/blog-meta-editor/blog-meta-editor')
+        loadComponent: () =>
+          import('./blogs/blog-meta-editor/blog-meta-editor.component')
+      },
+      {
+        path: 'blog/meta-edit/:id',
+        loadComponent: () =>
+          import('./blogs/blog-meta-editor/blog-meta-editor.component')
       }
     ];
 
