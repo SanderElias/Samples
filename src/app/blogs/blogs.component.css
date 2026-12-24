@@ -652,24 +652,53 @@ se-blogs {
       }
 
       /*
-       * Keep block-size, padding-block, and content-visibility on the exact
-       * same duration so exclusive accordions stay height-neutral while one
-       * panel closes and another opens.
+       * Keep closed ::details-content at zero block padding so browsers without
+       * interpolate-size never animate padding without height (which caused a
+       * ~24px jump in Firefox). Exclusive accordions (details[name]) always
+       * swap height in one frame with a subtle opacity fade-in to avoid the
+       * WebKit close-collapse jump and keep content below 100% steady.
        */
       &::details-content {
-        block-size: 0;
         padding-inline: var(--size-3);
         padding-block: 0;
         overflow: clip;
-        transition:
-          block-size 0.3s ease,
-          padding-block 0.3s ease,
-          content-visibility 0.3s ease allow-discrete;
+        opacity: 0;
       }
 
       &[open]::details-content {
-        block-size: auto;
         padding-block: var(--size-2) var(--size-3);
+        opacity: 1;
+        transition: opacity 220ms ease;
+      }
+
+      @supports (interpolate-size: allow-keywords) {
+        &:not([name])::details-content {
+          block-size: 0;
+          transition:
+            block-size 0.3s ease,
+            padding-block 0.3s ease,
+            opacity 0.25s ease,
+            content-visibility 0.3s ease allow-discrete;
+        }
+
+        &:not([name])[open]::details-content {
+          block-size: auto;
+          transition:
+            block-size 0.3s ease,
+            padding-block 0.3s ease,
+            opacity 0.25s ease,
+            content-visibility 0.3s ease allow-discrete;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        & > summary,
+        &::details-content,
+        &[open]::details-content,
+        &:not([name])::details-content,
+        &:not([name])[open]::details-content {
+          transition: none;
+        }
       }
 
       & > summary + * {
