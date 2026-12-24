@@ -95,12 +95,14 @@ se-blogs {
     var(--blog-grad-end)
   );
   --blog-quote-border: var(--blog-accent-2-bright);
-  --blog-quote-bg: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--blog-quote-border) 12%, transparent),
-    var(--blog-surface) 58%
-  );
+  --blog-quote-tint: 12%;
+  --blog-warning: light-dark(var(--yellow-8), var(--yellow-5));
   --blog-draft-icon: light-dark(var(--pink-7), var(--pink-4));
+
+  /* Sprite icon defaults inherited by <svg><use href="#icon-..."></use></svg> */
+  --icon-color: var(--blog-accent-2-bright);
+  --icon-accent-color: var(--blog-accent);
+  --icon-contrast-color: light-dark(white, var(--gray-12));
 
   --task-unchecked-bg: var(--blog-surface);
   --task-unchecked-border: color-mix(
@@ -283,8 +285,12 @@ se-blogs {
   --blog-accent-3-border: var(--blog-border);
   --blog-gradient: var(--blog-accent);
   --blog-quote-border: var(--blog-accent);
-  --blog-quote-bg: var(--blog-surface);
+  --blog-quote-tint: 0%;
+  --blog-warning: light-dark(var(--yellow-8), var(--yellow-6));
   --blog-draft-icon: var(--orange-6);
+  --icon-color: light-dark(var(--yellow-8), var(--yellow-6));
+  --icon-accent-color: light-dark(var(--blue-9), var(--blue-6));
+  --icon-contrast-color: light-dark(var(--gray-12), var(--gray-10));
   --blog-shape-opacity: 0;
   --hljs-bg: light-dark(white, #1a1d23);
   --hljs-fg: light-dark(#000, #dcdcdc);

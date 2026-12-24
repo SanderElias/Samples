@@ -490,7 +490,31 @@ se-blogs {
       border-inline-start: 3.5px solid var(--blog-quote-border);
       border-start-end-radius: var(--radius-2);
       border-end-end-radius: var(--radius-2);
-      background: var(--blog-quote-bg);
+      background: linear-gradient(
+        90deg,
+        color-mix(
+          in oklab,
+          var(--blog-quote-border) var(--blog-quote-tint),
+          transparent
+        ),
+        var(--blog-surface) 58%
+      );
+
+      &:has(use[href='#icon-warning']) {
+        --icon-color: var(--blog-warning);
+        --icon-contrast-color: var(--gray-12);
+        --blog-quote-border: var(--blog-warning);
+      }
+
+      &:has(use[href='#icon-note']) {
+        --icon-accent-color: var(--blog-accent-3);
+        --blog-quote-border: var(--blog-accent-3);
+      }
+
+      &:has(use[href='#icon-tip']) {
+        --icon-accent-color: var(--blog-accent-3);
+        --blog-quote-border: var(--blog-accent);
+      }
 
       p:last-child {
         margin-block-end: 0;
