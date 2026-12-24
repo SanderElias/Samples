@@ -586,15 +586,20 @@ se-blogs {
 
     details {
       margin-block: var(--size-4);
+      padding: 0;
       border: 1px solid var(--blog-border);
       border-radius: var(--radius-3);
       overflow: clip;
 
       & > summary {
+        margin: 0;
+        padding: var(--size-2) var(--size-3);
         border-radius: 0;
+        box-shadow: inset 0 -1px 0 transparent;
         color: var(--blog-text);
         transition:
           background-color 150ms ease,
+          box-shadow 150ms ease,
           color 150ms ease;
 
         &::marker {
@@ -618,11 +623,33 @@ se-blogs {
       }
 
       &[open] > summary {
-        border-block-end: 1px solid var(--blog-border);
+        margin-block-end: 0;
+        box-shadow: inset 0 -1px 0 var(--blog-border);
+      }
+
+      /*
+       * Keep block-size, padding-block, and content-visibility on the exact
+       * same duration so exclusive accordions stay height-neutral while one
+       * panel closes and another opens.
+       */
+      &::details-content {
+        block-size: 0;
+        padding-inline: var(--size-3);
+        padding-block: 0;
+        overflow: clip;
+        transition:
+          block-size 0.3s ease,
+          padding-block 0.3s ease,
+          content-visibility 0.3s ease allow-discrete;
+      }
+
+      &[open]::details-content {
+        block-size: auto;
+        padding-block: var(--size-2) var(--size-3);
       }
 
       & > summary + * {
-        margin-block-start: var(--size-1);
+        margin-block-start: 0;
       }
 
       & > :last-child {
@@ -655,18 +682,6 @@ se-blogs {
       max-inline-size: 100%;
       height: auto;
     }
-  }
-
-  ::details-content {
-    transition:
-      height 0.75s ease,
-      content-visibility 0.1s ease allow-discrete;
-    height: 0;
-    overflow: clip;
-  }
-
-  [open]::details-content {
-    height: auto;
   }
 
   /* Syntax highlighting driven by --hljs-* tokens in blog-themes.css */
