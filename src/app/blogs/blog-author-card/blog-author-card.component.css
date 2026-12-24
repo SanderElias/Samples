@@ -3,12 +3,24 @@
 }
 
 .author-card {
+  position: relative;
+  overflow: hidden;
   display: grid;
   gap: var(--size-3);
   padding: var(--size-4);
   background: var(--blog-surface);
   border: 1px solid var(--blog-border);
   border-radius: var(--radius-3);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 3px;
+    background: var(--blog-gradient);
+    opacity: var(--blog-shape-opacity, 1);
+  }
 }
 
 .author-header {
@@ -31,13 +43,11 @@
   border-radius: 50%;
   object-fit: cover;
   object-position: top center;
-  background: radial-gradient(
-    circle at 50% 35%,
-    color-mix(in oklab, var(--blog-accent) 18%, var(--blog-surface-elevated)),
-    var(--blog-surface-elevated)
-  );
-  border: 2px solid
-    color-mix(in oklab, var(--blog-accent) 45%, var(--blog-border));
+  border: 2.5px solid transparent;
+  background:
+    linear-gradient(var(--blog-surface-elevated), var(--blog-surface-elevated))
+      padding-box,
+    var(--blog-gradient) border-box;
 }
 
 .identity {
@@ -47,7 +57,7 @@
 }
 
 .author-name {
-  color: var(--text-1);
+  color: var(--blog-text, var(--text-1));
   font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.2;
@@ -56,15 +66,15 @@
 
 .author-name:hover,
 .author-name:focus-visible {
-  color: var(--blog-accent);
+  color: var(--blog-accent-2, var(--blog-accent));
   text-decoration: underline;
 }
 
 .author-role {
   margin: 0;
-  color: var(--blog-muted);
+  color: var(--blog-accent-2, var(--blog-muted));
   font-size: 0.8rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.3;
 }
 
@@ -101,9 +111,13 @@
 
 .social-link:hover,
 .social-link:focus-visible {
-  color: var(--blog-accent);
-  background: var(--blog-accent-soft);
-  border-color: color-mix(in oklab, var(--blog-accent) 30%, transparent);
+  color: var(--blog-accent-2, var(--blog-accent));
+  background: var(--blog-accent-2-soft, var(--blog-accent-soft));
+  border-color: color-mix(
+    in oklab,
+    var(--blog-accent-2-bright, var(--blog-accent)) 35%,
+    transparent
+  );
   text-decoration: none;
 }
 

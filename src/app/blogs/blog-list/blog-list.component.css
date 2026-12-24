@@ -17,7 +17,7 @@ li > svg {
   flex: 0 0 auto;
   inline-size: 0.85em;
   block-size: 0.85em;
-  color: var(--orange-6);
+  color: var(--blog-draft-icon, var(--orange-6));
 }
 
 a,
@@ -27,7 +27,7 @@ a:visited {
   padding: 0.45rem 0.65rem;
   border-radius: var(--radius-2);
   border-inline-start: 2px solid transparent;
-  color: var(--text-1);
+  color: var(--blog-text, var(--text-1));
   font-size: 0.9rem;
   font-weight: 500;
   line-height: 1.35;
@@ -40,14 +40,14 @@ a:visited {
 
 a:hover,
 a:focus-visible {
-  color: var(--blog-accent);
-  background: var(--blog-accent-soft);
+  color: var(--blog-accent-2, var(--blog-accent));
+  background: var(--blog-accent-2-soft, var(--blog-accent-soft));
   text-decoration: none;
 }
 
 a.active,
 a[aria-current='page'] {
-  color: var(--text-1);
+  color: var(--blog-text, var(--text-1));
   background: var(--blog-accent-soft);
   border-inline-start-color: var(--blog-accent);
   font-weight: 600;
