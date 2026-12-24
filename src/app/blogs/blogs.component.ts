@@ -45,7 +45,7 @@ interface ParsedArticle {
   selector: 'se-blogs',
   imports: [BlogAuthorCard, BlogAuthorFooter, BlogListComponent, RouterLink],
   templateUrl: './blogs.component.html',
-  styleUrl: './blogs.component.css',
+  styleUrls: ['./blog-themes.css', './blogs.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Markdown HTML is injected via [innerHTML] and does not receive Angular's
   // emulated _ngcontent scoping attributes; all rules in blogs.component.css

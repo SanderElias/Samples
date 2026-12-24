@@ -38,6 +38,42 @@
     aria-hidden="true"
   ></label>
 
+  <svg
+    class="blog-shapes"
+    aria-hidden="true"
+    focusable="false"
+    viewBox="0 0 240 240"
+    fill="none"
+  >
+    <circle
+      class="shape-ring"
+      cx="176"
+      cy="66"
+      r="48"
+      stroke-width="2.4"
+      stroke-dasharray="7 6"
+    />
+    <rect
+      class="shape-pill"
+      x="98"
+      y="98"
+      width="116"
+      height="32"
+      rx="16"
+      transform="rotate(-16 98 98)"
+    />
+    <circle class="shape-dot" cx="84" cy="64" r="10" />
+    <rect
+      class="shape-bar"
+      x="138"
+      y="162"
+      width="68"
+      height="16"
+      rx="8"
+      transform="rotate(14 138 162)"
+    />
+  </svg>
+
   <header>
     <h1>{{ $heading() }}</h1>
     @if ($isRealArticle()) {

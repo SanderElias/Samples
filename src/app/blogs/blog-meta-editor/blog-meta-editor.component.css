@@ -1,24 +1,31 @@
 :host {
-  --editor-accent: var(--blue-9);
-  --editor-surface: var(--surface-2);
-  --editor-border: color-mix(in oklab, var(--text-1) 24%, transparent);
-  --editor-muted: var(--text-2);
-  --editor-success: var(--green-9);
-  --editor-error: var(--red-9);
-  --editor-badge-bg: var(--green-9);
-  --editor-draft-bg: var(--orange-9);
-  --editor-publish-bg: var(--blue-9);
+  --editor-accent: light-dark(var(--violet-9), var(--violet-3));
+  --editor-accent-2: light-dark(var(--pink-8), var(--pink-4));
+  --editor-accent-3: light-dark(var(--cyan-9), var(--cyan-3));
+  --editor-gradient: linear-gradient(
+    135deg,
+    light-dark(var(--violet-9), var(--violet-6)),
+    light-dark(var(--pink-6), var(--pink-5)) 68%,
+    light-dark(var(--cyan-6), var(--cyan-4))
+  );
+  --editor-surface: light-dark(
+    color-mix(in oklab, white 94%, var(--violet-0)),
+    color-mix(in oklab, var(--surface-1) 86%, var(--violet-4))
+  );
+  --editor-border: light-dark(
+    color-mix(in oklab, var(--violet-9) 24%, transparent),
+    color-mix(in oklab, var(--violet-3) 24%, transparent)
+  );
+  --editor-muted: light-dark(
+    color-mix(in oklab, var(--gray-7) 84%, var(--violet-11)),
+    color-mix(in oklab, var(--gray-5) 84%, var(--violet-2))
+  );
+  --editor-success: light-dark(var(--teal-10), var(--teal-3));
+  --editor-error: light-dark(var(--pink-9), var(--pink-4));
+  --editor-badge-bg: light-dark(var(--teal-10), var(--teal-9));
+  --editor-draft-bg: var(--pink-8);
+  --editor-publish-bg: light-dark(var(--violet-9), var(--violet-8));
   --editor-on-strong: var(--gray-0);
-
-  @media (prefers-color-scheme: dark) {
-    --editor-accent: var(--blue-4);
-    --editor-border: color-mix(in oklab, var(--text-1) 20%, transparent);
-    --editor-success: var(--green-3);
-    --editor-error: var(--red-3);
-    --editor-badge-bg: var(--green-8);
-    --editor-draft-bg: var(--orange-8);
-    --editor-publish-bg: var(--blue-6);
-  }
 
   display: block;
   max-inline-size: 52rem;
@@ -30,13 +37,23 @@
 header {
   margin-block-end: var(--size-6);
 
+  &::before {
+    content: '';
+    display: block;
+    inline-size: 3rem;
+    block-size: 0.28rem;
+    margin-block-end: var(--size-3);
+    border-radius: var(--radius-round);
+    background: var(--editor-gradient);
+  }
+
   & h1 {
     margin: 0;
   }
 
   & .eyebrow {
     margin-block: 0 var(--size-1);
-    color: var(--editor-accent);
+    color: var(--editor-accent-2);
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -72,9 +89,9 @@ label > span,
 }
 
 .char-count {
-  color: var(--editor-muted);
+  color: var(--editor-accent-3);
   font-size: 0.8rem;
-  font-weight: 400;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -94,7 +111,7 @@ textarea {
   padding: 0.65rem 0.75rem;
   border: 1px solid var(--editor-border);
   border-radius: var(--radius-2);
-  background: var(--surface-1);
+  background: var(--editor-surface);
   color: var(--text-1);
   font: inherit;
 
@@ -125,6 +142,18 @@ textarea {
   }
   & .view-link {
     font-size: 0.9rem;
+    color: var(--editor-accent);
+    text-decoration-color: color-mix(
+      in oklab,
+      var(--editor-accent-2) 55%,
+      transparent
+    );
+
+    &:hover,
+    &:focus-visible {
+      color: var(--editor-accent-2);
+      text-decoration-color: currentColor;
+    }
   }
   & dl {
     display: flex;

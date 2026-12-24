@@ -34,13 +34,17 @@
 
 .pager-link:hover,
 .pager-link:focus-visible {
-  border-color: color-mix(in oklab, var(--blog-accent) 60%, var(--blog-border));
-  background: var(--blog-accent-soft);
+  border-color: color-mix(
+    in oklab,
+    var(--blog-accent-2-bright, var(--blog-accent)) 60%,
+    var(--blog-border)
+  );
+  background: var(--blog-accent-2-soft, var(--blog-accent-soft));
   text-decoration: none;
 }
 
 .pager-label {
-  color: var(--blog-muted);
+  color: var(--blog-accent-2, var(--blog-muted));
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -48,7 +52,7 @@
 }
 
 .pager-title {
-  color: var(--text-1);
+  color: var(--blog-text, var(--text-1));
   font-size: 0.95rem;
   line-height: 1.35;
 }
@@ -70,9 +74,11 @@
   border-radius: 50%;
   object-fit: cover;
   object-position: top center;
-  background: var(--blog-surface-elevated);
-  border: 1.5px solid
-    color-mix(in oklab, var(--blog-accent) 40%, var(--blog-border));
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--blog-surface-elevated), var(--blog-surface-elevated))
+      padding-box,
+    var(--blog-gradient) border-box;
 }
 
 .signoff-body {
@@ -88,7 +94,7 @@
 }
 
 .signoff-title {
-  color: var(--text-1);
+  color: var(--blog-text, var(--text-1));
   font-size: 0.95rem;
   font-weight: 600;
 }
@@ -105,14 +111,18 @@
   text-decoration: underline;
   text-decoration-color: color-mix(
     in oklab,
-    var(--blog-accent) 45%,
+    var(--blog-accent-2-bright, var(--blog-accent)) 50%,
     transparent
   );
   text-underline-offset: 2px;
+  transition:
+    color 150ms ease,
+    text-decoration-color 150ms ease;
 }
 
 .signoff a:hover,
 .signoff a:focus-visible {
+  color: var(--blog-accent-2, var(--blog-accent));
   text-decoration-color: currentColor;
 }
 

@@ -40,7 +40,7 @@ html {
   --text-2-dim: var(--gray-4);
   --link-dim: var(--orange-3);
   --link-hover-dim: var(--orange-2);
-  --link-visited-dim: var(--grape-3);
+  --link-visited-dim: var(--purple-3);
   --surface-1-dim: var(--gray-8);
   --surface-2-dim: var(--gray-7);
   --surface-3-dim: var(--gray-6);
@@ -52,8 +52,8 @@ html {
   --brand-grape: var(--purple-5);
   --text-1-grape: var(--purple-9);
   --text-2-grape: var(--purple-7);
-  --link-grape: var(--grape-8);
-  --link-hover-grape: var(--grape-9);
+  --link-grape: var(--purple-8);
+  --link-hover-grape: var(--purple-9);
   --link-visited-grape: var(--violet-8);
   --surface-1-grape: var(--purple-0);
   --surface-2-grape: var(--purple-1);
@@ -68,7 +68,7 @@ html {
   --text-2-choco: var(--choco-2);
   --link-choco: var(--orange-2);
   --link-hover-choco: var(--yellow-1);
-  --link-visited-choco: var(--grape-2);
+  --link-visited-choco: var(--purple-2);
   --surface-1-choco: var(--choco-12);
   --surface-2-choco: var(--choco-11);
   --surface-3-choco: var(--choco-10);
