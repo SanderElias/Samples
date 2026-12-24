@@ -507,12 +507,12 @@ se-blogs {
       }
 
       &:has(use[href='#icon-note']) {
-        --icon-accent-color: var(--blog-accent-3);
-        --blog-quote-border: var(--blog-accent-3);
+        --icon-accent-color: var(--blog-note);
+        --blog-quote-border: var(--blog-note);
       }
 
       &:has(use[href='#icon-tip']) {
-        --icon-accent-color: var(--blog-accent-3);
+        --icon-accent-color: var(--blog-note);
         --blog-quote-border: var(--blog-accent);
       }
 

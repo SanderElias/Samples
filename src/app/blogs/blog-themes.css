@@ -97,6 +97,8 @@ se-blogs {
   --blog-quote-border: var(--blog-accent-2-bright);
   --blog-quote-tint: 12%;
   --blog-warning: light-dark(var(--yellow-8), var(--yellow-5));
+  /* Stepped down from --cyan-3 in dark mode so large 36px icons match violet/pink luminance. */
+  --blog-note: light-dark(var(--cyan-9), var(--cyan-5));
   --blog-draft-icon: light-dark(var(--pink-7), var(--pink-4));
 
   /* Sprite icon defaults inherited by <svg><use href="#icon-..."></use></svg> */
@@ -167,6 +169,7 @@ se-blogs {
     color-mix(in oklab, var(--violet-3) 30%, transparent)
   );
   --blog-grad-end: light-dark(var(--pink-6), var(--pink-5));
+  --blog-note: light-dark(var(--violet-9), var(--violet-3));
   --blog-shape-3: light-dark(var(--violet-5), var(--violet-7));
   --blog-shape-dot: light-dark(var(--violet-7), var(--violet-3));
   --blog-shape-bar: light-dark(var(--violet-6), var(--violet-4));
@@ -202,6 +205,7 @@ se-blogs {
   --blog-grad-start: light-dark(var(--violet-10), var(--violet-7));
   --blog-grad-end: light-dark(var(--yellow-7), var(--yellow-5));
   --blog-quote-border: light-dark(var(--yellow-8), var(--yellow-5));
+  --blog-note: light-dark(var(--yellow-11), var(--yellow-5));
   --blog-draft-icon: light-dark(var(--orange-8), var(--orange-4));
   --blog-shape-3: light-dark(var(--yellow-5), var(--yellow-6));
   --blog-shape-dot: light-dark(var(--yellow-7), var(--yellow-3));
@@ -287,6 +291,7 @@ se-blogs {
   --blog-quote-border: var(--blog-accent);
   --blog-quote-tint: 0%;
   --blog-warning: light-dark(var(--yellow-8), var(--yellow-6));
+  --blog-note: light-dark(var(--blue-9), var(--blue-6));
   --blog-draft-icon: var(--orange-6);
   --icon-color: light-dark(var(--yellow-8), var(--yellow-6));
   --icon-accent-color: light-dark(var(--blue-9), var(--blue-6));

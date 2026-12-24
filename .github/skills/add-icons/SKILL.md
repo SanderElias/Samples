@@ -28,40 +28,25 @@ Primary files:
 
 ### Geometry and style
 
-- Use `viewBox="0 0 24 24"` for all symbols.
-- Prefer the established two-tone style:
-  - `--icon-color` for the primary stroke/fill
-  - `--icon-accent-color` for the secondary stroke/fill
-  - `--icon-contrast-color` for internal details on filled icons
-- Existing icons read relatively large inside the 24x24 box. New icons should avoid large internal margins or they will look visually smaller than the rest of the set.
-- For outline icons, use rounded line caps and joins unless there is a strong reason not to.
-- Match the existing stroke weight neighborhood, usually around `1.5` to `1.7`.
+- Use native `viewBox="0 0 24 24"` integer or quarter-pixel coordinates — **never** import scaled artboard paths with transforms like `scale(0.3887)` or `translate(-268, -209)` (they lose stroke consistency and blur at 14–16px).
+- Follow the unified **rounded duotone** set style:
+  - Primary stroke weight: **`1.75`** (`1.5`–`1.6` for secondary internal details/rays, `1.85`–`2.1` for crisp inner `!`/`i`/`×` glyphs) with `stroke-linecap="round"` and `stroke-linejoin="round"`.
+  - Soft duotone fill wash on main shapes (`fill-opacity="0.14"` to `"0.18"`) rather than heavy solid flat fills, so every icon shares the same optical weight.
+  - Color roles:
+    - `--icon-color` for the primary glyph or main shape fill/stroke
+    - `--icon-accent-color` for outer frames, containers, rays, and secondary accents
+    - `--icon-contrast-color` reserved for any high-contrast detail placed over a solid fill
+- Give each callout icon a **distinct outer silhouette** (`bulb`, `triangle`, `squircle`, `circle`, `speech bubble`) so callouts stay scannable without relying on color alone.
+- **Stroke-cap clearance rule**: when placing rays, badges, or inner glyphs near an outer shape, account for `half-stroke + round cap` (`~0.85px` on each stroke) and leave at least **`1.4`–`1.5px` of actual visual air gap** so round caps never kiss or overlap the main outline.
+- Existing icons read relatively large inside the 24×24 box (`~18`–`20px` footprint) and must still read cleanly down to `15px` (sidebar draft icon) as well as `36`–`44px` (callout icons).
 
 ### Color behavior
 
-Default palette is tuned for dark mode. Light mode should override token values for stronger contrast.
+Global fallback defaults live in `src/index.html`, while the blog overrides them inside `se-blogs` in `src/app/blogs/blog-themes.css` (and per-callout semantic colors live under `blockquote:has(use[href='#icon-...'])` in `src/app/blogs/blogs.component.css`).
 
-Current pattern:
+**Watch out for dark-mode perceptual brightness on large icons:** high-luminance text tokens like `--cyan-3` (`~10.4:1`) work well for small inline `<code>`, but glow way hotter than `--pink-5` or `--violet-3` when used on a 36–44px duotone icon. Step luminous dark-mode icon hues down 1–2 Open Props stops (e.g., `--blog-note: light-dark(var(--cyan-9), var(--cyan-5))`) so every icon sits at the same optical weight.
 
-```html
-<style>
-  :root {
-    --icon-color: var(--yellow-6, #f6d32d);
-    --icon-accent-color: var(--blue-6, #2d9bf6);
-    --icon-contrast-color: var(--gray-10, #080808);
-  }
-
-  @media (prefers-color-scheme: light) {
-    :root {
-      --icon-color: var(--yellow-8, #b67400);
-      --icon-accent-color: var(--blue-9, #0b5aa2);
-      --icon-contrast-color: var(--gray-12, #000000);
-    }
-  }
-</style>
-```
-
-Mirror these overrides in `articles/icons.md` so the preview matches the app.
+Keep global fallbacks in `src/index.html` intact for non-blog demos, and update `src/app/blogs/blog-themes.css` (including the `classic` override) if a new semantic icon token is added.
 
 ## Workflow
 
