@@ -64,7 +64,7 @@ I started this post with a joke about patch notes for civilization, so let's act
 - **Added:** A ridiculously fast collaborator for the _how_. Great for prototyping, wiring up glue code, exploring unfamiliar APIs, and turning weird weekend ideas (like a pirate smart-home assistant) into working software.
 - **Changed:** The shape of the job. Less typing boilerplate from scratch; more defining the _what_ and _why_, shaping context, and reviewing output with a skeptical eye.
 - **Deprecated:** Treating AI like a passing toy you can safely ignore. (Also deprecated: quoting AI hardware prices or benchmarks in blog posts.)
-- **Known Issues (`wontfix`):** Hallucinations are mathematically baked in. Complex systems still break without human judgment. The learning Catch-22 is still wide open.
+- **Known Issues (`wontfix`):** Hallucinations are mathematically baked in. Complex systems still break without human judgment. The learning Catch-22 is still wide open. Also, your AI assistant still has a suspiciously active flattery subroutine.
 - **Workaround:** Hold the duality. Enjoy what these tools unlock without turning off your critical thinking—and don't burn all your energy worrying about the macro stuff you can't control. Pick a small, concrete problem, build something with it yourself, and keep your fundamentals sharp.
 
 The patch is already live. Might as well read the docs and figure out how to play the new version.
