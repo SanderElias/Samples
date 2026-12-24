@@ -42,6 +42,28 @@ se-blogs {
     color-mix(in oklab, var(--gray-5) 84%, var(--violet-2))
   );
 
+  /*
+   * Alias Open Props semantic tokens so native HTML elements styled by
+   * open-props/normalize and open-props/buttons (<details>, <dialog>,
+   * <button>, <input>) automatically harmonize with the active blog theme.
+   */
+  --surface-1: var(--blog-bg);
+  --surface-2: var(--blog-surface);
+  --surface-3: light-dark(
+    color-mix(in oklab, var(--blog-surface) 91%, var(--blog-accent)),
+    var(--blog-surface-elevated)
+  );
+  --surface-4: light-dark(
+    color-mix(in oklab, var(--blog-surface) 84%, var(--blog-accent)),
+    color-mix(in oklab, var(--blog-surface-elevated) 88%, var(--blog-accent))
+  );
+  --text-1: var(--blog-text);
+  --text-2: var(--blog-muted);
+  --brand: var(--blog-accent);
+  --link: var(--blog-accent);
+  --link-visited: var(--blog-accent-2);
+  --scrollthumb-color: color-mix(in oklab, var(--blog-accent) 45%, transparent);
+
   /* Primary (royal violet), secondary (bold pink), tertiary (crisp cyan) */
   --blog-accent: light-dark(var(--violet-9), var(--violet-3));
   --blog-accent-soft: color-mix(in oklab, var(--blog-accent) 13%, transparent);
@@ -238,20 +260,20 @@ se-blogs {
   :root[data-blog-theme='classic'] se-blogs,
   se-blogs[data-blog-theme='classic']
 ) {
-  --blog-bg: var(--surface-1);
+  --blog-bg: light-dark(var(--gray-2), var(--gray-11));
   --blog-surface: light-dark(
-    color-mix(in oklab, white 84%, var(--surface-1)),
-    color-mix(in oklab, var(--surface-1) 88%, white)
+    color-mix(in oklab, white 84%, var(--blog-bg)),
+    color-mix(in oklab, var(--blog-bg) 88%, white)
   );
   --blog-surface-elevated: light-dark(
-    color-mix(in oklab, white 94%, var(--surface-1)),
-    color-mix(in oklab, var(--surface-1) 80%, white)
+    color-mix(in oklab, white 94%, var(--blog-bg)),
+    color-mix(in oklab, var(--blog-bg) 80%, white)
   );
   --blog-border: light-dark(
     color-mix(in oklab, var(--gray-5) 45%, transparent),
     color-mix(in oklab, white 12%, transparent)
   );
-  --blog-text: var(--text-1);
+  --blog-text: light-dark(var(--gray-8), var(--gray-2));
   --blog-muted: light-dark(var(--gray-7), var(--gray-5));
   --blog-accent: light-dark(var(--blue-9), var(--blue-4));
   --blog-accent-2: var(--blog-accent);
