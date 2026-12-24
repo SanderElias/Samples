@@ -9,7 +9,7 @@ trustPolicyExclude:
   - '@angular-devkit/*'
   - '@angular/*'
   - '@schematics/angular@22.0.0'
-git minimumReleaseAgeExclude:
+minimumReleaseAgeExclude:
   - '@angular/*' # Exclude all packages under the @angular scope
   - '@schematics/angular' # Exclude the @schematics/angular package
   - '@angular-devkit/core'

@@ -26,7 +26,7 @@
     "start.slido": "wireit",
     "start.lazy": "wireit",
     "test": "ng test",
-    "test:scripts": "node --test scripts/blog-meta.test.ts scripts/scan.test.ts",
+    "test:scripts": "node --test scripts/blog-meta.test.ts scripts/scan.test.ts scripts/llms-txt.test.ts",
     "ntest": "wireit",
     "serve:ssr:slido": "wireit",
     "snapshots": "wireit",
@@ -102,7 +102,7 @@
       ]
     },
     "build.deploy": {
-      "command": "node scripts/scan.ts --auto && node scripts/apply-csp-script-hashes.mjs && node scripts/check-prerender-output.mjs",
+      "command": "node scripts/scan.ts --auto && node scripts/apply-csp-script-hashes.mjs && node scripts/generate-llms-txt.ts && node scripts/check-prerender-output.mjs",
       "dependencies": [
         "update.security-txt",
         "build.samples"

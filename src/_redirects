@@ -1,0 +1,13 @@
+# Client-only Angular routes (RenderMode.Client in src/app/server.routes.ts)
+# Static rules must appear before dynamic rules on Cloudflare Pages.
+# Cloudflare Pages Pretty URLs serves dist/samples/browser/index.csr.html at /index.csr.
+/mqtt/list /index.csr 200
+/svgTest /index.csr 200
+/caddy /index.csr 200
+/clock /index.csr 200
+/cells /index.csr 200
+/cellsRaw /index.csr 200
+/indexDb /index.csr 200
+/inputHostExperiment /index.csr 200
+/localState/* /index.csr 200
+/unsubSample/* /index.csr 200

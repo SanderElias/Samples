@@ -62,8 +62,17 @@ async function main() {
     process.exit(1);
   }
 
+  const staticFailures = await verifyStaticFiles(articles);
+  if (staticFailures.length) {
+    console.error('Static output verification failed:');
+    for (const failure of staticFailures) {
+      console.error('  -', failure);
+    }
+    process.exit(1);
+  }
+
   console.log(
-    `Prerender verification OK — /blog and ${expectedSlugs.length} article routes present with SEO tags.`
+    `Prerender verification OK — /blog, ${expectedSlugs.length} article routes, 404.html, and llms.txt verified.`
   );
 }
 
@@ -103,6 +112,37 @@ async function verifySeoMetadata(articles) {
     if (!html.includes('content="noindex, nofollow"')) {
       failures.push(`/blog/${draft.id} draft missing robots noindex`);
     }
+  }
+
+  return failures;
+}
+
+async function verifyStaticFiles(articles) {
+  const failures = [];
+  const distBrowser = resolve(workspaceRoot, 'dist/samples/browser');
+  const notFoundPath = resolve(distBrowser, '404.html');
+  const llmsPath = resolve(distBrowser, 'llms.txt');
+
+  if (!(await exists(notFoundPath))) {
+    failures.push('dist/samples/browser/404.html is missing');
+  }
+
+  if (!(await exists(llmsPath))) {
+    failures.push('dist/samples/browser/llms.txt is missing');
+    return failures;
+  }
+
+  const llms = await readFile(llmsPath, 'utf8');
+  if (!/^#\s+.+/m.test(llms)) {
+    failures.push('llms.txt is missing an H1 header');
+  }
+  if (!/\[[^\]]+\]\(https:\/\/[^)]+\)/.test(llms)) {
+    failures.push('llms.txt is missing Markdown links');
+  }
+
+  const draft = articles.find(item => item && !item.published && item.name && item.name !== '404');
+  if (draft && llms.includes(`/blog/${draft.name}`)) {
+    failures.push(`llms.txt leaked unpublished draft /blog/${draft.name}`);
   }
 
   return failures;
