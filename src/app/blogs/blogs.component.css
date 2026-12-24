@@ -49,24 +49,25 @@ se-blogs {
     opacity: var(--blog-shape-opacity);
     background:
       radial-gradient(
-        620px 420px at 88% 4%,
-        color-mix(in oklab, var(--blog-shape-1) 30%, transparent),
-        color-mix(in oklab, var(--blog-shape-2) 16%, transparent) 48%,
-        transparent 75%
+        720px 480px at calc(50% + min(42vw, 520px)) 160px,
+        color-mix(in oklab, var(--blog-shape-1) 22%, transparent),
+        color-mix(in oklab, var(--blog-shape-2) 12%, transparent) 48%,
+        transparent 74%
       ),
       radial-gradient(
-        520px 380px at 8% 92%,
-        color-mix(in oklab, var(--blog-shape-3) 22%, transparent),
-        color-mix(in oklab, var(--blog-shape-2) 12%, transparent) 52%,
-        transparent 78%
+        600px 420px at calc(50% - min(42vw, 520px)) calc(100% - 220px),
+        color-mix(in oklab, var(--blog-shape-3) 18%, transparent),
+        color-mix(in oklab, var(--blog-shape-2) 10%, transparent) 50%,
+        transparent 76%
       );
   }
 
   .blog-shapes {
-    position: absolute;
-    inset-block-start: var(--size-3);
-    inset-inline-end: var(--size-3);
-    inline-size: clamp(150px, 18vw, 240px);
+    grid-area: sidebar;
+    justify-self: end;
+    align-self: start;
+    translate: 38% -18%;
+    inline-size: clamp(160px, 16vw, 220px);
     block-size: auto;
     pointer-events: none;
     z-index: 0;
@@ -245,6 +246,15 @@ se-blogs {
       'icon header'
       'article article';
     column-gap: var(--size-3);
+
+    .blog-shapes {
+      position: absolute;
+      grid-area: auto;
+      inset-block-start: var(--size-2);
+      inset-inline-end: var(--size-2);
+      translate: 22% -10%;
+      inline-size: 130px;
+    }
 
     .blog-menu-btn {
       grid-area: icon;
