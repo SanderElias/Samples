@@ -144,6 +144,14 @@
     "largeImage": "/assets/snapshots/blog-why-angular.png"
   },
   {
+    "path": "/blog/hierarchical-di",
+    "modulePath": "/articles/hierarchical-di.md",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
+    "title": "Injecting Sanity: Hierarchical DI from Scratch",
+    "description": "Demystifying hierarchical dependency injection by building a working scoped injector from scratch in ~120 lines of TypeScript—no magic included.",
+    "largeImage": "/assets/snapshots/blog-hierarchical-di.png"
+  },
+  {
     "path": "/blog/lRbieN5vsLvExImY",
     "modulePath": "/articles/code-guidish-why.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
@@ -324,8 +332,8 @@
     "modulePath": "/articles/hierarchical-di.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "Injecting Sanity: Hierarchical DI from Scratch",
-    "description": "",
-    "largeImage": "/assets/snapshots/blog-zq3CxztTpK5Qylmj.png"
+    "description": "Demystifying hierarchical dependency injection by building a working scoped injector from scratch in ~120 lines of TypeScript—no magic included.",
+    "largeImage": "/assets/snapshots/blog-hierarchical-di.png"
   },
   {
     "path": "/boxes",
