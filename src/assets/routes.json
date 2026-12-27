@@ -320,6 +320,14 @@
     "largeImage": "/assets/snapshots/blog-xYj937jtgycHjWm1.png"
   },
   {
+    "path": "/blog/zq3CxztTpK5Qylmj",
+    "modulePath": "/articles/hierarchical-di.md",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
+    "title": "Inject funny title here...",
+    "description": "",
+    "largeImage": "/assets/snapshots/blog-zq3CxztTpK5Qylmj.png"
+  },
+  {
     "path": "/boxes",
     "modulePath": "/src/app/boxes",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/src/app/boxes",
