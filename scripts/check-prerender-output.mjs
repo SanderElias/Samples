@@ -125,6 +125,19 @@ async function verifyStaticFiles(articles) {
 
   if (!(await exists(notFoundPath))) {
     failures.push('dist/samples/browser/404.html is missing');
+  } else {
+    const notFoundHtml = await readFile(notFoundPath, 'utf8');
+    if (!notFoundHtml.includes('<se-blogs')) {
+      failures.push(
+        '404.html is not generated from the prerendered blog 404 article'
+      );
+    }
+    if (!notFoundHtml.includes('noindex')) {
+      failures.push('404.html is missing robots noindex');
+    }
+    if (notFoundHtml.includes('rel="canonical"')) {
+      failures.push('404.html should not declare a canonical link');
+    }
   }
 
   if (!(await exists(llmsPath))) {
@@ -140,7 +153,9 @@ async function verifyStaticFiles(articles) {
     failures.push('llms.txt is missing Markdown links');
   }
 
-  const draft = articles.find(item => item && !item.published && item.name && item.name !== '404');
+  const draft = articles.find(
+    item => item && !item.published && item.name && item.name !== '404'
+  );
   if (draft && llms.includes(`/blog/${draft.name}`)) {
     failures.push(`llms.txt leaked unpublished draft /blog/${draft.name}`);
   }

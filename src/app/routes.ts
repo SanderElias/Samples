@@ -38,6 +38,11 @@ export const routes: Routes = [
     loadComponent: () => import('./demo.component').then(m => m.DemoComponent),
     children: [
       {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'routeList'
+      },
+      {
         path: 'filterSamp',
         data: {
           completeStatic: true,
@@ -525,9 +530,13 @@ export const routes: Routes = [
           import('./poll-sample/poll-sample.component').then(
             m => m.PollSampleComponent
           )
-      },
-
-      { path: '**', redirectTo: 'routeList' }
+      }
     ]
+  },
+  {
+    path: '**',
+    data: { notFound: true },
+    loadComponent: () =>
+      import('./blogs/blogs.component').then(m => m.BlogsComponent)
   }
 ];

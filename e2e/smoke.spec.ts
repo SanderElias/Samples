@@ -187,10 +187,10 @@ test.describe('Blog smoke tests', () => {
       });
 
       await expect(page.locator('se-blogs header h1')).toHaveText(
-        'Article not found.'
+        'Page not found'
       );
       await expect(page.locator('article.rich-text')).toContainText(
-        "can't find the article"
+        "can't find the page or article"
       );
       expect(collector.errors).toEqual([]);
     } finally {
