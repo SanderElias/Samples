@@ -323,7 +323,7 @@
     "path": "/blog/zq3CxztTpK5Qylmj",
     "modulePath": "/articles/hierarchical-di.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
-    "title": "Inject funny title here...",
+    "title": "Injecting Sanity: Hierarchical DI from Scratch",
     "description": "",
     "largeImage": "/assets/snapshots/blog-zq3CxztTpK5Qylmj.png"
   },
