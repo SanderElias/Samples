@@ -210,5 +210,15 @@
     "published": true,
     "dateAdded": "2026-12-20T14:55:00.000Z",
     "datePublished": "2026-12-20T15:58:12.000Z"
+  },
+  {
+    "id": "zq3CxztTpK5Qylmj",
+    "description": "Demystifying hierarchical dependency injection by building a working scoped injector from scratch in ~120 lines of TypeScript—no magic included.",
+    "tags": [],
+    "name": "hierarchical-di",
+    "title": "Injecting Sanity: Hierarchical DI from Scratch",
+    "published": true,
+    "dateAdded": "2026-12-27T10:38:46.752Z",
+    "datePublished": "2026-12-27T12:51:00.000Z"
   }
 ]

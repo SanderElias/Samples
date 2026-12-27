@@ -69,7 +69,7 @@ flowchart LR
 
 ## For AI assistants 🤖
 
-- **Always** read and prioritize `TESTING.md` (canonical testing instructions), `lmm-angular.txt` (Angular style guide), and `package.json` (check the `wireit` section) when answering questions or suggesting code/CI changes.
+- **Always** read and prioritize `TESTING.md` (canonical testing instructions), `.agents/skills/angular-developer/` (Angular v22 guidelines), and `package.json` (check the `wireit` section) when answering questions or suggesting code/CI changes.
 - Preferred test commands: `pnpm test` or `ng test samples --watch=false`. Coverage output: `coverage/<project>/index.html`.
 - Prefer the existing jcodemunch index for workspace exploration and code
   search. Avoid rescanning the full repository unless the index is stale or the
@@ -80,4 +80,4 @@ flowchart LR
   are refactored to reactive state first.
 - Before proposing changes, check `package.json`, `angular.json`, and `TESTING.md`, and report which files were consulted.
 
-(See `copilot-instructions.md` for machine-readable assistant guidance.)
+(See `AGENTS.md` for machine-readable assistant guidance.)
