@@ -102,7 +102,7 @@ Well, that's one use. But remember our `PitchedProducts`? It returns an array, s
 Think. That. One. Through. ;)
 
 Of course there are many solutions, and multiple patterns that cater for a relatively simple use case like that.
-If your mind goes to: "Oh, I will just put the complete product in the inputs," well, [Dumb and Dumber](./dumb-and-dumber.md) is probably something you should read.
+If your mind goes to: "Oh, I will just put the complete product in the inputs," well, [Dumb and Dumber](/blog/dumb-and-dumber) is probably something you should read.
 
 Btw, passing the product in as an input isn't the worst pattern, but it creates a coupling that is not always desirable. Plus, it can lead to a lot of boilerplate code. But back to the program — I was talking about DI. Let's try to stay on track a bit.
 
