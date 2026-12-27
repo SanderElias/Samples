@@ -54,7 +54,8 @@ describe('BlogsComponent', () => {
         provideRouter(
           [
             { path: 'blog', component: BlogsComponent },
-            { path: 'blog/:id', component: BlogsComponent }
+            { path: 'blog/:id', component: BlogsComponent },
+            { path: '**', data: { notFound: true }, component: BlogsComponent }
           ],
           withComponentInputBinding()
         )
@@ -93,7 +94,7 @@ describe('BlogsComponent', () => {
     });
   });
 
-  it('shows Article not found heading for unknown slugs once catalog loads', async () => {
+  it('shows Page not found heading for unknown slugs once catalog loads', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl(
       '/blog/missing-slug',
@@ -101,7 +102,23 @@ describe('BlogsComponent', () => {
     );
     await harness.fixture.whenStable();
 
-    expect(component.$heading()).toBe('Article not found.');
+    expect(component.$heading()).toBe('Page not found');
+    expect(component.$articleUrl()).toBe('/assets/articles/404.md');
+    expect(component.$formattedDate()).toBeUndefined();
+    expect(component.$adjacentArticles()).toEqual({});
+  });
+
+  it('renders the 404 article on unmatched wildcard routes without article metadata', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl(
+      '/completely-unknown-path',
+      BlogsComponent
+    );
+    await harness.fixture.whenStable();
+
+    expect(component.$isNotFound()).toBe(true);
+    expect(component.$isRealArticle()).toBe(false);
+    expect(component.$heading()).toBe('Page not found');
     expect(component.$articleUrl()).toBe('/assets/articles/404.md');
     expect(component.$formattedDate()).toBeUndefined();
     expect(component.$adjacentArticles()).toEqual({});

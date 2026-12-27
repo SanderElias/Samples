@@ -2,13 +2,18 @@ import { createHash } from 'node:crypto';
 import { glob, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-const browserDistDir = resolve(process.cwd(), 'dist/samples/browser');
+const workspaceRoot = process.cwd();
+const browserDistDir = resolve(workspaceRoot, 'dist/samples/browser');
+const articleListPath = resolve(workspaceRoot, 'articles/articleList.json');
 const inlineScriptPattern =
   /<script(?![^>]*(?:\bsrc=|\btype=["']application\/json["']))[^>]*>([\s\S]*?)<\/script>/gi;
 const cspScriptSrcPattern = /(script-src\s+'self')([^;"]*)/;
 const linkTagPattern = /<link\b[^>]*>/gi;
 const modulePreloadRelPattern = /\brel=["']modulepreload["']/i;
-const relativeHrefPattern = /(\bhref=["'])(?!\/|https?:\/\/|data:)([^"']+["'])/i;
+const relativeHrefPattern =
+  /(\bhref=["'])(?!\/|https?:\/\/|data:)([^"']+["'])/i;
+const canonicalLinkPattern = /<link\b[^>]*\brel=["']canonical["'][^>]*>\s*/gi;
+const ogUrlMetaPattern = /<meta\b[^>]*\bproperty=["']og:url["'][^>]*>\s*/gi;
 
 /**
  * Post-processes prerendered HTML files in `dist/samples/browser`:
@@ -19,6 +24,9 @@ const relativeHrefPattern = /(\bhref=["'])(?!\/|https?:\/\/|data:)([^"']+["'])/i
  *    root-relative paths (`/chunk-*.js`) so hosts that promote `<link>` tags
  *    into HTTP `Link` / Early Hints headers (e.g. Cloudflare Pages) resolve
  *    chunks from `/` rather than nested route directories like `/routeList/`.
+ * 3. Emits `dist/samples/browser/404.html` from the prerendered `articles/404.md`
+ *    page (with canonical/og:url stripped) so Cloudflare Pages serves the same
+ *    blog-styled 404 page with a real HTTP 404 status.
  *
  * Keeps `src/index.html` strict (`script-src 'self'`) without `'unsafe-inline'`
  * while allowing Angular event replay to execute on prerendered routes.
@@ -54,9 +62,37 @@ async function main() {
     }
   }
 
+  const emitted404From = await emitPrerenderedNotFoundPage();
+
   console.log(
-    `Applied Angular event-replay CSP hashes to ${updatedCspFiles} files and normalized modulepreload hrefs in ${updatedPreloadFiles} prerendered HTML files.`
+    `Applied Angular event-replay CSP hashes to ${updatedCspFiles} files, normalized modulepreload hrefs in ${updatedPreloadFiles} files, and wrote 404.html from ${emitted404From}.`
   );
+}
+
+async function emitPrerenderedNotFoundPage() {
+  const articles = JSON.parse(await readFile(articleListPath, 'utf8'));
+  const notFoundArticle = articles.find(
+    article => article?.name === '404' && article.id
+  );
+  if (!notFoundArticle) {
+    throw new Error(
+      'Could not find "404" article entry in articles/articleList.json'
+    );
+  }
+
+  const sourcePath = resolve(
+    browserDistDir,
+    'blog',
+    notFoundArticle.id,
+    'index.html'
+  );
+  const html = await readFile(sourcePath, 'utf8');
+  const sanitized = html
+    .replace(canonicalLinkPattern, '')
+    .replace(ogUrlMetaPattern, '');
+
+  await writeFile(resolve(browserDistDir, '404.html'), sanitized, 'utf8');
+  return `/blog/${notFoundArticle.id}`;
 }
 
 function collectAngularReplayHashes(html) {
