@@ -1,9 +1,6 @@
 // import "zone.js"
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import {
-  provideClientHydration,
-  withIncrementalHydration
-} from '@angular/platform-browser';
+import { provideClientHydration } from '@angular/platform-browser';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 
 import { HttpGetCachingInterceptor } from './util/http-cache-system';
@@ -14,7 +11,7 @@ export const appConfig = {
   providers: [
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(withInterceptors([HttpGetCachingInterceptor])),
-    provideClientHydration(withIncrementalHydration()),
+    provideClientHydration(),
     { provide: MetaData, useClass: ClientMetaData }
   ]
 };

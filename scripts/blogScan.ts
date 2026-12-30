@@ -1,5 +1,6 @@
 import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+
 import type { Id } from '../src/app/in-mem-sample/in-mem.model';
 import { createUniqueId } from '../src/app/util/random-things.ts';
 
@@ -18,6 +19,7 @@ interface Article {
   tags: string[];
   published?: boolean;
   dateAdded: string;
+  datePublished?: string;
 }
 
 const articles: Article[] = [];
@@ -44,8 +46,8 @@ for (const file of files) {
       const name = file.name.substring(0, file.name.length - 3);
       const path = join(articlesPath, file.name);
       const contents = await readFile(path, 'utf-8');
-      const titleSearch = contents.match(/# (.*)/);
-      const title = titleSearch ? titleSearch[1] : 'Untitled';
+      const titleSearch = contents.match(/^#\s+(.+)$/m);
+      const title = titleSearch ? titleSearch[1].trim() : 'Untitled';
       const idx = articles.findIndex(a => a.name === name);
       if (idx === -1) {
         articles.push({
@@ -73,6 +75,10 @@ for (const file of files) {
 if (changes === 0) {
   console.warn('No updated articles found to write to articleList.json');
 } else {
-  await writeFile(articleListPath, JSON.stringify(articles, null, 2), 'utf-8');
+  await writeFile(
+    articleListPath,
+    `${JSON.stringify(articles, null, 2)}\n`,
+    'utf-8'
+  );
   console.log(`Wrote ${articles.length} articles to articleList.json`);
 }

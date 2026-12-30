@@ -1,7 +1,4 @@
-const randomChar = () =>
-  String.fromCharCode(Math.floor(Math.random() * 26) + 97);
-const createId = () =>
-  Date.now().toString(36) + '-' + randomChar() + randomChar() + randomChar();
+import { createUniqueId } from '../util/random-things';
 
 export type BinNodeId = string;
 
@@ -25,7 +22,7 @@ export const createNode = (
   right?: BinNodeId
 ): BinNode => {
   const newNode = {
-    id: createId(),
+    id: createUniqueId(),
     parentId,
     value,
     left,
@@ -50,22 +47,22 @@ export function addNode(node: BinNode, parent = getRoot()) {
     return node;
   }
   if (node.value < parent.value) {
-    if (parent.left === undefined) {
+    const leftChild = getNode(parent.left);
+    if (leftChild === undefined) {
       parent.left = node.id;
       node.parentId = parent.id;
       return node;
-    } else {
-      return addNode(node, getNode(parent.left));
     }
+    return addNode(node, leftChild);
   }
   if (node.value > parent.value) {
-    if (parent.right === undefined) {
+    const rightChild = getNode(parent.right);
+    if (rightChild === undefined) {
       parent.right = node.id;
       node.parentId = parent.id;
       return node;
-    } else {
-      return addNode(node, getNode(parent.right));
     }
+    return addNode(node, rightChild);
   }
   if (node.value === parent.value) {
     console.warn('thrown away duplicate value');

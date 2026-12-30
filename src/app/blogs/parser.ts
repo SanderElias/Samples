@@ -1,8 +1,13 @@
 import { blockIconExtension, renderBlockIconBlockquote } from './block-icon';
-import { escapeMermaidSource } from './mermaid';
 
 export type MarkDown = string;
 
+/**
+ * Parses blog Markdown to HTML with syntax highlighting, Mermaid fences,
+ * external-link safety attributes, and GitHub-style alert callouts.
+ * Kept as one cohesive lazy-loaded unit rather than split across micro-helpers
+ * so `marked` and `highlight.js` stay isolated behind a single dynamic boundary.
+ */
 export async function parser(content: MarkDown): Promise<string> {
   // dynamically import marked to reduce initial bundle size
   const { Marked } = await import('marked');
@@ -80,10 +85,13 @@ export async function parser(content: MarkDown): Promise<string> {
     .use({
       gfm: true
     })
-    // .use(markedFootnote())
     .parse(content);
 
   return context;
+}
+
+function escapeMermaidSource(value: string) {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 }
 
 function escapeAttribute(value: string) {

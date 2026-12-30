@@ -1,0 +1,8 @@
+{
+  "/api/blog-meta": {
+    "target": "http://127.0.0.1:4210",
+    "secure": false,
+    "changeOrigin": true,
+    "xfwd": true
+  }
+}

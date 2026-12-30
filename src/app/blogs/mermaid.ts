@@ -12,10 +12,6 @@ interface MermaidApi {
 let mermaidLoader: Promise<MermaidApi> | undefined;
 let mermaidRenderCount = 0;
 
-export function escapeMermaidSource(value: string) {
-  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
-}
-
 function decodeHtmlEntities(value: string) {
   return value
     .replaceAll('&amp;gt;', '>')
@@ -26,32 +22,66 @@ function decodeHtmlEntities(value: string) {
 }
 
 function loadMermaid() {
-  if (!mermaidLoader) {
-    mermaidLoader = import('mermaid').then(({ default: mermaid }) => mermaid);
-  }
-
+  mermaidLoader ??= import('mermaid').then(({ default: mermaid }) => mermaid);
   return mermaidLoader;
 }
 
-if (typeof HTMLElement !== 'undefined') {
-  class MermaidDiagramElement extends HTMLElement {
-    #renderToken = 0;
+function currentMermaidTheme(): 'default' | 'dark' {
+  const prefersDark =
+    typeof matchMedia !== 'undefined' &&
+    matchMedia('(prefers-color-scheme: dark)').matches;
+  return prefersDark ? 'dark' : 'default';
+}
 
-    connectedCallback() {
-      void this.#render();
+/**
+ * Registers the `<mermaid-diagram>` custom element once in the browser so
+ * Markdown Mermaid fences render lazily on demand.
+ */
+export function registerMermaidElement(): void {
+  if (
+    typeof HTMLElement === 'undefined' ||
+    typeof customElements === 'undefined' ||
+    customElements.get('mermaid-diagram')
+  ) {
+    return;
+  }
+
+  // Defer Mermaid rendering to a custom element because articles may be
+  // prerendered statically or loaded asynchronously on the client.
+  customElements.define('mermaid-diagram', MermaidDiagramElement);
+}
+
+class MermaidDiagramElement extends HTMLElement {
+  #renderToken = 0;
+  #source = '';
+  #themeMedia?: MediaQueryList;
+  #onThemeChange = () => {
+    void this.#render();
+  };
+
+  connectedCallback() {
+    if (!this.#source) {
+      this.#source = decodeHtmlEntities(this.textContent ?? '').trim();
+    }
+    if (typeof matchMedia !== 'undefined') {
+      this.#themeMedia = matchMedia('(prefers-color-scheme: dark)');
+      this.#themeMedia.addEventListener('change', this.#onThemeChange);
+    }
+    void this.#render();
+  }
+
+  disconnectedCallback() {
+    this.#renderToken++;
+    this.#themeMedia?.removeEventListener('change', this.#onThemeChange);
+  }
+
+  async #render() {
+    if (!this.#source) {
+      return;
     }
 
-    disconnectedCallback() {
-      this.#renderToken++;
-    }
-
-    async #render() {
-      const source = decodeHtmlEntities(this.textContent ?? '').trim();
-      if (!source) {
-        return;
-      }
-
-      const token = ++this.#renderToken;
+    const token = ++this.#renderToken;
+    try {
       const mermaid = await loadMermaid();
       if (token !== this.#renderToken) {
         return;
@@ -59,16 +89,12 @@ if (typeof HTMLElement !== 'undefined') {
 
       mermaid.initialize({
         startOnLoad: false,
-        theme:
-          typeof matchMedia !== 'undefined' &&
-          matchMedia('(prefers-color-scheme: dark)').matches
-            ? 'dark'
-            : 'default'
+        theme: currentMermaidTheme()
       });
 
       const { svg, bindFunctions } = await mermaid.render(
         `mermaid-${++mermaidRenderCount}`,
-        source
+        this.#source
       );
 
       if (token !== this.#renderToken) {
@@ -77,15 +103,8 @@ if (typeof HTMLElement !== 'undefined') {
 
       this.innerHTML = svg;
       bindFunctions?.(this);
+    } catch (error) {
+      console.error('Failed to render Mermaid diagram:', error);
     }
-  }
-
-  if (
-    typeof customElements !== 'undefined' &&
-    !customElements.get('mermaid-diagram')
-  ) {
-    // The upstream plugin renders Mermaid immediately; we defer that work to a
-    // custom element because this app loads article HTML asynchronously.
-    customElements.define('mermaid-diagram', MermaidDiagramElement);
   }
 }

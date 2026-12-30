@@ -1,0 +1,165 @@
+<header>
+  <p class="eyebrow">Local tools</p>
+  <h1>Blog metadata</h1>
+  <p>Changes are written directly to <code>articles/articleList.json</code>.</p>
+</header>
+
+@if (store.$loadError(); as loadError) {
+  <p class="message error" role="alert">{{ loadError }}</p>
+} @else if (store.articles.isLoading()) {
+  <p class="message" role="status">Loading articles…</p>
+} @else if (store.$articles().length > 0) {
+  <label class="article-picker">
+    <span>Article</span>
+    <select
+      #picker
+      [value]="$selectedId()"
+      (change)="selectArticle(picker.value, picker)"
+    >
+      @if (!$selectedId()) {
+        <option value="" disabled selected>Select an article…</option>
+      }
+      @for (candidate of store.$articles(); track candidate.id) {
+        <option [value]="candidate.id">
+          {{ candidate.title }}{{ candidate.published ? '' : ' (draft)' }}
+        </option>
+      }
+    </select>
+  </label>
+
+  @if ($selectedArticle(); as article) {
+    <form (submit)="save($event)">
+      <div class="article-status">
+        <div class="status-badges">
+          <span class="status" [class.draft]="!article.published">
+            {{ article.published ? 'Published' : 'Draft' }}
+          </span>
+          <a
+            class="view-link"
+            [routerLink]="[
+              '/blog',
+              article.published ? article.name : article.id
+            ]"
+          >
+            View article
+          </a>
+        </div>
+
+        <dl>
+          <div>
+            <dt>Slug</dt>
+            <dd>{{ article.name }}</dd>
+          </div>
+          <div>
+            <dt>Added</dt>
+            <dd>
+              <time [attr.datetime]="article.dateAdded">
+                {{ formatDate(article.dateAdded) }}
+              </time>
+            </dd>
+          </div>
+          <div>
+            <dt>Published</dt>
+            <dd>
+              @if (article.datePublished; as datePublished) {
+                <time [attr.datetime]="datePublished">
+                  {{ formatDate(datePublished) }}
+                </time>
+              } @else {
+                Not yet
+              }
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="readonly-field">
+        <span class="field-label">Title</span>
+        <p class="readonly-value">{{ article.title }}</p>
+        <p class="help">
+          Read-only — derived from the Markdown <code># H1</code> heading in
+          <code>articles/{{ article.name }}.md</code> (synced by
+          <code>scripts/blogScan.ts</code>).
+        </p>
+      </div>
+
+      <label>
+        <span class="field-heading">
+          <span>Description</span>
+          <span class="char-count">
+            {{ articleForm.description().value().length }} /
+            {{ maxDescriptionLength }}
+          </span>
+        </span>
+        <textarea
+          [formField]="articleForm.description"
+          rows="4"
+          aria-describedby="description-help"
+        ></textarea>
+      </label>
+      <p id="description-help" class="help">
+        Used for the blog sidebar tooltip and Open Graph / SEO meta description.
+      </p>
+      @if (
+        (articleForm.description().touched() ||
+          articleForm.description().dirty()) &&
+        articleForm.description().invalid()
+      ) {
+        <p class="field-error" role="alert">
+          {{ articleForm.description().errors()[0]?.message }}
+        </p>
+      }
+
+      <label>
+        <span>Tags</span>
+        <input
+          [formField]="articleForm.tags"
+          type="text"
+          aria-describedby="tags-help"
+        />
+      </label>
+      <p id="tags-help" class="help">Separate tags with commas.</p>
+      @if (
+        (articleForm.tags().touched() || articleForm.tags().dirty()) &&
+        articleForm.tags().invalid()
+      ) {
+        <p class="field-error" role="alert">
+          {{ articleForm.tags().errors()[0]?.message }}
+        </p>
+      }
+
+      <div class="actions">
+        <button
+          type="submit"
+          [disabled]="articleForm().submitting() || articleForm().invalid()"
+          [attr.aria-busy]="articleForm().submitting() || null"
+        >
+          {{ articleForm().submitting() ? 'Saving…' : 'Save metadata' }}
+        </button>
+        @if (!article.published) {
+          <button
+            class="publish"
+            type="button"
+            (click)="publish()"
+            [disabled]="articleForm().submitting() || articleForm().invalid()"
+            [attr.aria-busy]="articleForm().submitting() || null"
+          >
+            Publish
+          </button>
+        }
+      </div>
+    </form>
+  } @else {
+    <p class="message error" role="alert">
+      Article “{{ $requestedId() }}” was not found. Select an article above to
+      edit.
+    </p>
+  }
+}
+
+@if (store.status(); as status) {
+  <p class="message success" role="status">{{ status }}</p>
+}
+@if (store.error(); as error) {
+  <p class="message error" role="alert">{{ error }}</p>
+}

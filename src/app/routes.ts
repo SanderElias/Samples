@@ -1,6 +1,24 @@
 import type { Routes } from '@angular/router';
 
+import { environment } from '../environments/environment';
+
+const localBlogRoutes: Routes = environment.production
+  ? []
+  : [
+      {
+        path: 'blog/meta-edit',
+        loadComponent: () =>
+          import('./blogs/blog-meta-editor/blog-meta-editor.component')
+      },
+      {
+        path: 'blog/meta-edit/:id',
+        loadComponent: () =>
+          import('./blogs/blog-meta-editor/blog-meta-editor.component')
+      }
+    ];
+
 export const routes: Routes = [
+  ...localBlogRoutes,
   {
     path: 'blog',
     loadComponent: () =>
@@ -19,6 +37,11 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./demo.component').then(m => m.DemoComponent),
     children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'routeList'
+      },
       {
         path: 'filterSamp',
         data: {
@@ -507,9 +530,13 @@ export const routes: Routes = [
           import('./poll-sample/poll-sample.component').then(
             m => m.PollSampleComponent
           )
-      },
-
-      { path: '**', redirectTo: 'routeList' }
+      }
     ]
+  },
+  {
+    path: '**',
+    data: { notFound: true },
+    loadComponent: () =>
+      import('./blogs/blogs.component').then(m => m.BlogsComponent)
   }
 ];

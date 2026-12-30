@@ -134,7 +134,7 @@ TypeScript doesn't have named parameters, so objects are often great, _when they
 
 When a UI component grows past 5 inputs/outputs, stop and check if you are missing one of these:
 
-1. **A shared feature or scoped service (DI):** Most components in an app aren't mythical ["dumb presentational components"](/blog/dumb-and-dumber). Apps are built around features, and a feature has models (and sub-models) tied to it. Passing those models down via inputs and bubbling actions back up via outputs is just noisy plumbing. Injecting a feature service, or adding a small scoped store for a handful of closely-knit components with the business logic abstracted into it (see [Stating the state of state](/blog/state-of-state)), keeps things as simple as possible and drops input/output counts dramatically. Even in a list, passing just an `id` and letting the child pull what it needs from the feature service beats drilling a whole hydrated data tree down from a bloated parent.
+1. **A shared feature or scoped service ([hierarchical DI](/blog/hierarchical-di)):** Most components in an app aren't mythical ["dumb presentational components"](/blog/dumb-and-dumber). Apps are built around features, and a feature has models (and sub-models) tied to it. Passing those models down via inputs and bubbling actions back up via outputs is just noisy plumbing. Injecting a feature service, or adding a small scoped store for a handful of closely-knit components with the business logic abstracted into it (see [Stating the state of state](/blog/state-of-state)), keeps things as simple as possible and drops input/output counts dramatically. Even in a list, passing just an `id` and letting the child pull what it needs from the feature service beats drilling a whole hydrated data tree down from a bloated parent.
 2. **Composition (`ng-content`):** Instead of configuring every button and flag from the outside, project the variable parts:
 
    ```html
@@ -178,7 +178,7 @@ Injected dependencies are just inputs that happen to live inside the class inste
 
 If a component or service injects 8 or 10 things, it is almost always doing too much orchestration in one place, and writing a unit test for it turns into 60 lines of mock setup before you even reach the first `expect`.
 
-Same fix as Rule 8: split the code-unit, or introduce a cohesive facade service that owns one real workflow. Just don't build a "grab-bag" `AppServices` facade that re-exports eight unrelated services under one roof. That is the exact same rug-sweeping trick as a `params` object.
+Same fix as Rule 8: split the code-unit, or introduce a cohesive facade service that owns one real workflow (scoped to the right branch with [hierarchical DI](/blog/hierarchical-di)). Just don't build a "grab-bag" `AppServices` facade that re-exports eight unrelated services under one roof. That is the exact same rug-sweeping trick as a `params` object.
 
 ## 10. Be frugal with 3rd-party dependencies
 

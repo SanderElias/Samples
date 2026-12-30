@@ -1,5 +1,7 @@
-import type { Token, Tokens, TokenizerAndRendererExtension } from 'marked';
+import type { Token, TokenizerAndRendererExtension,Tokens } from 'marked';
 
+// Uppercase keys match GitHub-flavored Markdown alert tokens (`[!TIP]`,
+// `[!NOTE]`, etc.) at the external syntax boundary (Rule 6 boundary exception).
 const icons = {
   TIP: '💡',
   WARNING: '⚠️',

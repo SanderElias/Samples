@@ -1,4 +1,4 @@
-import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
@@ -12,7 +12,7 @@ const articleListJson = JSON.parse(
 
 describe('Bloglist (prerender guard)', () => {
   beforeEach(() => {
-    // stub global fetch so httpResource can read the articles list during tests
+    // stub global fetch so httpResource and HttpClient can read the articles list during tests
     vi.stubGlobal('fetch', (input: RequestInfo) => {
       const url = typeof input === 'string' ? input : String(input);
       if (url.endsWith('/assets/articles/articleList.json')) {
@@ -24,7 +24,7 @@ describe('Bloglist (prerender guard)', () => {
     });
 
     TestBed.configureTestingModule({
-      providers: [Bloglist, provideHttpClient(withXhr())]
+      providers: [Bloglist, provideHttpClient()]
     });
   });
 

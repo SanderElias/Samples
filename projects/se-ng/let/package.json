@@ -1,4 +1,7 @@
 {
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
   "name": "@se-ng/let",
   "version": "20.0.2",
   "private": false,
@@ -6,9 +9,6 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/SanderElias/Samples/tree/master/projects/se-ng/let"
-  },
-  "dependencies": {
-    "tslib": "2.8.1"
   },
   "peerDependencies": {
     "rxjs": ">=7",

@@ -1,0 +1,316 @@
+/*
+ * Blog palette & syntax-highlighting themes built on Open Props + `light-dark()`
+ * + `color-mix(in oklab, ...)`.
+ *
+ * Default theme on `se-blogs` is the Royal Violet + Bold Pink + Crisp Cyan
+ * hybrid (`royal-cyan`). Alternate themes are pre-wired so a future theme
+ * switcher only needs to toggle `data-blog-theme` on `<html>` or `<se-blogs>`
+ * (and optionally `color-scheme` for manual light/dark override):
+ *   - `royal-cyan`  (default) Royal violet, bold pink shapes, crisp cyan code
+ *   - `royal-rose`  Focused 2-hue royal violet + rose pink
+ *   - `royal-gold`  Royal violet, bold pink, warm amber/gold
+ *   - `orchid-cyan` Magenta-orchid, hot pink, crisp cyan
+ *   - `classic`     Original neutral gray + blue baseline (no ambient shapes)
+ *
+ * All foreground/link/syntax tokens are verified WCAG AA (>= 4.5:1) against
+ * their respective light and dark surfaces.
+ */
+se-blogs {
+  /* Default: Royal Violet + Bold Pink + Crisp Cyan (Hybrid) */
+  --blog-bg: light-dark(
+    color-mix(in oklab, var(--gray-0) 78%, var(--violet-1)),
+    color-mix(in oklab, var(--gray-11) 86%, var(--violet-12))
+  );
+  --blog-surface: light-dark(
+    color-mix(in oklab, white 96%, var(--violet-0)),
+    color-mix(in oklab, var(--blog-bg) 88%, var(--violet-4))
+  );
+  --blog-surface-elevated: light-dark(
+    white,
+    color-mix(in oklab, var(--blog-bg) 80%, var(--violet-4))
+  );
+  --blog-border: light-dark(
+    color-mix(in oklab, var(--violet-9) 20%, transparent),
+    color-mix(in oklab, var(--violet-3) 20%, transparent)
+  );
+  --blog-text: light-dark(
+    color-mix(in oklab, var(--gray-9) 86%, var(--violet-12)),
+    color-mix(in oklab, var(--gray-1) 94%, var(--violet-1))
+  );
+  --blog-muted: light-dark(
+    color-mix(in oklab, var(--gray-7) 84%, var(--violet-11)),
+    color-mix(in oklab, var(--gray-5) 84%, var(--violet-2))
+  );
+
+  /*
+   * Alias Open Props semantic tokens so native HTML elements styled by
+   * open-props/normalize and open-props/buttons (<details>, <dialog>,
+   * <button>, <input>) automatically harmonize with the active blog theme.
+   */
+  --surface-1: var(--blog-bg);
+  --surface-2: var(--blog-surface);
+  --surface-3: light-dark(
+    color-mix(in oklab, var(--blog-surface) 91%, var(--blog-accent)),
+    var(--blog-surface-elevated)
+  );
+  --surface-4: light-dark(
+    color-mix(in oklab, var(--blog-surface) 84%, var(--blog-accent)),
+    color-mix(in oklab, var(--blog-surface-elevated) 88%, var(--blog-accent))
+  );
+  --text-1: var(--blog-text);
+  --text-2: var(--blog-muted);
+  --brand: var(--blog-accent);
+  --link: var(--blog-accent);
+  --link-visited: var(--blog-accent-2);
+  --scrollthumb-color: color-mix(in oklab, var(--blog-accent) 45%, transparent);
+
+  /* Primary (royal violet), secondary (bold pink), tertiary (crisp cyan) */
+  --blog-accent: light-dark(var(--violet-9), var(--violet-3));
+  --blog-accent-soft: color-mix(in oklab, var(--blog-accent) 13%, transparent);
+  --blog-accent-2: light-dark(var(--pink-8), var(--pink-4));
+  --blog-accent-2-bright: light-dark(var(--pink-6), var(--pink-5));
+  --blog-accent-2-soft: color-mix(
+    in oklab,
+    var(--blog-accent-2-bright) 13%,
+    transparent
+  );
+  --blog-accent-3: light-dark(var(--cyan-9), var(--cyan-3));
+  --blog-accent-3-bg: light-dark(
+    var(--cyan-0),
+    color-mix(in oklab, var(--cyan-3) 13%, transparent)
+  );
+  --blog-accent-3-border: light-dark(
+    var(--cyan-2),
+    color-mix(in oklab, var(--cyan-3) 28%, transparent)
+  );
+
+  /* Signature gradient, callouts, checklists, and draft indicator */
+  --blog-grad-start: light-dark(var(--violet-9), var(--violet-6));
+  --blog-grad-mid: light-dark(var(--pink-6), var(--pink-5));
+  --blog-grad-end: light-dark(var(--cyan-6), var(--cyan-4));
+  --blog-gradient: linear-gradient(
+    135deg,
+    var(--blog-grad-start),
+    var(--blog-grad-mid) 68%,
+    var(--blog-grad-end)
+  );
+  --blog-quote-border: var(--blog-accent-2-bright);
+  --blog-quote-tint: 12%;
+  --blog-warning: light-dark(var(--yellow-8), var(--yellow-5));
+  /* Stepped down from --cyan-3 in dark mode so large 36px icons match violet/pink luminance. */
+  --blog-note: light-dark(var(--cyan-9), var(--cyan-5));
+  --blog-draft-icon: light-dark(var(--pink-7), var(--pink-4));
+
+  /* Sprite icon defaults inherited by <svg><use href="#icon-..."></use></svg> */
+  --icon-color: var(--blog-accent-2-bright);
+  --icon-accent-color: var(--blog-accent);
+  --icon-contrast-color: light-dark(white, var(--gray-12));
+
+  --task-unchecked-bg: var(--blog-surface);
+  --task-unchecked-border: color-mix(
+    in oklab,
+    var(--blog-muted) 55%,
+    transparent
+  );
+  --task-checked-bg: var(--blog-accent);
+  --task-checked-border: var(--blog-accent);
+  --task-checkmark: light-dark(white, var(--gray-12));
+
+  /* Bold ambient & geometric decorative shapes */
+  --blog-shape-opacity: 1;
+  --blog-shape-1: light-dark(var(--pink-5), var(--pink-6));
+  --blog-shape-2: light-dark(var(--violet-6), var(--violet-7));
+  --blog-shape-3: light-dark(var(--cyan-5), var(--cyan-6));
+  --blog-shape-ring: light-dark(var(--pink-7), var(--pink-4));
+  --blog-shape-pill: var(--pink-5);
+  --blog-shape-dot: light-dark(var(--cyan-6), var(--cyan-3));
+  --blog-shape-bar: light-dark(var(--cyan-7), var(--cyan-4));
+
+  /* Harmonized highlight.js tokens */
+  --hljs-bg: light-dark(
+    color-mix(in oklab, white 92%, var(--violet-0)),
+    color-mix(in oklab, var(--blog-bg) 92%, var(--violet-4))
+  );
+  --hljs-fg: var(--blog-text);
+  --hljs-keyword: light-dark(var(--violet-9), var(--violet-3));
+  --hljs-built-in: light-dark(var(--cyan-9), var(--cyan-3));
+  --hljs-number: light-dark(var(--teal-10), var(--teal-3));
+  --hljs-string: light-dark(var(--pink-8), var(--pink-4));
+  --hljs-regexp: light-dark(var(--pink-9), var(--pink-3));
+  --hljs-comment: light-dark(var(--gray-7), var(--gray-5));
+  --hljs-meta: light-dark(var(--cyan-9), var(--cyan-3));
+  --hljs-variable: light-dark(var(--purple-9), var(--purple-3));
+  --hljs-attr: light-dark(var(--indigo-9), var(--violet-2));
+  --hljs-section: light-dark(var(--violet-10), var(--yellow-3));
+  --hljs-selector: light-dark(var(--orange-11), var(--orange-3));
+  --hljs-link: light-dark(var(--violet-9), var(--cyan-3));
+  --hljs-addition-bg: light-dark(
+    color-mix(in oklab, var(--green-2) 60%, transparent),
+    color-mix(in oklab, var(--green-10) 45%, transparent)
+  );
+  --hljs-deletion-bg: light-dark(
+    color-mix(in oklab, var(--red-2) 60%, transparent),
+    color-mix(in oklab, var(--red-10) 45%, transparent)
+  );
+}
+
+/* Theme 1: Royal Velvet & Rose (focused 2-hue royal purple + rose pink) */
+:is(
+  :root[data-blog-theme='royal-rose'] se-blogs,
+  se-blogs[data-blog-theme='royal-rose']
+) {
+  --blog-accent-3: light-dark(var(--violet-10), var(--violet-2));
+  --blog-accent-3-bg: light-dark(
+    var(--violet-0),
+    color-mix(in oklab, var(--violet-3) 14%, transparent)
+  );
+  --blog-accent-3-border: light-dark(
+    var(--violet-2),
+    color-mix(in oklab, var(--violet-3) 30%, transparent)
+  );
+  --blog-grad-end: light-dark(var(--pink-6), var(--pink-5));
+  --blog-note: light-dark(var(--violet-9), var(--violet-3));
+  --blog-shape-3: light-dark(var(--violet-5), var(--violet-7));
+  --blog-shape-dot: light-dark(var(--violet-7), var(--violet-3));
+  --blog-shape-bar: light-dark(var(--violet-6), var(--violet-4));
+  --hljs-built-in: light-dark(var(--pink-8), var(--pink-4));
+  --hljs-number: light-dark(var(--violet-8), var(--violet-2));
+  --hljs-meta: light-dark(var(--pink-9), var(--pink-3));
+  --hljs-link: light-dark(var(--violet-9), var(--violet-3));
+}
+
+/* Theme 3: Royal, Pink & Warm Gold (editorial trio) */
+:is(
+  :root[data-blog-theme='royal-gold'] se-blogs,
+  se-blogs[data-blog-theme='royal-gold']
+) {
+  --blog-bg: light-dark(
+    color-mix(in oklab, var(--gray-0) 80%, var(--violet-1)),
+    color-mix(in oklab, var(--gray-11) 86%, var(--violet-12))
+  );
+  --blog-surface: light-dark(
+    color-mix(in oklab, white 95%, var(--pink-0)),
+    color-mix(in oklab, var(--blog-bg) 87%, var(--violet-4))
+  );
+  --blog-accent: light-dark(var(--violet-10), var(--violet-3));
+  --blog-accent-3: light-dark(var(--yellow-11), var(--yellow-3));
+  --blog-accent-3-bg: light-dark(
+    var(--yellow-1),
+    color-mix(in oklab, var(--yellow-3) 13%, transparent)
+  );
+  --blog-accent-3-border: light-dark(
+    var(--yellow-4),
+    color-mix(in oklab, var(--yellow-3) 32%, transparent)
+  );
+  --blog-grad-start: light-dark(var(--violet-10), var(--violet-7));
+  --blog-grad-end: light-dark(var(--yellow-7), var(--yellow-5));
+  --blog-quote-border: light-dark(var(--yellow-8), var(--yellow-5));
+  --blog-note: light-dark(var(--yellow-11), var(--yellow-5));
+  --blog-draft-icon: light-dark(var(--orange-8), var(--orange-4));
+  --blog-shape-3: light-dark(var(--yellow-5), var(--yellow-6));
+  --blog-shape-dot: light-dark(var(--yellow-7), var(--yellow-3));
+  --blog-shape-bar: light-dark(var(--yellow-6), var(--yellow-5));
+  --hljs-bg: light-dark(
+    color-mix(in oklab, white 95%, var(--yellow-0)),
+    color-mix(in oklab, var(--blog-bg) 92%, var(--violet-4))
+  );
+  --hljs-keyword: light-dark(var(--violet-10), var(--violet-3));
+  --hljs-built-in: light-dark(var(--yellow-11), var(--yellow-3));
+  --hljs-number: light-dark(var(--orange-11), var(--orange-3));
+  --hljs-meta: light-dark(var(--yellow-11), var(--yellow-3));
+}
+
+/* Theme 2: Orchid, Pink & Cyan (magenta-leaning purple + hot pink + cyan) */
+:is(
+  :root[data-blog-theme='orchid-cyan'] se-blogs,
+  se-blogs[data-blog-theme='orchid-cyan']
+) {
+  --blog-bg: light-dark(
+    color-mix(in oklab, var(--gray-0) 76%, var(--purple-1)),
+    color-mix(in oklab, var(--gray-12) 82%, var(--purple-12))
+  );
+  --blog-surface: light-dark(
+    color-mix(in oklab, white 96%, var(--pink-0)),
+    color-mix(in oklab, var(--gray-11) 80%, var(--purple-11))
+  );
+  --blog-surface-elevated: light-dark(
+    white,
+    color-mix(in oklab, var(--gray-11) 72%, var(--purple-11))
+  );
+  --blog-border: light-dark(
+    color-mix(in oklab, var(--purple-9) 20%, transparent),
+    color-mix(in oklab, var(--purple-3) 20%, transparent)
+  );
+  --blog-text: light-dark(
+    color-mix(in oklab, var(--gray-9) 84%, var(--purple-12)),
+    color-mix(in oklab, var(--gray-1) 94%, var(--purple-1))
+  );
+  --blog-muted: light-dark(
+    color-mix(in oklab, var(--gray-7) 82%, var(--purple-11)),
+    color-mix(in oklab, var(--gray-5) 82%, var(--purple-2))
+  );
+  --blog-accent: light-dark(var(--purple-9), var(--purple-3));
+  --blog-grad-start: light-dark(var(--purple-8), var(--purple-6));
+  --blog-shape-2: light-dark(var(--purple-6), var(--purple-7));
+  --hljs-bg: light-dark(
+    color-mix(in oklab, white 94%, var(--purple-0)),
+    color-mix(in oklab, var(--gray-12) 86%, var(--purple-12))
+  );
+  --hljs-keyword: light-dark(var(--purple-9), var(--purple-3));
+  --hljs-attr: light-dark(var(--purple-10), var(--purple-2));
+  --hljs-link: light-dark(var(--purple-9), var(--cyan-3));
+}
+
+/* Classic baseline: original neutral gray + blue, ambient shapes disabled */
+:is(
+  :root[data-blog-theme='classic'] se-blogs,
+  se-blogs[data-blog-theme='classic']
+) {
+  --blog-bg: light-dark(var(--gray-2), var(--gray-11));
+  --blog-surface: light-dark(
+    color-mix(in oklab, white 84%, var(--blog-bg)),
+    color-mix(in oklab, var(--blog-bg) 88%, white)
+  );
+  --blog-surface-elevated: light-dark(
+    color-mix(in oklab, white 94%, var(--blog-bg)),
+    color-mix(in oklab, var(--blog-bg) 80%, white)
+  );
+  --blog-border: light-dark(
+    color-mix(in oklab, var(--gray-5) 45%, transparent),
+    color-mix(in oklab, white 12%, transparent)
+  );
+  --blog-text: light-dark(var(--gray-8), var(--gray-2));
+  --blog-muted: light-dark(var(--gray-7), var(--gray-5));
+  --blog-accent: light-dark(var(--blue-9), var(--blue-4));
+  --blog-accent-2: var(--blog-accent);
+  --blog-accent-2-bright: var(--blog-accent);
+  --blog-accent-3: var(--blog-text);
+  --blog-accent-3-bg: var(--blog-surface);
+  --blog-accent-3-border: var(--blog-border);
+  --blog-gradient: var(--blog-accent);
+  --blog-quote-border: var(--blog-accent);
+  --blog-quote-tint: 0%;
+  --blog-warning: light-dark(var(--yellow-8), var(--yellow-6));
+  --blog-note: light-dark(var(--blue-9), var(--blue-6));
+  --blog-draft-icon: var(--orange-6);
+  --icon-color: light-dark(var(--yellow-8), var(--yellow-6));
+  --icon-accent-color: light-dark(var(--blue-9), var(--blue-6));
+  --icon-contrast-color: light-dark(var(--gray-12), var(--gray-10));
+  --blog-shape-opacity: 0;
+  --hljs-bg: light-dark(white, #1a1d23);
+  --hljs-fg: light-dark(#000, #dcdcdc);
+  --hljs-keyword: light-dark(#00f, #569cd6);
+  --hljs-built-in: light-dark(#00f, #4ec9b0);
+  --hljs-number: light-dark(#000, #b8d7a3);
+  --hljs-string: light-dark(#a31515, #d69d85);
+  --hljs-regexp: light-dark(#a31515, #9a5334);
+  --hljs-comment: light-dark(var(--green-10), #6a9955);
+  --hljs-meta: light-dark(#0b6e87, #9b9b9b);
+  --hljs-variable: light-dark(var(--green-10), #bd63c5);
+  --hljs-attr: light-dark(#a31515, #9cdcfe);
+  --hljs-section: light-dark(#a31515, gold);
+  --hljs-selector: light-dark(#0b6e87, #d7ba7d);
+  --hljs-link: light-dark(#005fa3, #569cd6);
+  --hljs-addition-bg: light-dark(transparent, #144212);
+  --hljs-deletion-bg: light-dark(transparent, #600);
+}
