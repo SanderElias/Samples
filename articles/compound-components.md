@@ -12,9 +12,9 @@ Before reaching for a new pattern, let's draw the line clearly. Most components 
 
 - **Feature components (90% of your app):** Don't turn an `OrderSummary` or `UserProfileCard` into a compound widget. It belongs to a feature, so inject a feature or scoped service instead and keep the components thin (see [Dumb and dumber](/blog/dumb-and-dumber)).
 - **Simple, stable leaf widgets (3-5 inputs/outputs, or 6-7 if genuinely stable):** A badge, a tag input, or a compact date display should stay a single component with clean inputs and outputs. (And before building even that, check if you can just [use the platform](/blog/use-the-platform) with `<details>`, `<dialog>`, or `popover`.)
-- **The inflection point:** You are building a genuinely reusable UI primitive, that's _not_ already provided by the platform. You are already using slots, but can already feel extra modes, custom headers, custom actions, and layout variants knocking at the door. The moment you know input #8, #9, and #10 are coming next sprint, **go compound**.
+- **The inflection point:** You are building a genuinely reusable UI primitive that's _not_ already provided by the platform. You are already using slots, but can already feel extra modes, custom headers, custom actions, and layout variants knocking at the door. The moment you know input #8, #9, and #10 are coming next sprint, **go compound**.
 
-Here is the quick smell test I use: When your inputs are there to cater for more than one variant. You're adding `show-*` or `color-*` inputs. You're adding `headerMode`, or things like `headerLabel`, `footerLabel`, etc. Congratulations, you are no longer configuring a widget. You are reinventing HTML through component inputs.
+Here is the quick smell test I use: your inputs are suddenly catering to more than one variant. You're adding `show*` or `color*` inputs, a `headerMode`, or things like `headerLabel` and `footerLabel`. Congratulations, you are no longer configuring a widget. You are reinventing HTML through component inputs.
 
 > [!TIP] Compound components are overkill for a simple leaf widget, and a lifesaver the moment a component starts turning into a Swiss Army knife. A Swiss Army knife is a multi-tool. It works _okayish_, but you would rather have a dedicated tool for the job.
 
@@ -79,7 +79,7 @@ The fastest way to cut a widget's input count in half is to stop trying to rende
 <section class="panel">
   <ng-content select="header" />
 
-  <ng-content select="main">
+  <ng-content>
     <p class="empty">Nothing to show yet.</p>
   </ng-content>
 
@@ -89,17 +89,16 @@ The fastest way to cut a widget's input count in half is to stop trying to rende
 
 Three small details make this shine:
 
-- **Semantic slots (`select="header"`, `select="main"`, `select="footer"`)** let the caller pass plain HTML (an icon, a badge, a status timestamp, or action buttons) without the panel needing a single input to know about any of them. (If you'd rather skip the `<main>` wrapper, leave the middle one as a plain default slot `<ng-content />`.)
+- **Semantic slots (`select="header"`, `select="footer"`) + a default slot (`<ng-content>`)** let the caller pass plain HTML (an icon, a badge, a status timestamp, or action buttons) without the panel needing a single input to know about any of them. (And leaving the body as the default slot keeps you from putting duplicate `<main>` landmarks on the page.)
 - **Optional by default:** omit `<header>` or `<footer>` and nothing is rendered at all, with zero `[showHeader]` / `[showFooter]` booleans and no empty wrapper elements to hide.
-- **Native fallback content** inside `<ng-content>...</ng-content>` renders automatically when the caller leaves a slot empty.
+- **Native fallback content** inside `<ng-content>...</ng-content>` renders automatically when the caller leaves the default slot empty.
 
 This is how one would use this:
+
 ```html
 <panel>
-  <header>Header content<badge>{{count}}</badge></header>
-  <main>
-    <p>Main content</p>
-  </main>
+  <header>Header content <badge>{{ count() }}</badge></header>
+  <p>Main content</p>
   <footer><sub>Footer content</sub></footer>
 </panel>
 ```
@@ -112,10 +111,9 @@ Content projection handles _what_ gets rendered. Directives handle _behavior_, e
 
 There are two flavors that pair well here:
 
-
 #### 1. `hostDirectives`
 
-Use `hostDirectives` when you want to compose reusable behaviors onto a component class without reaching for inheritance. For example, extracting the `ResizeObserver` logic from my `/resizable-panels` sample into a standalone `TrackSize` directive:
+Use `hostDirectives` when you want to compose reusable behaviors onto a component class without reaching for inheritance. For example, extracting the `ResizeObserver` logic from my `/resizePanel` sample into a standalone `TrackSize` directive:
 
 ```ts
 @Directive()
@@ -161,17 +159,28 @@ Attach small components or directives directly to native elements inside your te
 ```ts
 @Component({
   selector: 'th[sortOn]',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ng-content />
-    @if (activeColumn() === sortOn()) { {{ sortService.dir() === 'asc' ? '↓' : '↑' }} }
+    <button type="button" (click)="toggle(sortOn())">
+      <ng-content />
+      @if (activeColumn() === sortOn()) {
+        {{ sortService.dir() === 'asc' ? '↓' : '↑' }}
+      }
+    </button>
   `,
-  host: { '(click)': 'toggle(sortOn())' }
+  host: {
+    '[attr.aria-sort]': 'ariaSort()'
+  }
 })
 export class SortHeader {
   sortService = inject(SortService);
   activeColumn = this.sortService.column;
   toggle = this.sortService.toggle;
   sortOn = input.required<string>();
+  ariaSort = computed(() => {
+    if (this.activeColumn() !== this.sortOn()) return 'none';
+    return this.sortService.dir() === 'asc' ? 'ascending' : 'descending';
+  });
 }
 
 @Directive({
@@ -192,22 +201,27 @@ If you want to see directive-driven compound components taken all the way to hea
 
 So far we have slots and opt-in directives, and we haven't mutated a single host input. The glue that ties them together without prop-drilling is a small, component-scoped service.
 
-I talked about using small state services before, so here is `SortService` paired with a feature component (`DemoTable`) to show how it ties right back into reusable compound components:
+Here is `SortService`, paired with a feature component (`DemoTable`) that _consumes_ the reusable compound trio (`SortHeader` + `ActiveCell` + `SortService`):
 
 ```ts
+// Not a global singleton (use `@Injectable()` without `providedIn` before Angular 22)
 @Service({ autoProvided: false })
-export class SortService {
-  readonly column = signal('');
-  readonly dir = signal<'asc' | 'desc'>('asc');
+export class SortService<T extends string = string> {
+  readonly #column = signal<T | ''>('');
+  readonly #dir = signal<'asc' | 'desc'>('asc');
 
-  toggle = (col: string) => {
-    this.dir.set(this.column() === col && this.dir() === 'asc' ? 'desc' : 'asc');
-    this.column.set(col);
+  readonly column = this.#column.asReadonly();
+  readonly dir = this.#dir.asReadonly();
+
+  toggle = (col: T) => {
+    this.#dir.set(this.#column() === col && this.#dir() === 'asc' ? 'desc' : 'asc');
+    this.#column.set(col);
   };
 }
 
 @Component({
   selector: 'demo-table',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DemoDataStore, SortService],
   imports: [SortHeader, ActiveCell],
   template: `
@@ -239,7 +253,7 @@ export class DemoTable {
 
 @Service({ autoProvided: false })
 class DemoDataStore {
-  sortService = inject(SortService);
+  sortService = inject<SortService<keyof User>>(SortService);
   columns = [
     { key: 'name', label: 'Name' },
     { key: 'age', label: 'Age' },
@@ -258,7 +272,7 @@ class DemoDataStore {
 }
 ```
 
-The `DemoTable` in this example is a feature component that uses the `SortHeader` child component to add sorting UI. Then it uses the `ActiveCell` directive to add styling to the active cell. Notice how `DemoDataStore` and `SortService` are provided by the `DemoTable` component. All state is contained within this feature component, and `SortHeader` updates `SortService` directly while `DemoDataStore` reacts through `computed()`. You can see how the combination of targeted services, directives, and content projection allows for a high degree of flexibility and composition.
+`DemoTable` itself is just a thin feature component, while `SortHeader`, `ActiveCell`, and `SortService` form a tiny reusable compound trio you can drop into any table. Because `DemoTable` provides both `DemoDataStore` and `SortService`, all state stays neatly scoped to that table: `SortHeader` calls `toggle()`, `ActiveCell` highlights the sorted column, and `DemoDataStore` re-sorts through `computed()`. Two tables on the same page? Completely isolated. No mega-table wrapper required.
 
 > [!NOTE] Notice the symmetry: feature components inject a feature-scoped store; compound UI primitives get their own private, component-scoped store. Neither couples a generic widget to an unrelated app store.
 
@@ -326,11 +340,11 @@ export class PanelStore {
   template: `
     @if (!store.dismissed()) {
       <section class="panel">
-        <header><ng-content select="[panelHeader]" /></header>
+        <ng-content select="header" />
         @if (!collapsed()) {
           <div class="body"><ng-content /></div>
         }
-        <footer><ng-content select="[panelFooter]" /></footer>
+        <ng-content select="footer" />
       </section>
     }
   `
@@ -373,22 +387,22 @@ And here is what the caller writes:
 
 ```html
 <se-panel [(collapsed)]="isCollapsed" (closed)="onClose()">
-  <div panelHeader>
+  <header>
     <h2>Account settings</h2>
     <span class="badge">Beta</span>
     <button type="button" panelToggle>
       {{ isCollapsed() ? 'Expand' : 'Collapse' }}
     </button>
     <button type="button" panelClose aria-label="Close panel">×</button>
-  </div>
+  </header>
 
   <user-settings-form />
 
-  <div panelFooter>
+  <footer>
     <span>Last saved 2m ago</span>
     <button type="button" (click)="cancel()">Cancel</button>
     <button type="button" [disabled]="formInvalid()" (click)="save()">Save</button>
-  </div>
+  </footer>
 </se-panel>
 ```
 
