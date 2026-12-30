@@ -64,6 +64,14 @@
     "largeImage": "/assets/snapshots/blog-about.png"
   },
   {
+    "path": "/blog/ai-ai",
+    "modulePath": "/articles/ai-ai.md",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
+    "title": "Patch Notes for Civilization: AI Edition",
+    "description": "Loving what AI unlocks while dreading the shift: what changed in 2026, the skills Catch-22, and why getting your hands dirty still keeps you grounded.",
+    "largeImage": "/assets/snapshots/blog-ai-ai.png"
+  },
+  {
     "path": "/blog/angular-signals-www",
     "modulePath": "/articles/angular-signals-www.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
@@ -292,8 +300,8 @@
     "modulePath": "/articles/ai-ai.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "Patch Notes for Civilization: AI Edition",
-    "description": "",
-    "largeImage": "/assets/snapshots/blog-wYu47hfhb3oXn3mU.png"
+    "description": "Loving what AI unlocks while dreading the shift: what changed in 2026, the skills Catch-22, and why getting your hands dirty still keeps you grounded.",
+    "largeImage": "/assets/snapshots/blog-ai-ai.png"
   },
   {
     "path": "/blog/x2jb3xjzg6cgjEmn",
