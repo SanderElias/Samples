@@ -71,7 +71,7 @@ So if sibling directives shouldn't mutate a host's inputs or poke at its DOM, ho
 
 Angular already gives us everything we need out of the box. You just combine three features it has been great at for years.
 
-> [!TIP] The examples below target **Angular 22**, where `ChangeDetectionStrategy.OnPush` is the default (so you won't see it repeated on every `@Component`) and `@Service({ autoProvided: false })` marks a non-global, component-scoped service. Still on an earlier version? Add `OnPush` explicitly and swap `@Service({ autoProvided: false })` for plain `@Injectable()`.
+> [!TIP] The examples below target **Angular 22**, where `@Service({ autoProvided: false })` marks a non-global, component-scoped service. Still on an earlier version? Swap it with `@Injectable()`.
 
 ### 1. Content projection (`ng-content`, named slots, and fallbacks)
 
