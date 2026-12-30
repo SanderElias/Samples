@@ -195,7 +195,7 @@ Now, does this mean _every_ component should inject your app's stores? Of course
 
 If you are building a **genuine, standalone reusable widget**, something like a date picker, a combobox, a QR code renderer, or a design-system dialog that has zero allegiance to any feature, keep it decoupled from feature and app stores. Give it clean, explicit inputs and outputs (3-5 by default, 6-7 if it's a configurable leaf widget).
 
-And if that reusable widget keeps growing (more modes, custom headers, custom actions), switch to **compound components**: compose it with `ng-content` and directives, and give _that_ small group of closely-knit parts their own tiny component-scoped service so they can coordinate without prop-drilling either.
+And if that reusable widget keeps growing (more modes, custom headers, custom actions), switch to [**compound components**](/blog/compound-components): compose it with `ng-content` and directives, and give _that_ small group of closely-knit parts their own tiny component-scoped service so they can coordinate without prop-drilling either.
 
 > [!TIP] Notice the pattern? Even reusable compound widgets benefit from a tiny component-scoped store. The only real antipattern is coupling a _generic_ widget to an _unrelated_ feature or global store.
 

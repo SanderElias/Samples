@@ -22,7 +22,7 @@ Here is the quick smell test I use: your inputs are suddenly catering to more th
 
 While preparing this article, I dug through my own Samples repo to see what I had already built. I found two relics worth holding up as cautionary tales.
 
-One is a 2021 composable panel experiment (`/pannel`) where attribute directives reach straight into `shadowRoot` and append buttons or toggle classes by hand. It still limps along, in a very 2021 way. The other is a tiny experiment (`/signalInputMusings`) where a modifier directive injects its host component and rewrites its inputs:
+One is a 2021 composable panel experiment, [/pannel](/pannel) ([source](https://github.com/SanderElias/Samples/tree/main/src/app/pannel-stuff)), where attribute directives reach straight into `shadowRoot` and append buttons or toggle classes by hand. It still limps along, in a very 2021 way. The other is a tiny experiment, [/signalInputMusings](/signalInputMusings) ([source](https://github.com/SanderElias/Samples/tree/main/src/app/signal-input-musings)), where a modifier directive injects its host component and rewrites its inputs:
 
 ```ts
 // Old-and-wrong: a directive reaching in and mutating host @Input() properties
@@ -98,24 +98,24 @@ Three small details make this shine:
 This is how one would use this:
 
 ```html
-<panel>
+<se-panel>
   <header>Header content <badge>{{ count() }}</badge></header>
   <p>Main content</p>
   <footer><sub>Footer content</sub></footer>
-</panel>
+</se-panel>
 ```
 
 Notice that my panel component doesn't know anything about a count badge? Or a sub-footer? It doesn't need to. The caller decides what goes in the header and footer.
 
 ### 2. Composable components/directives and `hostDirectives`
 
-Content projection handles _what_ gets rendered. Directives handle _behavior_, each owning a tiny, focused API (often zero inputs at all).
+Content projection handles _what_ gets rendered. Small components and directives handle _behavior_, each owning a tiny, focused API (often zero inputs at all).
 
 There are two flavors that pair well here:
 
 #### 1. `hostDirectives`
 
-Use `hostDirectives` when you want to compose reusable behaviors onto a component class without reaching for inheritance. For example, extracting the `ResizeObserver` logic from my `/resizePanel` sample into a standalone `TrackSize` directive:
+Use `hostDirectives` when you want to compose reusable behaviors onto a component class without reaching for inheritance. For example, extracting the `ResizeObserver` logic from my [/resizePanel](/resizePanel) ([source](https://github.com/SanderElias/Samples/tree/main/src/app/resizable-panels)) sample into a standalone `TrackSize` directive:
 
 ```ts
 @Directive()
@@ -151,7 +151,7 @@ export class TrackSize {
 export class ResizablePanel {}
 ```
 
-Notice that `hostDirectives` makes the public API explicit: nothing leaks out unless you list it in `inputs` or `outputs`, and you can alias names to fit the host component cleanly. And any other component (a chart, a card, a sidebar) can reuse `TrackSize` the exact same way without inheriting from a shared base class. Also, it sets CSS custom properties on the host element, which means you can use them directly in the CSS, and also in any child in that part of the DOM tree. So styles can still be applied to the child elements, but through the host. Pretty neat, right?
+Notice that `hostDirectives` makes the public API explicit: nothing leaks out unless you list it in `inputs` or `outputs`, and you can alias names to fit the host component cleanly. And any other component (a chart, a card, a sidebar) can reuse `TrackSize` the exact same way without inheriting from a shared base class. Also, it sets CSS custom properties on the host element, which means you can use them directly in the CSS, and also in any child in that part of the DOM tree. So styles can still be applied to the child elements, but through the host. Pretty neat, right? In a compound widget, `hostDirectives` is how you attach shared behaviors (like size tracking, focus management, or keyboard dismissal) onto a host or its sub-parts without dragging inheritance into the picture.
 
 #### 2. Opt-in child components/directives
 
@@ -184,20 +184,20 @@ export class SortHeader {
 }
 
 @Directive({
-  selector: 'td[active]',
+  selector: 'td[sortCol]',
   host: {
-    '[class.active]': 'activeColumn() === active()'
+    '[class.active]': 'activeColumn() === sortCol()'
   }
 })
 export class ActiveCell {
   activeColumn = inject(SortService).column;
-  active = input.required<string>();
+  sortCol = input.required<string>();
 }
 ```
 
-If you want to see directive-driven compound components taken all the way to headless accessibility, look at **Angular Aria** (`@angular/aria`, e.g. `ngListbox` paired with `ngOption` in `/ngAria`). It leaves 100% of the HTML and CSS to you and wires up keyboard navigation, focus, and ARIA state purely through composable directives. (ngAria is big enough to deserve its own dedicated article. I'll work on that.)
+> [!NOTE] Did you notice the selectors (`th[sortOn]`, `td[sortCol]`)? Yes, that bends the usual custom-element convention, and on purpose. HTML tables have strict rules about which tags are allowed inside `<tr>`, so a custom tag would break the table structure. Every Angular component has a host element anyway; using an attribute selector lets the native `<th>` or `<td>` _be_ that host instead of adding another layer of wrappers.
 
-> [!NOTE] Did you notice the selectors (`th[sortOn]`, `td[active]`)? Yes, that bends the usual custom-element convention, and on purpose. HTML tables have strict rules about which tags are allowed inside `<tr>`, so a custom tag would break the table structure. Every Angular component has a host element anyway; using an attribute selector lets the native `<th>` or `<td>` _be_ that host instead of adding another layer of wrappers.
+If you want to see directive-driven compound components taken all the way to headless accessibility, look at **Angular Aria** (`@angular/aria`), like `ngListbox` paired with `ngOption` in [/ngAria](/ngAria) ([source](https://github.com/SanderElias/Samples/tree/main/src/app/ngAria)). It leaves 100% of the HTML and CSS to you and wires up keyboard navigation, focus, and ARIA state purely through composable directives. (ngAria is big enough to deserve its own dedicated article. I'll work on that.)
 
 ### 3. A tiny component-scoped DI service
 
@@ -234,11 +234,11 @@ export class SortService<T extends string = string> {
         </tr>
       </thead>
       <tbody>
-        @for (user of users(); track user.name) {
+        @for (user of users(); track user.id) {
           <tr>
-            <td active="name">{{ user.name }}</td>
-            <td active="age">{{ user.age }}</td>
-            <td active="email">{{ user.email }}</td>
+            <td sortCol="name">{{ user.name }}</td>
+            <td sortCol="age">{{ user.age }}</td>
+            <td sortCol="email">{{ user.email }}</td>
           </tr>
         }
       </tbody>
@@ -275,7 +275,6 @@ class DemoDataStore {
 `DemoTable` itself is just a thin feature component, while `SortHeader`, `ActiveCell`, and `SortService` form a tiny reusable compound trio you can drop into any table. Because `DemoTable` provides both `DemoDataStore` and `SortService`, all state stays neatly scoped to that table: `SortHeader` calls `toggle()`, `ActiveCell` highlights the sorted column, and `DemoDataStore` re-sorts through `computed()`. Two tables on the same page? Completely isolated. No mega-table wrapper required.
 
 > [!NOTE] Notice the symmetry: feature components inject a feature-scoped store; compound UI primitives get their own private, component-scoped store. Neither couples a generic widget to an unrelated app store.
-
 
 ## Before and after: taming a Swiss-Army-knife widget
 
@@ -316,11 +315,9 @@ Now compare the compound version backed by a tiny component-scoped `PanelStore`:
 @Service({ autoProvided: false })
 export class PanelStore {
   #collapsed: WritableSignal<boolean> = signal(false);
-  readonly #dismissed = signal(false);
   #onDismiss?: () => void;
 
   readonly collapsed = computed(() => this.#collapsed());
-  readonly dismissed = this.#dismissed.asReadonly();
 
   connect(collapsed: WritableSignal<boolean>, onDismiss: () => void) {
     this.#collapsed = collapsed;
@@ -328,34 +325,29 @@ export class PanelStore {
   }
 
   toggle = () => this.#collapsed.update(v => !v);
-  dismiss = () => {
-    this.#dismissed.set(true);
-    this.#onDismiss?.();
-  };
+  dismiss = () => this.#onDismiss?.();
 }
 
 @Component({
   selector: 'se-panel',
   providers: [PanelStore],
   template: `
-    @if (!store.dismissed()) {
-      <section class="panel">
-        <ng-content select="header" />
-        @if (!collapsed()) {
-          <div class="body"><ng-content /></div>
-        }
-        <ng-content select="footer" />
-      </section>
-    }
+    <section class="panel">
+      <ng-content select="header" />
+      <div class="body" [hidden]="collapsed()">
+        <ng-content />
+      </div>
+      <ng-content select="footer" />
+    </section>
   `
 })
 export class Panel {
-  protected readonly store = inject(PanelStore);
+  readonly #store = inject(PanelStore);
   readonly collapsed = model(false);
   readonly closed = output<void>();
 
   constructor() {
-    this.store.connect(this.collapsed, () => this.closed.emit());
+    this.#store.connect(this.collapsed, () => this.closed.emit());
   }
 }
 
@@ -383,10 +375,12 @@ export class PanelClose {
 export const panelParts = [Panel, PanelToggle, PanelClose] as const;
 ```
 
+Why put `PanelStore` in between instead of having `PanelToggle` and `PanelClose` call `inject(Panel)` directly? Keeping a tiny store avoids circular imports once the pieces live in separate files, and lets you unit-test each directive against a trivial fake store without mounting `Panel`.
+
 And here is what the caller writes:
 
 ```html
-<se-panel [(collapsed)]="isCollapsed" (closed)="onClose()">
+<se-panel class="elevated" [(collapsed)]="isCollapsed" (closed)="onClose()">
   <header>
     <h2>Account settings</h2>
     <span class="badge">Beta</span>
@@ -412,14 +406,14 @@ Look at the API surface of each piece now:
 - `PanelToggle`: **0** inputs/outputs, and it sets `aria-expanded` for free.
 - `PanelClose`: **0** inputs/outputs.
 
-Need a badge in the header? Drop a `<span>` in. Need to disable Save when the form is invalid? Bind `[disabled]` directly on the button you already own. No new inputs on `Panel`, no `@if` soup inside it, and every single piece stays tiny and obvious.
+Need a badge in the header? Drop a `<span>` in. Need to disable Save when the form is invalid? Bind `[disabled]` directly on the button you already own. And because the body uses `[hidden]` instead of `@if` around `<ng-content />`, toggling the panel keeps `<user-settings-form />` intact without detaching DOM nodes, while `(closed)` lets the caller remove `<se-panel>` with `@if` when it actually wants the form destroyed. No new inputs on `Panel`, no `@if` soup inside it, and every single piece stays tiny and obvious.
 
 ## Gotchas and trade-offs
 
 Compound components aren't free. Keep a few practical rough edges in mind:
 
 - **Import ergonomics:** Nobody enjoys importing five separate symbols into a component's `imports` array just to render a panel. Export a `const` tuple (`export const panelParts = [Panel, PanelToggle, PanelClose] as const;`) so consumers can import `panelParts` in one shot.
-- **Missing-parent errors:** If someone drops `<button panelToggle>` outside a `<se-panel>`, Angular's default `NullInjectorError` is clear enough for veterans and cryptic for everyone else. A tiny helper or `inject(PanelStore, { optional: true })` with a human-readable error message saves debugging time (you can see that pattern in `HighLightTDComponent` under `/crudStuff`).
+- **Missing-parent errors:** If someone drops `<button panelToggle>` outside a `<se-panel>`, Angular's default `NullInjectorError` is clear enough for veterans and cryptic for everyone else. A tiny helper or `inject(PanelStore, { optional: true })` with a human-readable error message saves debugging time. See `HighLightTDComponent` in [/crudStuff](/crudStuff) ([source](https://github.com/SanderElias/Samples/blob/main/src/app/crud-stuff/high-light-td/high-light-td.component.ts)).
 - **Styling across projected boundaries:** Remember that projected content is styled by the _caller's_ component styles, not the host's encapsulated stylesheet. Expose CSS custom properties (`--panel-gap`, `--panel-padding`) on `:host` for layout and theming instead of reaching for `::ng-deep`.
 - **Don't over-abstract too early:** A compound widget makes consumers write slightly more template markup than a one-liner `<app-badge label="New" />`. If a widget only has 4 inputs and no variants on the horizon, ship the leaf component and move on.
 
