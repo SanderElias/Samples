@@ -40,6 +40,14 @@
     "largeImage": "/assets/snapshots/blog-dumb-and-dumber.png"
   },
   {
+    "path": "/blog/1v4FaYmecCxcxfm1",
+    "modulePath": "/articles/compound-components.md",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
+    "title": "Compound interest",
+    "description": "When a reusable Angular widget outgrows its input budget, stop bolting on flags. Build compound components with ng-content, composable directives, and a tiny component-scoped service.",
+    "largeImage": "/assets/snapshots/blog-1v4FaYmecCxcxfm1.png"
+  },
+  {
     "path": "/blog/8G8isa16rm3AkTmN",
     "modulePath": "/articles/resource-do-and-donts.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
