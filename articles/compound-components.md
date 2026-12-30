@@ -71,6 +71,8 @@ So if sibling directives shouldn't mutate a host's inputs or poke at its DOM, ho
 
 Angular already gives us everything we need out of the box. You just combine three features it has been great at for years.
 
+> [!TIP] The examples below target **Angular 22**, where `ChangeDetectionStrategy.OnPush` is the default (so you won't see it repeated on every `@Component`) and `@Service({ autoProvided: false })` marks a non-global, component-scoped service. Still on an earlier version? Add `OnPush` explicitly and swap `@Service({ autoProvided: false })` for plain `@Injectable()`.
+
 ### 1. Content projection (`ng-content`, named slots, and fallbacks)
 
 The fastest way to cut a widget's input count in half is to stop trying to render every piece of content through string and boolean inputs. Hand the layout slots back to the caller with `ng-content`:
@@ -144,8 +146,7 @@ export class TrackSize {
       outputs: ['resized: panelResized']
     }
   ],
-  template: `<ng-content />`,
-  changeDetection: ChangeDetectionStrategy.OnPush
+  template: `<ng-content />`
 })
 export class ResizablePanel {}
 ```
@@ -159,7 +160,6 @@ Attach small components or directives directly to native elements inside your te
 ```ts
 @Component({
   selector: 'th[sortOn]',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button type="button" (click)="toggle(sortOn())">
       <ng-content />
@@ -204,7 +204,6 @@ So far we have slots and opt-in directives, and we haven't mutated a single host
 Here is `SortService`, paired with a feature component (`DemoTable`) that _consumes_ the reusable compound trio (`SortHeader` + `ActiveCell` + `SortService`):
 
 ```ts
-// Not a global singleton (use `@Injectable()` without `providedIn` before Angular 22)
 @Service({ autoProvided: false })
 export class SortService<T extends string = string> {
   readonly #column = signal<T | ''>('');
@@ -221,7 +220,6 @@ export class SortService<T extends string = string> {
 
 @Component({
   selector: 'demo-table',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DemoDataStore, SortService],
   imports: [SortHeader, ActiveCell],
   template: `
@@ -335,7 +333,6 @@ export class PanelStore {
 
 @Component({
   selector: 'se-panel',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [PanelStore],
   template: `
     @if (!store.dismissed()) {
