@@ -197,6 +197,8 @@ export class ActiveCell {
 
 If you want to see directive-driven compound components taken all the way to headless accessibility, look at **Angular Aria** (`@angular/aria`, e.g. `ngListbox` paired with `ngOption` in `/ngAria`). It leaves 100% of the HTML and CSS to you and wires up keyboard navigation, focus, and ARIA state purely through composable directives. (ngAria is big enough to deserve its own dedicated article. I'll work on that.)
 
+> [!NOTE] Did you notice the selectors (`th[sortOn]`, `td[active]`)? Yes, that bends the usual custom-element convention, and on purpose. HTML tables have strict rules about which tags are allowed inside `<tr>`, so a custom tag would break the table structure. Every Angular component has a host element anyway; using an attribute selector lets the native `<th>` or `<td>` _be_ that host instead of adding another layer of wrappers.
+
 ### 3. A tiny component-scoped DI service
 
 So far we have slots and opt-in directives, and we haven't mutated a single host input. The glue that ties them together without prop-drilling is a small, component-scoped service.
@@ -273,6 +275,7 @@ class DemoDataStore {
 `DemoTable` itself is just a thin feature component, while `SortHeader`, `ActiveCell`, and `SortService` form a tiny reusable compound trio you can drop into any table. Because `DemoTable` provides both `DemoDataStore` and `SortService`, all state stays neatly scoped to that table: `SortHeader` calls `toggle()`, `ActiveCell` highlights the sorted column, and `DemoDataStore` re-sorts through `computed()`. Two tables on the same page? Completely isolated. No mega-table wrapper required.
 
 > [!NOTE] Notice the symmetry: feature components inject a feature-scoped store; compound UI primitives get their own private, component-scoped store. Neither couples a generic widget to an unrelated app store.
+
 
 ## Before and after: taming a Swiss-Army-knife widget
 
