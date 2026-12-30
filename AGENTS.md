@@ -100,4 +100,5 @@ Angular **v22** monorepo orchestrated by Wireit:
 - **`package.json` & `angular.json`** — consult before suggesting build, script, or CI changes, and report which files were checked.
 - **`.agents/skills/angular-developer/` & Angular CLI MCP** — authoritative Angular v22 style and API references.
 - **Indexed search**: If a `jcodemunch` index tool is available in your session, prefer querying it before rescanning the full repository.
+- **Git commits & pushes**: Do not run `git commit` or `git push` (they require interactive SSH key signing/auth). Inform the user when changes are ready to be committed or pushed.
 - Ask for confirmation before modifying CI workflows.
