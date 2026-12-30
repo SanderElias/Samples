@@ -107,7 +107,7 @@ This is how one would use this:
 
 Notice that my panel component doesn't know anything about a count badge? Or a sub-footer? It doesn't need to. The caller decides what goes in the header and footer.
 
-### 2. Composable directives and `hostDirectives`
+### 2. Composable components/directives and `hostDirectives`
 
 Content projection handles _what_ gets rendered. Directives handle _behavior_, each owning a tiny, focused API (often zero inputs at all).
 
@@ -426,4 +426,6 @@ Compound components aren't magic, and they aren't a rule you need to force onto 
 
 Angular already hands you the three pieces you need: `ng-content` slots for structure, focused directives and `hostDirectives` for behavior, and component-scoped DI with signals for coordination.
 
-Stop letting complexity compound inside one Swiss-Army-knife widget. Break it into pieces that work together, and collect the **compound interest** instead.
+Stop letting complexity compound inside one Swiss-Army-knife widget. Break it into pieces that work together. And with that...
+
+_You are ready to collect the **compound interest**._
