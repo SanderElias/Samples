@@ -1,0 +1,10 @@
+{
+  "name": "angular-cli",
+  "displayName": "Angular CLI MCP",
+  "description": "Exposes the workspace Angular CLI MCP server for project inspection, documentation search, best practices, and target execution.",
+  "suggestedPrompts": [
+    "List all Angular projects in this workspace",
+    "Search Angular docs for signal forms best practices",
+    "Check which components in src/app are ready for OnPush migration"
+  ]
+}

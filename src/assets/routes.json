@@ -144,6 +144,14 @@
     "largeImage": "/assets/snapshots/blog-why-angular.png"
   },
   {
+    "path": "/blog/hierarchical-di",
+    "modulePath": "/articles/hierarchical-di.md",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
+    "title": "Injecting Sanity: Hierarchical DI from Scratch",
+    "description": "Demystifying hierarchical dependency injection by building a working scoped injector from scratch in ~120 lines of TypeScript—no magic included.",
+    "largeImage": "/assets/snapshots/blog-hierarchical-di.png"
+  },
+  {
     "path": "/blog/lRbieN5vsLvExImY",
     "modulePath": "/articles/code-guidish-why.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
@@ -219,8 +227,8 @@
     "path": "/blog/vTjn3EjDgIcljkmM",
     "modulePath": "/articles/404.md",
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
-    "title": "Article not found.",
-    "description": "Hit a dead link? Here’s why an article might not resolve—and how to get back to the blog.",
+    "title": "Page not found",
+    "description": "Hit a dead link? Here’s how to get back to the blog or Angular samples.",
     "largeImage": "/assets/snapshots/blog-vTjn3EjDgIcljkmM.png"
   },
   {
@@ -318,6 +326,14 @@
     "title": "welcome",
     "description": "Welcome aboard: bite-sized thoughts on software, Angular, and the web—written for curious developers at any level.",
     "largeImage": "/assets/snapshots/blog-xYj937jtgycHjWm1.png"
+  },
+  {
+    "path": "/blog/zq3CxztTpK5Qylmj",
+    "modulePath": "/articles/hierarchical-di.md",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
+    "title": "Injecting Sanity: Hierarchical DI from Scratch",
+    "description": "Demystifying hierarchical dependency injection by building a working scoped injector from scratch in ~120 lines of TypeScript—no magic included.",
+    "largeImage": "/assets/snapshots/blog-hierarchical-di.png"
   },
   {
     "path": "/boxes",

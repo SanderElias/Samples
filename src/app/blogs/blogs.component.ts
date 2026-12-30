@@ -58,6 +58,7 @@ export class BlogsComponent {
   #el = inject<ElementRef<HTMLElement>>(ElementRef);
   blogList = inject(Bloglist);
   id = input<string>();
+  notFound = input(false);
 
   // During hydration of a prerendered page the initial article DOM is already
   // populated, so skip redundant parsing only for that initial route while
@@ -73,10 +74,26 @@ export class BlogsComponent {
   });
 
   $article = computed(() =>
-    this.blogList.getBlogById(this.id() ?? defaultArticleId)
+    this.notFound()
+      ? undefined
+      : this.blogList.getBlogById(this.id() ?? defaultArticleId)
   );
 
-  $isRealArticle = computed(() => Boolean(this.id() && this.$article()));
+  $isNotFound = computed(() => {
+    if (this.notFound()) {
+      return true;
+    }
+    const article = this.$article();
+    if (article?.name === '404') {
+      return true;
+    }
+    return Boolean(this.id() && this.blogList.hasLoaded() && !article);
+  });
+
+  $isRealArticle = computed(() => {
+    const article = this.$article();
+    return Boolean(this.id() && article && article.name !== '404');
+  });
 
   $articleDate = computed(() => {
     const article = this.$article();
@@ -110,6 +127,12 @@ export class BlogsComponent {
   });
 
   $heading = computed(() => {
+    if (this.$isNotFound()) {
+      const notFoundArticle = this.blogList
+        .getBlogs()
+        .find(article => article.name === '404');
+      return notFoundArticle?.title ?? 'Page not found';
+    }
     if (!this.id()) {
       return 'Welcome to the blog';
     }
@@ -117,11 +140,17 @@ export class BlogsComponent {
     if (article) {
       return article.title;
     }
-    return this.blogList.hasLoaded() ? 'Article not found.' : '';
+    return '';
   });
 
   $articleUrl = computed(() => {
-    if (this.#skipInitialLoad() || !this.blogList.hasLoaded()) {
+    if (this.#skipInitialLoad()) {
+      return undefined;
+    }
+    if (this.notFound()) {
+      return '/assets/articles/404.md';
+    }
+    if (!this.blogList.hasLoaded()) {
       return undefined;
     }
     const article = this.$article();
