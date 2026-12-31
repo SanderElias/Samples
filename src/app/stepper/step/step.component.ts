@@ -1,58 +1,71 @@
+import type { OnInit } from '@angular/core';
 import {
-  afterNextRender,
   booleanAttribute,
   Component,
   computed,
+  DestroyRef,
+  ElementRef,
   inject,
   input,
-  signal,
-  untracked,
-  ChangeDetectionStrategy
+  signal
 } from '@angular/core';
 
-import { type StepData, StepDataService } from '../step-data.service';
+import { StepDataService } from '../step-data.service';
 
 @Component({
   selector: 'se-step',
-  imports: [],
-  template: ` <span class="circle"></span> <ng-content /> `,
+  template: `
+    <button
+      type="button"
+      [disabled]="disabled()"
+      [attr.aria-current]="isSelected() ? 'step' : null"
+      (click)="select()"
+    >
+      <span class="circle" aria-hidden="true"></span>
+      <ng-content />
+    </button>
+  `,
   styleUrl: './step.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.selected]': 'isSelected()',
     '[class.disabled]': 'disabled()',
-    '[class.touched]': 'stepperData().touched()',
-    '(click)': 'select()'
+    '[class.touched]': 'touched()'
   }
 })
-export class StepComponent {
+export class StepComponent implements OnInit {
+  readonly #sd = inject(StepDataService, { optional: true });
+  readonly #elm = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  readonly #destroyRef = inject(DestroyRef);
+
   readonly stepId = input.required<number>();
-  readonly sd = inject(StepDataService);
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  stepperData = computed(() => {
-    const id = this.stepId();
-    return untracked(
-      () =>
-        ({
-          id,
-          active: signal(true),
-          selected: signal(false),
-          disabled: this.disabled,
-          touched: signal(false)
-        }) as StepData
-    );
-  });
+  readonly #touched = signal(false);
+  protected readonly touched = this.#touched.asReadonly();
+  protected readonly isSelected = computed(
+    () => this.#sd?.selected() === this.stepId()
+  );
 
-  isSelected = computed(() => this.stepperData().selected());
+  constructor() {
+    if (!this.#sd) {
+      throw new Error(
+        '[StepComponent] <se-step> must be used inside a <se-steps> container.'
+      );
+    }
+  }
 
-  #dummy = afterNextRender(() => {
-    this.sd.register(this.stepperData);
-  });
+  ngOnInit() {
+    const unregister = this.#sd!.register({
+      id: this.stepId,
+      disabled: this.disabled,
+      element: this.#elm
+    });
+    this.#destroyRef.onDestroy(unregister);
+  }
 
   protected select() {
     if (this.disabled()) return;
-    this.stepperData().touched.set(true);
-    this.sd.select(this.stepId());
+    this.#touched.set(true);
+    this.#sd?.select(this.stepId());
   }
 }

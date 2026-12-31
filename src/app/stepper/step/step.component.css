@@ -1,47 +1,61 @@
 :host {
   display: block;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
   background-color: #3f3b3b;
+  color: inherit;
   border: 1px solid #cdcbcb;
   border-radius: 1rem;
-  padding: 1rem;
-  & > :first-child:before {
-    content: '';
-    display: inline-block;
-    width: 1rem;
-    height: 1rem;
-    border-radius: 1rem;
-    background-color: #69b6d5;
-  }
-  :last-child::after {
-    display: inline-flexbox;
-    position: relative;
-    top: -1.45rem;
-    right: -0.75rem;
-    font-weight: bold;
-    width: 1rem;
-    height: 1rem;
-    content: ' ';
-    border-radius: 50%;
-    color: white;
-    border: none;
+  padding: 0.85rem 1.1rem;
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #69b6d5;
+    outline-offset: 2px;
   }
 }
 
-:host.disabled {
+.circle {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 1rem;
+  background-color: #69b6d5;
+}
+
+:host.disabled button {
   opacity: 0.5;
+  cursor: not-allowed;
 }
 
-:host.selected {
+:host.selected button {
   background-color: var(--color-primary);
   color: var(--color-white);
-  & > :first-child:before {
+
+  .circle {
     background-color: #6cb952;
   }
 }
 
-:host.touched {
-  :last-child::after {
-    content: '\2713';
-    background-color: #6cb952;
-  }
+:host.touched button::after {
+  content: '\2713';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: -0.45rem;
+  right: -0.45rem;
+  font-size: 0.75rem;
+  font-weight: bold;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background-color: #6cb952;
+  color: white;
 }

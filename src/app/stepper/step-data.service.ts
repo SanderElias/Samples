@@ -1,61 +1,82 @@
-import type { Signal } from '@angular/core';
-import {
-  computed,
-  Injectable,
-  signal,
-  type WritableSignal
-} from '@angular/core';
+import type { Signal, WritableSignal } from '@angular/core';
+import { computed, Service, signal } from '@angular/core';
 
-@Injectable()
-export class StepDataService {
-  stepsMap = signal(new Map<number, Signal<StepData>>(), {
-    equal: () => false
-  });
-  /** the currently selected step  */
-  readonly selected = signal(-1);
-
-  /** add a step */
-  readonly register = (step: Signal<StepData>) =>
-    this.stepsMap.update(x => {
-      x.set(step().id, step);
-      if (step().id === this.selected()) step().selected.set(true); // id was "pre-selected"
-      return x;
-    });
-
-  /** remove a step */
-  readonly unRegister = (step: Signal<StepData>) =>
-    this.stepsMap.update(x => {
-      x.delete(step().id);
-      return x;
-    });
-
-  /**
-   * select a different step
-   *  updates the selected signal.
-   *  updates the selected step to be selected.
-   *  updates the old selected step to be unselected.
-   */
-  readonly select = (id?: number) => {
-    const oldSelected = this.selected();
-    if (!id || oldSelected === id) return; // no need to do anything
-    const stepsMap = this.stepsMap();
-    this.selected.set(id ?? -1);
-    const old = stepsMap.get(oldSelected)?.();
-    if (old) {
-      old.selected.set(false);
-    }
-    const toSelect = stepsMap.get(id)?.();
-    if (toSelect) {
-      toSelect.selected.set(true);
-    }
-  };
-
-  readonly getActive = computed(() => this.stepsMap().get(this.selected())?.());
+export interface StepEntry {
+  id: Signal<number>;
+  disabled: Signal<boolean>;
+  element: HTMLElement;
 }
 
-export interface StepData {
-  id: number;
-  disabled: Signal<boolean>;
-  selected: WritableSignal<boolean>;
-  touched: WritableSignal<boolean>;
+const compareDomOrder = (a: StepEntry, b: StepEntry): number => {
+  if (typeof Node === 'undefined' || !a.element?.compareDocumentPosition) {
+    return 0;
+  }
+  const pos = a.element.compareDocumentPosition(b.element);
+  if (pos & Node.DOCUMENT_POSITION_FOLLOWING) return -1;
+  if (pos & Node.DOCUMENT_POSITION_PRECEDING) return 1;
+  return 0;
+};
+
+@Service({ autoProvided: false })
+export class StepDataService {
+  #selected: WritableSignal<number> = signal(-1);
+  readonly #steps = signal<StepEntry[]>([]);
+
+  readonly selected = computed(() => this.#selected());
+
+  /** Registered steps sorted by actual DOM order (handles dynamic `@if` insertions). */
+  readonly orderedSteps = computed(() =>
+    this.#steps().toSorted(compareDomOrder)
+  );
+
+  readonly #enabledIds = computed(() =>
+    this.orderedSteps()
+      .filter(step => !step.disabled())
+      .map(step => step.id())
+  );
+
+  readonly canPrev = computed(() => {
+    const idx = this.#enabledIds().indexOf(this.#selected());
+    return idx > 0;
+  });
+
+  readonly canNext = computed(() => {
+    const ids = this.#enabledIds();
+    const idx = ids.indexOf(this.#selected());
+    return ids.length > 0 && idx < ids.length - 1;
+  });
+
+  /** Connects the host's `model()` as the single source of truth. */
+  connect(selected: WritableSignal<number>) {
+    this.#selected = selected;
+  }
+
+  register(entry: StepEntry): () => void {
+    this.#steps.update(list => [...list, entry]);
+    return () =>
+      this.#steps.update(list => list.filter(item => item !== entry));
+  }
+
+  select(id?: number) {
+    if (id === undefined || id === this.#selected()) return;
+    const target = this.#steps().find(step => step.id() === id);
+    if (target?.disabled()) return;
+    this.#selected.set(id);
+  }
+
+  prev() {
+    const ids = this.#enabledIds();
+    const idx = ids.indexOf(this.#selected());
+    if (idx > 0) this.#selected.set(ids[idx - 1]);
+  }
+
+  next() {
+    const ids = this.#enabledIds();
+    const idx = ids.indexOf(this.#selected());
+    if (idx === -1 && ids.length > 0) {
+      this.#selected.set(ids[0]);
+    } else if (idx >= 0 && idx < ids.length - 1) {
+      this.#selected.set(ids[idx + 1]);
+    }
+  }
 }
