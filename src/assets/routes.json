@@ -45,7 +45,7 @@
     "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
     "title": "Compound interest",
     "description": "When a reusable Angular widget outgrows its input budget, stop bolting on flags. Build compound components with ng-content, composable directives, and a tiny component-scoped service.",
-    "largeImage": "/assets/snapshots/blog-1v4FaYmecCxcxfm1.png"
+    "largeImage": "/assets/snapshots/blog-compound-components.png"
   },
   {
     "path": "/blog/8G8isa16rm3AkTmN",
@@ -118,6 +118,14 @@
     "title": "Component Styling",
     "largeImage": "/assets/snapshots/blog-component-styling.png",
     "description": "Styling isn’t just CSS—it’s systems. Learn how to build durable design foundations with tokens, custom properties, theming, and the cascade."
+  },
+  {
+    "path": "/blog/compound-components",
+    "modulePath": "/articles/compound-components.md",
+    "gitFolder": "https://github.com/SanderElias/Samples/tree/main/articles/",
+    "title": "Compound interest",
+    "description": "When a reusable Angular widget outgrows its input budget, stop bolting on flags. Build compound components with ng-content, composable directives, and a tiny component-scoped service.",
+    "largeImage": "/assets/snapshots/blog-compound-components.png"
   },
   {
     "path": "/blog/css-specificity",
