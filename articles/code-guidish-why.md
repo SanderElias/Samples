@@ -168,7 +168,7 @@ So here is the practical line I use for UI components:
 
 - **3-5 combined** is the default target (and easy to hit for feature components when models live in an injected feature/scoped service).
 - **6-7 on a genuine, stable leaf widget** (like a reusable tag picker or combobox) is fine, as long as the surface is cohesive and stable.
-- **High probability that 6-7 still won't cut it** (extra modes, custom headers/actions, layout variants coming down the road): that is your cue to switch to **compound components** (`ng-content`, composable directives, and a small component-scoped store shared by those closely-knit parts) instead of bolting on input #8, #9, and #10.
+- **High probability that 6-7 still won't cut it** (extra modes, custom headers/actions, layout variants coming down the road): that is your cue to switch to [**compound components**](/blog/compound-components) (`ng-content`, composable directives, and a small component-scoped store shared by those closely-knit parts) instead of bolting on input #8, #9, and #10.
 
 > [!TIP] Compound components are overkill for a simple leaf widget, and a lifesaver the moment a component starts turning into a Swiss Army knife.
 

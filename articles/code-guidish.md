@@ -74,7 +74,7 @@ Want the reasoning, trade-offs, and common traps behind these rules? Read the co
    - For UI components:
      - 3-5 combined is the default target.
      - 6-7 on a **genuine, stable reusable leaf widget** is fine; don't game the count with vague `(action)` events or unrelated store coupling.
-     - When 6-7 still won't cut it (extra modes, custom actions, layout variants), move to **compound components** (`ng-content` / composable directives).
+     - When 6-7 still won't cut it (extra modes, custom actions, layout variants), move to [**compound components**](/blog/compound-components) (`ng-content` / composable directives).
 
 9. Keep the number of injected dependencies (DI) low.
    - Aim for a maximum of 3-5 injected dependencies per code-unit.
