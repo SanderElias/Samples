@@ -26,14 +26,14 @@ import {
     '[class.touched]': 'touched()'
   }
 })
-export class CcStepComponent {
+export class CcStep {
   // Cannot safely use `input.required()` here: `contentChildren()` exposes
   // newly mounted `@if` children before Angular binds their inputs (NG0950).
   readonly stepId = input<number>();
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly activated = output<number>();
 
-  /** Managed by the parent `CcStepsComponent` via `contentChildren()`. */
+  /** Managed by the parent `CcSteps` via `contentChildren()`. */
   readonly selected = signal(false);
   readonly #touched = signal(false);
   protected readonly touched = this.#touched.asReadonly();

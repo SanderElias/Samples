@@ -8,20 +8,21 @@ import {
   model
 } from '@angular/core';
 
-import { CcStepComponent } from '../cc-step/cc-step.component';
+import { CcStep } from '../cc-step/cc-step.component';
 
 @Component({
   selector: 'se-cc-steps',
   template: `<ng-content />`,
   styleUrl: '../steps/steps.component.css'
 })
-export class CcStepsComponent {
+export class CcSteps {
   readonly selectedStepId = model(-1);
   /** Toggleable in the demo to show the `{ descendants: true }` gotcha live. */
   readonly descendants = input(true, { transform: booleanAttribute });
 
-  protected readonly directSteps = contentChildren(CcStepComponent);
-  protected readonly allSteps = contentChildren(CcStepComponent, {
+  // Angular NG1053 disallows ES `#private` on signal queries (`contentChildren`).
+  protected readonly directSteps = contentChildren(CcStep);
+  protected readonly allSteps = contentChildren(CcStep, {
     descendants: true
   });
 
@@ -40,14 +41,14 @@ export class CcStepsComponent {
   );
 
   readonly canPrev = computed(() => {
-    const idx = this.#enabledIds().indexOf(this.selectedStepId());
-    return idx > 0;
+    const index = this.#enabledIds().indexOf(this.selectedStepId());
+    return index > 0;
   });
 
   readonly canNext = computed(() => {
     const ids = this.#enabledIds();
-    const idx = ids.indexOf(this.selectedStepId());
-    return ids.length > 0 && idx < ids.length - 1;
+    const index = ids.indexOf(this.selectedStepId());
+    return ids.length > 0 && index < ids.length - 1;
   });
 
   // Parent has to push `selected` down to each queried child...
@@ -63,10 +64,10 @@ export class CcStepsComponent {
 
   // ...and subscribe to each queried child's output manually.
   #wireClicks = effect(onCleanup => {
-    const subs = this.steps().map(step =>
+    const subscriptions = this.steps().map(step =>
       step.activated.subscribe(id => this.select(id))
     );
-    onCleanup(() => subs.forEach(sub => sub.unsubscribe()));
+    onCleanup(() => subscriptions.forEach(sub => sub.unsubscribe()));
   });
 
   select(id: number) {
@@ -77,17 +78,19 @@ export class CcStepsComponent {
 
   prev() {
     const ids = this.#enabledIds();
-    const idx = ids.indexOf(this.selectedStepId());
-    if (idx > 0) this.selectedStepId.set(ids[idx - 1]);
+    const index = ids.indexOf(this.selectedStepId());
+    if (index > 0) this.selectedStepId.set(ids[index - 1]);
   }
 
   next() {
     const ids = this.#enabledIds();
-    const idx = ids.indexOf(this.selectedStepId());
-    if (idx === -1 && ids.length > 0) {
+    const index = ids.indexOf(this.selectedStepId());
+    if (index === -1 && ids.length > 0) {
       this.selectedStepId.set(ids[0]);
-    } else if (idx >= 0 && idx < ids.length - 1) {
-      this.selectedStepId.set(ids[idx + 1]);
+      return;
+    }
+    if (index >= 0 && index < ids.length - 1) {
+      this.selectedStepId.set(ids[index + 1]);
     }
   }
 }

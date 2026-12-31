@@ -368,7 +368,7 @@ export const routes: Routes = [
       {
         path: 'stepper',
         loadComponent: () =>
-          import('./stepper/stepper.component').then(m => m.StepperComponent)
+          import('./stepper/stepper.component').then(m => m.Stepper)
       },
       {
         path: 'iconSprite',

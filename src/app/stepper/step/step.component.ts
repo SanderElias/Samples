@@ -10,7 +10,7 @@ import {
   signal
 } from '@angular/core';
 
-import { StepDataService } from '../step-data.service';
+import { StepData } from '../step-data.service';
 
 @Component({
   selector: 'se-step',
@@ -32,9 +32,9 @@ import { StepDataService } from '../step-data.service';
     '[class.touched]': 'touched()'
   }
 })
-export class StepComponent implements OnInit {
-  readonly #sd = inject(StepDataService, { optional: true });
-  readonly #elm = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+export class Step implements OnInit {
+  readonly #stepData = inject(StepData, { optional: true });
+  readonly #element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   readonly #destroyRef = inject(DestroyRef);
 
   readonly stepId = input.required<number>();
@@ -43,22 +43,23 @@ export class StepComponent implements OnInit {
   readonly #touched = signal(false);
   protected readonly touched = this.#touched.asReadonly();
   protected readonly isSelected = computed(
-    () => this.#sd?.selected() === this.stepId()
+    () => this.#stepData?.selected() === this.stepId()
   );
 
   constructor() {
-    if (!this.#sd) {
+    if (!this.#stepData) {
       throw new Error(
-        '[StepComponent] <se-step> must be used inside a <se-steps> container.'
+        '[Step] <se-step> must be used inside a <se-steps> container.'
       );
     }
   }
 
+  // Register after inputs are bound so `stepId()` is available immediately (SSR-safe).
   ngOnInit() {
-    const unregister = this.#sd!.register({
+    const unregister = this.#stepData!.register({
       id: this.stepId,
       disabled: this.disabled,
-      element: this.#elm
+      element: this.#element
     });
     this.#destroyRef.onDestroy(unregister);
   }
@@ -66,6 +67,6 @@ export class StepComponent implements OnInit {
   protected select() {
     if (this.disabled()) return;
     this.#touched.set(true);
-    this.#sd?.select(this.stepId());
+    this.#stepData?.select(this.stepId());
   }
 }

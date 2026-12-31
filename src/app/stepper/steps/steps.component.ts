@@ -1,30 +1,30 @@
 import { Component, computed, inject, model } from '@angular/core';
 
-import { StepDataService } from '../step-data.service';
+import { StepData } from '../step-data.service';
 
 @Component({
   selector: 'se-steps',
   template: `<ng-content />`,
   styleUrl: './steps.component.css',
-  providers: [StepDataService]
+  providers: [StepData]
 })
-export class StepsComponent {
-  readonly #sd = inject(StepDataService);
+export class Steps {
+  readonly #stepData = inject(StepData);
   readonly selectedStepId = model(-1);
 
-  readonly stepCount = computed(() => this.#sd.orderedSteps().length);
-  readonly canPrev = this.#sd.canPrev;
-  readonly canNext = this.#sd.canNext;
+  readonly stepCount = computed(() => this.#stepData.orderedSteps().length);
+  readonly canPrev = this.#stepData.canPrev;
+  readonly canNext = this.#stepData.canNext;
 
   constructor() {
-    this.#sd.connect(this.selectedStepId);
+    this.#stepData.connect(this.selectedStepId);
   }
 
   prev() {
-    this.#sd.prev();
+    this.#stepData.prev();
   }
 
   next() {
-    this.#sd.next();
+    this.#stepData.next();
   }
 }

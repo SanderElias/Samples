@@ -7,24 +7,28 @@ export interface StepEntry {
   element: HTMLElement;
 }
 
-const compareDomOrder = (a: StepEntry, b: StepEntry): number => {
-  if (typeof Node === 'undefined' || !a.element?.compareDocumentPosition) {
+const compareDomOrder = (left: StepEntry, right: StepEntry): number => {
+  if (typeof Node === 'undefined' || !left.element?.compareDocumentPosition) {
     return 0;
   }
-  const pos = a.element.compareDocumentPosition(b.element);
-  if (pos & Node.DOCUMENT_POSITION_FOLLOWING) return -1;
-  if (pos & Node.DOCUMENT_POSITION_PRECEDING) return 1;
+  const position = left.element.compareDocumentPosition(right.element);
+  if (position & Node.DOCUMENT_POSITION_FOLLOWING) return -1;
+  if (position & Node.DOCUMENT_POSITION_PRECEDING) return 1;
   return 0;
 };
 
+/**
+ * Component-scoped state coordinating `<se-steps>` and its `<se-step>` items.
+ * Provided on `<se-steps>` so multiple steppers on the same page stay isolated.
+ */
 @Service({ autoProvided: false })
-export class StepDataService {
+export class StepData {
   #selected: WritableSignal<number> = signal(-1);
   readonly #steps = signal<StepEntry[]>([]);
 
   readonly selected = computed(() => this.#selected());
 
-  /** Registered steps sorted by actual DOM order (handles dynamic `@if` insertions). */
+  /** Registered steps sorted by actual DOM order so dynamic `@if` steps navigate cleanly. */
   readonly orderedSteps = computed(() =>
     this.#steps().toSorted(compareDomOrder)
   );
@@ -36,21 +40,22 @@ export class StepDataService {
   );
 
   readonly canPrev = computed(() => {
-    const idx = this.#enabledIds().indexOf(this.#selected());
-    return idx > 0;
+    const index = this.#enabledIds().indexOf(this.#selected());
+    return index > 0;
   });
 
   readonly canNext = computed(() => {
     const ids = this.#enabledIds();
-    const idx = ids.indexOf(this.#selected());
-    return ids.length > 0 && idx < ids.length - 1;
+    const index = ids.indexOf(this.#selected());
+    return ids.length > 0 && index < ids.length - 1;
   });
 
-  /** Connects the host's `model()` as the single source of truth. */
+  /** Connects the host's `model()` directly so there is one source of truth. */
   connect(selected: WritableSignal<number>) {
     this.#selected = selected;
   }
 
+  /** Registers a step and returns a cleanup function to unregister it on destroy. */
   register(entry: StepEntry): () => void {
     this.#steps.update(list => [...list, entry]);
     return () =>
@@ -66,17 +71,19 @@ export class StepDataService {
 
   prev() {
     const ids = this.#enabledIds();
-    const idx = ids.indexOf(this.#selected());
-    if (idx > 0) this.#selected.set(ids[idx - 1]);
+    const index = ids.indexOf(this.#selected());
+    if (index > 0) this.#selected.set(ids[index - 1]);
   }
 
   next() {
     const ids = this.#enabledIds();
-    const idx = ids.indexOf(this.#selected());
-    if (idx === -1 && ids.length > 0) {
+    const index = ids.indexOf(this.#selected());
+    if (index === -1 && ids.length > 0) {
       this.#selected.set(ids[0]);
-    } else if (idx >= 0 && idx < ids.length - 1) {
-      this.#selected.set(ids[idx + 1]);
+      return;
+    }
+    if (index >= 0 && index < ids.length - 1) {
+      this.#selected.set(ids[index + 1]);
     }
   }
 }
