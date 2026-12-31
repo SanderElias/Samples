@@ -63,7 +63,7 @@ At first glance that looks tidy: drop `reversed` onto `<pretty-text>` and the co
 - **Signal `input()` is read-only by design.** Convert `color` and `bg` to modern signal inputs (`input('white')`), and `this.pt.bg = ...` doesn't even compile anymore. Angular is doing you a favor here: inputs belong to the caller, not to a sibling directive sneaking in through the side door.
 - **Lifecycle timing and stale updates.** Swapping values once inside `ngOnInit` silently breaks the moment `[color]` or `[bg]` changes dynamically later. You now have a "works in the demo, breaks in production" bug.
 - **Unclear state ownership.** Who owns `bg` now: the parent template binding, `PrettyTextComponent`, or `PrettyReversedDirective`? Add a second modifier directive and you have a silent race condition depending on declaration order.
-- **Host DOM poking is even worse.** Reaching into `ElementRef` or `shadowRoot` to append elements and flip classes (like my old `/pannel` sample did) breaks encapsulation, fights change detection, and trips over SSR. (yeah, not in the above sample...). Also, there are legit reasons to reach into the DOM, but that's out of scope for this article.
+- **Host DOM poking is even worse.** Reaching into `ElementRef` or `shadowRoot` to append elements and flip classes (like my old `/pannel` sample did) breaks encapsulation, fights change detection, and trips over SSR. (yeah, not in the above sample...) Also, there are legit reasons to reach into the DOM, but that's out of scope for this article.
 
 So if sibling directives shouldn't mutate a host's inputs or poke at its DOM, how _do_ closely-knit parts compose cleanly in modern Angular?
 
@@ -107,53 +107,11 @@ This is how one would use this:
 
 Notice that my panel component doesn't know anything about a count badge? Or a sub-footer? It doesn't need to. The caller decides what goes in the header and footer.
 
-### 2. Composable components/directives and `hostDirectives`
+> [!NOTE] **Advanced: when the widget owns the loop.** `ng-content` is _the_ solution when you have a known number of slots with clear semantics. Keep it sane; the max 3-5 rule works here too. Sometimes, though, you have things to loop over, like a list of recommendations or items inside a menu. For cases like that, Angular gives you `ngTemplateOutlet`, which lets the caller pass an `<ng-template>` into the widget's template. Just be aware that owning the loop adds complexity you'll have to deal with, so first consider an API that hands that loop back to the caller. Personally, when I feel I need to own a loop, I step back and redesign the API at hand. While I did build things that used it, all of those have been refactored so the caller owns the loop. In the end, that meant less complexity on _both_ sides.
+
+### 2. Opt-in child components and directives
 
 Content projection handles _what_ gets rendered. Small components and directives handle _behavior_, each owning a tiny, focused API (often zero inputs at all).
-
-There are two flavors that pair well here:
-
-#### 1. `hostDirectives`
-
-Use `hostDirectives` when you want to compose reusable behaviors onto a component class without reaching for inheritance. For example, extracting the `ResizeObserver` logic from my [/resizePanel](/resizePanel) ([source](https://github.com/SanderElias/Samples/tree/main/src/app/resizable-panels)) sample into a standalone `TrackSize` directive:
-
-```ts
-@Directive()
-export class TrackSize {
-  #elm = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  #destroyRef = inject(DestroyRef);
-  readonly resized = output<{ width: number; height: number }>();
-
-  constructor() {
-    afterNextRender(() => {
-      const obs = new ResizeObserver(([entry]) => {
-        const { inlineSize, blockSize } = entry.borderBoxSize[0];
-        this.#elm.style.setProperty('--el-width', `${inlineSize}px`);
-        this.#elm.style.setProperty('--el-height', `${blockSize}px`);
-        this.resized.emit({ width: inlineSize, height: blockSize });
-      });
-      obs.observe(this.#elm);
-      this.#destroyRef.onDestroy(() => obs.disconnect());
-    });
-  }
-}
-
-@Component({
-  selector: 'se-resizable-panel',
-  hostDirectives: [
-    {
-      directive: TrackSize,
-      outputs: ['resized: panelResized']
-    }
-  ],
-  template: `<ng-content />`
-})
-export class ResizablePanel {}
-```
-
-Notice that `hostDirectives` makes the public API explicit: nothing leaks out unless you list it in `inputs` or `outputs`, and you can alias names to fit the host component cleanly. And any other component (a chart, a card, a sidebar) can reuse `TrackSize` the exact same way without inheriting from a shared base class. Also, it sets CSS custom properties on the host element, which means you can use them directly in the CSS, and also in any child in that part of the DOM tree. So styles can still be applied to the child elements, but through the host. Pretty neat, right? In a compound widget, `hostDirectives` is how you attach shared behaviors (like size tracking, focus management, or keyboard dismissal) onto a host or its sub-parts without dragging inheritance into the picture.
-
-#### 2. Opt-in child components/directives
 
 Attach small components or directives directly to native elements inside your template. The caller keeps full control over the HTML and styling, while each piece adds one focused behavior (here, both inject a tiny `SortService` that we'll wire up in building block #3):
 
@@ -276,9 +234,49 @@ class DemoDataStore {
 
 > [!NOTE] Notice the symmetry: feature components inject a feature-scoped store; compound UI primitives get their own private, component-scoped store. Neither couples a generic widget to an unrelated app store.
 
+### Bonus: composing onto the host with `hostDirectives`
+
+Use `hostDirectives` when you want to compose reusable behaviors onto a component class without reaching for inheritance. For example, extracting the `ResizeObserver` logic from my [/resizePanel](/resizePanel) ([source](https://github.com/SanderElias/Samples/tree/main/src/app/resizable-panels)) sample into a standalone `TrackSize` directive:
+
+```ts
+@Directive()
+export class TrackSize {
+  #elm = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  #destroyRef = inject(DestroyRef);
+  readonly resized = output<{ width: number; height: number }>();
+
+  constructor() {
+    afterNextRender(() => {
+      const obs = new ResizeObserver(([entry]) => {
+        const { inlineSize, blockSize } = entry.borderBoxSize[0];
+        this.#elm.style.setProperty('--el-width', `${inlineSize}px`);
+        this.#elm.style.setProperty('--el-height', `${blockSize}px`);
+        this.resized.emit({ width: inlineSize, height: blockSize });
+      });
+      obs.observe(this.#elm);
+      this.#destroyRef.onDestroy(() => obs.disconnect());
+    });
+  }
+}
+
+@Component({
+  selector: 'se-resizable-panel',
+  hostDirectives: [
+    {
+      directive: TrackSize,
+      outputs: ['resized: panelResized']
+    }
+  ],
+  template: `<ng-content />`
+})
+export class ResizablePanel {}
+```
+
+Notice that `hostDirectives` makes the public API explicit: nothing leaks out unless you list it in `inputs` or `outputs`, and you can alias names to fit the host component cleanly. And any other component (a chart, a card, a sidebar) can reuse `TrackSize` the exact same way without inheriting from a shared base class. Also, it sets CSS custom properties on the host element, which means you can use them directly in the CSS, and also in any child in that part of the DOM tree. So styles can still be applied to the child elements, but through the host. Pretty neat, right? In a compound widget, `hostDirectives` is how you attach shared behaviors (like size tracking, focus management, or keyboard dismissal) onto a host or its sub-parts without dragging inheritance into the picture.
+
 ## Before and after: taming a Swiss-Army-knife widget
 
-Let's put all those building blocks together on a classic offender: the "configurable panel" that started with two inputs and quietly grew to fourteen.
+Let's put the three building blocks together on a classic offender: the "configurable panel" that started with two inputs and quietly grew to fourteen.
 
 ### Before: 14 inputs/outputs and growing
 
@@ -415,13 +413,14 @@ Compound components aren't free. Keep a few practical rough edges in mind:
 - **Import ergonomics:** Nobody enjoys importing five separate symbols into a component's `imports` array just to render a panel. Export a `const` tuple (`export const panelParts = [Panel, PanelToggle, PanelClose] as const;`) so consumers can import `panelParts` in one shot.
 - **Missing-parent errors:** If someone drops `<button panelToggle>` outside a `<se-panel>`, Angular's default `NullInjectorError` is clear enough for veterans and cryptic for everyone else. A tiny helper or `inject(PanelStore, { optional: true })` with a human-readable error message saves debugging time. See `HighLightTDComponent` in [/crudStuff](/crudStuff) ([source](https://github.com/SanderElias/Samples/blob/main/src/app/crud-stuff/high-light-td/high-light-td.component.ts)).
 - **Styling across projected boundaries:** Remember that projected content is styled by the _caller's_ component styles, not the host's encapsulated stylesheet. Expose CSS custom properties (`--panel-gap`, `--panel-padding`) on `:host` for layout and theming instead of reaching for `::ng-deep`.
+- **`contentChildren()`:** This couples the parent and child tokens. Also, wrapping children the wrong way makes them "disappear". Those will give you a hard time and a "duh..." moment (as in "duh... I needed `{ descendants: true }`" or "crap... I needed `viewChildren` instead"). Using component-scoped DI solves this. There is one exception: when you can't deduce the DOM order from the data available and you really _need_ to know the order. For example, in a stepper with optional steps, the next/prev buttons need to navigate through the visible steps in order. (I know, the service holding the steps knows this, but hey, I was scrambling for an example!)
 - **Don't over-abstract too early:** A compound widget makes consumers write slightly more template markup than a one-liner `<app-badge label="New" />`. If a widget only has 4 inputs and no variants on the horizon, ship the leaf component and move on.
 
 ## Conclusion
 
 Compound components aren't magic, and they aren't a rule you need to force onto every corner of your codebase. Keep feature components thin with feature services, keep simple leaf widgets simple, and reach for compound components when a genuinely reusable widget starts accumulating flags and layout variants.
 
-Angular already hands you the three pieces you need: `ng-content` slots for structure, focused directives and `hostDirectives` for behavior, and component-scoped DI with signals for coordination.
+Angular already hands you the three pieces you need: `ng-content` slots for structure, opt-in components and directives for behavior, and component-scoped DI with signals for coordination.
 
 Stop letting complexity compound inside one Swiss-Army-knife widget. Break it into pieces that work together. And with that...
 
